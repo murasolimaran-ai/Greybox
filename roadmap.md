@@ -1,0 +1,4 @@
+- [ ] Establish Liquid Obsidian design tokens and root metadata
+- [ ] Build the one-page portfolio with navigation, sections, projects, and contact actions
+- [ ] Add project detail pages and generated project visuals
+- [ ] Verify responsive rendering and interactive states

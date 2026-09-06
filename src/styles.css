@@ -1,0 +1,126 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-bone: var(--bone);
+  --color-bone-2: var(--bone-2);
+  --color-cobalt: var(--cobalt);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #121316;
+  --surface: #1a1b1f;
+  --surface-high: #24262b;
+  --text-primary: #f2f3f5;
+  --text-secondary: #9a9da6;
+  --accent: #3d8bff;
+  --accent-glow: rgb(61 139 255 / 25%);
+  --ink: var(--background);
+  --ink-2: var(--surface);
+  --ink-3: var(--surface-high);
+  --bone: var(--text-primary);
+  --bone-2: var(--text-secondary);
+  --cobalt: var(--accent);
+  --border: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --ring: var(--accent-glow);
+}
+
+[data-theme="amber"] {
+  --background: #141414;
+  --surface: #1c1c1c;
+  --surface-high: #262626;
+  --text-primary: #f5f4f2;
+  --text-secondary: #a0a0a0;
+  --accent: #ffb020;
+  --accent-glow: rgb(255 176 32 / 25%);
+  --ink: var(--background);
+  --ink-2: var(--surface);
+  --ink-3: var(--surface-high);
+  --bone: var(--text-primary);
+  --bone-2: var(--text-secondary);
+  --cobalt: var(--accent);
+  --border: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --ring: var(--accent-glow);
+}
+
+[data-theme="coral"] {
+  --background: #121212;
+  --surface: #1a1a1a;
+  --surface-high: #252525;
+  --text-primary: #f4f3f2;
+  --text-secondary: #9c9c9c;
+  --accent: #ff5c4d;
+  --accent-glow: rgb(255 92 77 / 25%);
+  --ink: var(--background);
+  --ink-2: var(--surface);
+  --ink-3: var(--surface-high);
+  --bone: var(--text-primary);
+  --bone-2: var(--text-secondary);
+  --cobalt: var(--accent);
+  --border: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --ring: var(--accent-glow);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-display);
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: color-mix(in oklch, var(--cobalt) 30%, transparent); }
+}
+
+@utility glass-panel {
+  background: color-mix(in srgb, var(--ink-3) 78%, transparent);
+  border: 1px solid color-mix(in oklch, var(--bone) 12%, transparent);
+  position: relative;
+  overflow: hidden;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--bone) 4%, transparent);
+    pointer-events: none;
+  }
+}
+
+@utility anim-rise {
+  animation: fade-up 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes carousel-loop {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-25% - 9px)); }
+}
+
+.carousel-track {
+  animation: carousel-loop 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
