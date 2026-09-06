@@ -72,7 +72,7 @@ function Portfolio() {
       <WelcomeModal />
       <nav className="sticky top-0 z-40 border-b border-bone/10 bg-ink/80 backdrop-blur-xl" aria-label="Main navigation">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
-          <a href="#home" className="flex items-center gap-3 text-base font-semibold tracking-tight" onClick={closeMenu}>
+          <a href="#home" className="flex items-center gap-4 text-xl font-semibold tracking-tight" onClick={closeMenu}>
             <img src="/greybox-logo.svg" alt="Greybox logo" width="40" height="40" className="size-9 rounded-xl" />
             <span>Greybox<span className="text-cobalt">.</span></span>
           </a>
