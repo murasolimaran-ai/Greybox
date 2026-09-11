@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, Check, Github, Mail } from "lucide-react";
 
 import { getProject, projects } from "@/lib/projects";
 import { CONTACT } from "@/lib/contact";
+import { SITE_URL } from "@/lib/seo";
 
 export const Route = createFileRoute("/projects/$slug")({
   loader: ({ params }) => {
@@ -10,16 +11,27 @@ export const Route = createFileRoute("/projects/$slug")({
     if (!project) throw new Error("Project not found");
     return { project };
   },
-  head: ({ loaderData }) => ({
-    meta: [
+  head: ({ loaderData }) => {
+    const projectUrl = loaderData?.project ? `${SITE_URL}/projects/${loaderData.project.slug}` : SITE_URL;
+    return {
+      meta: [
       { title: `${loaderData?.project.name ?? "Project"} — Greybox` },
       { name: "description", content: loaderData?.project.description ?? "A Greybox product engineering case study." },
+      { name: "robots", content: "index,follow" },
       { property: "og:title", content: `${loaderData?.project.name ?? "Project"} — Greybox` },
       { property: "og:description", content: loaderData?.project.description ?? "A Greybox product engineering case study." },
       { property: "og:type", content: "article" },
+      { property: "og:url", content: projectUrl },
+      { property: "og:site_name", content: "Greybox" },
+      { property: "og:image", content: `${SITE_URL}/greybox-logo.png` },
       { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+      { name: "twitter:title", content: `${loaderData?.project.name ?? "Project"} — Greybox` },
+      { name: "twitter:description", content: loaderData?.project.description ?? "A Greybox product engineering case study." },
+      { name: "twitter:image", content: `${SITE_URL}/greybox-logo.png` },
+      ],
+      links: [{ rel: "canonical", href: projectUrl }],
+    };
+  },
   component: ProjectDetail,
 });
 

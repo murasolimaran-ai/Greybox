@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import heroImage from "@/assets/portfolio-hero.jpg";
 import { CONTACT } from "@/lib/contact";
 import { projects, type Project } from "@/lib/projects";
+import { SITE_URL } from "@/lib/seo";
 
 const WHATSAPP_URL = CONTACT.whatsappUrl;
 
@@ -41,13 +42,24 @@ const faqs = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Greybox — Web Design & Development" },
-      { name: "description", content: "Greybox is an independent web development studio building thoughtful digital experiences for businesses and growing teams." },
-      { property: "og:title", content: "Greybox — Web Design & Development" },
-      { property: "og:description", content: "Thoughtful web design and development for businesses and growing teams." },
+      { title: "Web Design & Development Studio in Chennai | Greybox" },
+      { name: "description", content: "Greybox is an independent web design and development studio in Chennai, building business websites, landing pages, web applications, redesigns, and custom digital experiences." },
+      { name: "robots", content: "index,follow" },
+      { property: "og:title", content: "Greybox | Web Design & Development Studio in Chennai" },
+      { property: "og:description", content: "Thoughtful web design and development for businesses and growing teams in Chennai and remotely." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: SITE_URL },
+      { property: "og:site_name", content: "Greybox" },
+      { property: "og:image", content: `${SITE_URL}/greybox-logo.png` },
+      { property: "og:image:width", content: "1254" },
+      { property: "og:image:height", content: "1254" },
+      { property: "og:image:type", content: "image/png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Greybox | Web Design & Development Studio in Chennai" },
+      { name: "twitter:description", content: "Thoughtful web design and development for businesses and growing teams in Chennai and remotely." },
+      { name: "twitter:image", content: `${SITE_URL}/greybox-logo.png` },
     ],
+    links: [{ rel: "canonical", href: SITE_URL }],
   }),
   component: Portfolio,
 });
@@ -70,6 +82,7 @@ function Portfolio() {
   return (
     <div data-theme={themeAttribute} className="min-h-screen overflow-x-hidden bg-ink text-bone selection:bg-cobalt/30">
       <WelcomeModal />
+      <header>
       <nav className="sticky top-0 z-40 border-b border-bone/10 bg-ink/80 backdrop-blur-xl" aria-label="Main navigation">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
           <a href="#home" className="flex items-center gap-4 text-xl font-semibold tracking-tight" onClick={closeMenu}>
@@ -77,7 +90,7 @@ function Portfolio() {
             <span>Greybox<span className="text-cobalt">.</span></span>
           </a>
           <div className="hidden items-center gap-8 text-sm text-bone-2 md:flex">
-            <a href="#work" className="transition hover:text-bone">Work</a><a href="#services" className="transition hover:text-bone">Services</a><a href="#about" className="transition hover:text-bone">About</a><a href="#process" className="transition hover:text-bone">Process</a><a href="#faq" className="transition hover:text-bone">FAQ</a>
+            <a href="#work" className="transition hover:text-bone">Work</a><a href="#services" className="transition hover:text-bone">Services</a><a href="#about" className="transition hover:text-bone">About</a><a href="#process" className="transition hover:text-bone">Process</a><a href="#faq" className="transition hover:text-bone">FAQ</a><a href="#contact" className="transition hover:text-bone">Contact</a>
           </div>
           <div className="flex items-center gap-3">
             <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="hidden h-10 items-center gap-2 rounded-xl border border-bone/15 px-4 text-sm transition hover:border-cobalt/50 hover:text-cobalt sm:inline-flex">Start a project</a>
@@ -94,6 +107,7 @@ function Portfolio() {
           <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" onClick={closeMenu} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-cobalt font-medium text-ink transition hover:bg-bone">Start a project <ArrowUpRight size={16} /></a>
         </aside>
       </div>
+      </header>
 
       <main>
         <section id="home" className="relative overflow-hidden">
@@ -128,13 +142,23 @@ function Portfolio() {
 
       </main>
 
-      <footer className="border-t border-bone/10"><div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-6 lg:px-8 md:grid-cols-3"><div className="min-w-0"><div className="text-lg font-semibold">Greybox<span className="text-cobalt">.</span></div><p className="mt-2 max-w-xs text-sm text-bone-2">Web design and development for businesses that want to move forward.</p><p className="mt-5 text-sm text-bone-2">Chennai, India · Working remotely</p></div><div className="grid min-w-0 grid-cols-1 gap-3 text-sm text-bone-2 sm:grid-cols-2"><a href="#work" className="transition hover:text-cobalt">Work</a><a href="#services" className="transition hover:text-cobalt">Services</a><a href="#about" className="transition hover:text-cobalt">About</a><a href="#process" className="transition hover:text-cobalt">Process</a><a href="#faq" className="transition hover:text-cobalt">FAQ</a><a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="transition hover:text-cobalt">Start a project</a></div><div className="min-w-0"><div className="font-mono text-[10px] uppercase tracking-[0.2em] text-bone-2">Contact</div><div className="mt-3 flex flex-wrap gap-3"><SocialIcon href={WHATSAPP_URL} label="WhatsApp" icon={<MessageCircle size={16} />} /><SocialIcon href={`mailto:${CONTACT.email}`} label={CONTACT.email} icon={<Mail size={16} />} /><SocialIcon href="https://github.com" label="GitHub" icon={<Github size={16} />} /><SocialIcon href="https://linkedin.com" label="LinkedIn" icon={<Linkedin size={16} />} /></div></div></div><div className="border-t border-bone/10"><div className="mx-auto flex max-w-[1200px] flex-col justify-between gap-5 px-4 py-6 font-mono text-xs text-bone-2 sm:flex-row sm:items-center sm:px-6 lg:px-8"><span>© 2026 Greybox. All rights reserved.</span><div className="flex flex-wrap items-center gap-3"><span>Theme</span>{[{ id: "signal-blue", label: "Blue" }, { id: "amber", label: "Amber" }, { id: "coral", label: "Coral" }].map((option) => <button key={option.id} type="button" aria-pressed={theme === option.id} onClick={() => setTheme(option.id)} className={`rounded-lg border px-2 py-1 transition ${theme === option.id ? "border-cobalt text-cobalt" : "border-bone/10 hover:border-bone/30"}`}>{option.label}</button>)}</div></div></div></footer>
+      <footer className="overflow-hidden border-t border-bone/10">
+        <div className="mx-auto grid max-w-[1200px] gap-x-8 gap-y-10 px-4 py-12 sm:px-6 sm:py-14 md:grid-cols-2 md:gap-y-12 lg:grid-cols-6 lg:px-8">
+          <div className="min-w-0 md:col-span-2 lg:col-span-2"><div className="text-xl font-semibold">Greybox<span className="text-cobalt">.</span></div><p className="mt-3 max-w-sm text-base leading-relaxed text-bone-2">Web design and development for businesses that want to move forward.</p><p className="mt-5 text-sm text-bone-2">Chennai, India · Working remotely</p><a href="#contact" className="group glass-panel mt-7 flex min-h-30 w-full items-center justify-between gap-5 rounded-xl p-5 transition hover:border-cobalt/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:min-h-32 sm:p-6"><span className="min-w-0"><span className="block text-base font-medium">Let&apos;s build your next project</span><span className="mt-2 block max-w-sm text-sm leading-relaxed text-bone-2">Turn your ideas into a modern digital experience.</span></span><span className="grid size-10 shrink-0 place-items-center rounded-lg border border-bone/10 text-bone-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-cobalt"><ArrowUpRight size={19} /></span></a></div>
+          <FooterColumn title="Services" links={[["Business Websites", "#services"], ["Landing Pages", "#services"], ["Website Redesigns", "#services"], ["Web Applications", "#services"], ["Custom Development", "#services"]]} />
+          <FooterColumn title="Quick Links" links={[["Home", "#home"], ["Work", "#work"], ["About", "#about"], ["Process", "#process"], ["FAQ", "#faq"], ["Start a project", "#contact"]]} />
+          <div className="min-w-0"><div className="font-mono text-[11px] uppercase tracking-[0.2em] text-bone-2">Contact</div><div className="mt-5 space-y-3 text-sm text-bone-2"><a href={`tel:${CONTACT.rokith.phoneNumber}`} className="flex min-h-7 items-center gap-2 transition hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"><Phone size={16} className="shrink-0" /> Call us</a><a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="flex min-h-7 items-center gap-2 transition hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"><MessageCircle size={16} className="shrink-0" /> Chat on WhatsApp</a><a href={`mailto:${CONTACT.email}`} className="flex min-h-7 items-center gap-2 break-all transition hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"><Mail size={16} className="shrink-0" /> Email us</a></div></div>
+          <div className="min-w-0"><div className="font-mono text-[11px] uppercase tracking-[0.2em] text-bone-2">Follow</div><div className="mt-5 flex flex-wrap gap-3"><SocialIcon href="https://github.com" label="GitHub" icon={<Github size={16} />} /><SocialIcon href="https://linkedin.com" label="LinkedIn" icon={<Linkedin size={16} />} /></div><div className="mt-6"><div className="font-mono text-[11px] uppercase tracking-[0.2em] text-bone-2">Theme</div><div className="mt-3 flex flex-wrap gap-2">{[{ id: "signal-blue", label: "Blue" }, { id: "amber", label: "Amber" }, { id: "coral", label: "Coral" }].map((option) => <button key={option.id} type="button" aria-pressed={theme === option.id} onClick={() => setTheme(option.id)} className={`rounded-lg border px-2 py-1 text-xs transition ${theme === option.id ? "border-cobalt text-cobalt" : "border-bone/10 hover:border-bone/30"}`}>{option.label}</button>)}</div></div></div>
+        </div>
+        <div className="border-t border-bone/10"><div className="mx-auto grid max-w-[1200px] gap-4 px-4 py-6 text-center font-mono text-xs leading-relaxed text-bone-2 sm:px-6 md:grid-cols-3 md:items-center md:text-left lg:px-8"><span>© 2026 Greybox. All rights reserved.</span><div className="flex flex-wrap justify-center gap-x-4 gap-y-2"><a href="/privacy-policy" className="transition hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">Privacy Policy</a><a href="/terms-and-conditions" className="transition hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">Terms and Conditions</a></div><span className="md:text-right">Designed by <span className="text-bone">Greybox<span className="text-cobalt">.</span></span></span></div></div>
+      </footer>
       <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" aria-label="Start a project with Greybox on WhatsApp" className="fixed bottom-6 right-6 z-30 grid size-12 place-items-center rounded-full bg-cobalt text-ink shadow-lg shadow-cobalt/20 transition hover:-translate-y-1 hover:bg-bone"><MessageCircle size={20} /></a>
     </div>
   );
 }
 
 function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) { return <div className="mx-auto text-center"><div className="font-mono text-[11px] uppercase tracking-[0.28em] text-cobalt">{eyebrow}</div><h2 className="mx-auto mt-3 max-w-[24ch] text-4xl font-semibold leading-tight tracking-tight lg:text-5xl">{title}</h2></div>; }
+function FooterColumn({ title, links }: { title: string; links: readonly (readonly [string, string])[] }) { return <div className="min-w-0"><div className="font-mono text-[11px] uppercase tracking-[0.2em] text-bone-2">{title}</div><div className="mt-5 flex flex-col gap-3 text-sm text-bone-2">{links.map(([label, href]) => <a key={label} href={href} className="min-h-7 transition hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">{label}</a>)}</div></div>; }
 function InfoPanel({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) { return <div className={`glass-panel rounded-xl p-6 text-center ${className}`}><div className="font-mono text-[11px] uppercase tracking-[0.2em] text-bone-2">{label}</div><div className="mt-3 text-lg">{children}</div></div>; }
 function NumberedCard({ number, title, text }: { number: string; title: string; text: string }) { return <div className="glass-panel flex min-h-52 flex-col rounded-xl p-6 transition hover:-translate-y-1 hover:border-cobalt/40"><span className="font-mono text-3xl text-bone-2/30">{number}</span><h3 className="mt-6 text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-bone-2">{text}</p></div>; }
 function ValuePoint({ title, text }: { title: string; text: string }) { return <div className="flex gap-3 text-left leading-relaxed text-bone-2"><Check size={17} className="mt-1 shrink-0 text-cobalt" /><p><span className="font-medium text-bone">{title}</span><br />{text}</p></div>; }
