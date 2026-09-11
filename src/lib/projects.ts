@@ -73,7 +73,7 @@ export const projects: Project[] = [
   tools: ["React", "TypeScript", "Booking System", "Payment Integration"], features: ["Multi-Sport Booking", "Live Availability", "Online Payment", "Court Management"],
 },
 {
-  slug: "titan-fitness-gym", href: "https://iron-titan-build.lovable.app", number: "07", name: "🏋️ Fitness Gym", category: "Fitness & Gym Website",
+  slug: "titan-fitness-gym", href: "https://iron-titan-build.lovable.app", number: "06", name: "🏋️ Fitness Gym", category: "Fitness & Gym Website",
   description: "A premium gym website featuring membership plans, trainer profiles, transformation stories, and an interactive BMI calculator to drive sign-ups.",
   overview: "A conversion-focused site for a 24/7 fitness brand, covering plans, coaches, results, and lead capture in one flow.",
   role: "Website strategy, experience design, and frontend development.",
@@ -84,7 +84,7 @@ export const projects: Project[] = [
   tools: ["React", "TypeScript", "Interactive Tools", "Responsive UI"], features: ["Membership Plans", "Trainer Profiles", "BMI Calculator", "Lead Capture Form"],
 },
 {
-  slug: "motocycle-showroom", href: "https://cycle-nexus-io.lovable.app", number: "08", name: "🚲 Bike Showroom", category: "Bike Showroom Website",
+  slug: "motocycle-showroom", href: "https://cycle-nexus-io.lovable.app", number: "07", name: "🚲 Bike Showroom", category: "Bike Showroom Website",
   description: "A cycle showroom website for a 25+ year Kelambakkam business, showcasing 180+ models across kids, mountain, gear, and electric categories with WhatsApp-first enquiries.",
   overview: "A digital catalogue and enquiry channel for a long-established local cycle showroom, built to drive footfall and WhatsApp leads.",
   role: "Website strategy, experience design, and frontend development.",
@@ -95,7 +95,7 @@ export const projects: Project[] = [
   tools: ["React", "TypeScript", "WhatsApp Integration", "Responsive UI"], features: ["Product Catalogue", "Category Filters", "WhatsApp Enquiry", "Store Locator"],
 },
 {
-  slug: "aureon-buildworks", href: "https://aureon-buildworks.lovable.app", number: "09", name: "🏗️ Construction & Infrastructure", category: "Construction & Infrastructure Website",
+  slug: "aureon-buildworks", href: "https://aureon-buildworks.lovable.app", number: "08", name: "🏗️ Construction & Infrastructure", category: "Construction & Infrastructure Website",
   description: "A corporate website for an 18-year-old construction firm, presenting its project portfolio, six delivery capabilities, and sustainability commitments across multiple pages.",
   overview: "A multi-page corporate presence for a construction and infrastructure company, built to communicate scale, credibility, and sector expertise to developers and public authorities.",
   role: "Website strategy, information architecture, and frontend development.",
@@ -107,7 +107,7 @@ export const projects: Project[] = [
 },
 {
   
-  slug: "marvel-showroom", href: "https://marvel-showroom.vercel.app/", number: "10", name: "Marvel Car Showroom", category: "Car Showroom & Test Drive Booking Website",
+  slug: "marvel-showroom", href: "https://marvel-showroom.vercel.app/", number: "09", name: "Marvel Car Showroom", category: "Car Showroom & Test Drive Booking Website",
   description: "A superhero-themed car showroom site with a multi-step test drive booking flow, letting customers pick a model, date, and time slot in a few clicks.",
   overview: "A lead-generation website for a car showroom offering Marvel-branded model variants, built around a frictionless test drive booking form.",
   role: "Website strategy, booking flow UX, and frontend development.",
