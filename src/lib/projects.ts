@@ -73,7 +73,7 @@ export const projects: Project[] = [
   tools: ["React", "TypeScript", "Booking System", "Payment Integration"], features: ["Multi-Sport Booking", "Live Availability", "Online Payment", "Court Management"],
 },
 {
-  slug: "titan-fitness-gym", href: "https://iron-titan-build.lovable.app", number: "06", name: "🏋️ Fitness Gym", category: "Fitness & Gym Website",
+  slug: "titan-fitness-gym", href: "https://gym-six-fitness.vercel.app", number: "06", name: "🏋️ Fitness Gym", category: "Fitness & Gym Website",
   description: "A premium gym website featuring membership plans, trainer profiles, transformation stories, and an interactive BMI calculator to drive sign-ups.",
   overview: "A conversion-focused site for a 24/7 fitness brand, covering plans, coaches, results, and lead capture in one flow.",
   role: "Website strategy, experience design, and frontend development.",
