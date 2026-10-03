@@ -3,6 +3,11 @@
   <url>
     <loc>https://www.greybox.company/</loc>
   </url>
+  <url><loc>https://www.greybox.company/work</loc></url>
+  <url><loc>https://www.greybox.company/services</loc></url>
+  <url><loc>https://www.greybox.company/about</loc></url>
+  <url><loc>https://www.greybox.company/contact</loc></url>
+  <url><loc>https://www.greybox.company/faq</loc></url>
   <url>
     <loc>https://www.greybox.company/privacy-policy</loc>
   </url>

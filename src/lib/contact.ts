@@ -1,5 +1,5 @@
 export const CONTACT = {
-  email: "greybox885@gmail.com",
+  email: "hello@greybox.company",
   rokith: {
     name: "Rokith M",
     displayNumber: "+91 99406 94563",
@@ -7,8 +7,9 @@ export const CONTACT = {
   },
   murasolimaran: {
     name: "Murasolimaran E",
-    displayNumber: "+91 93614 37723",
-    phoneNumber: "+919361437723",
+    displayNumber: "+91 90927 33568",
+    phoneNumber: "+919092733568",
   },
-  whatsappUrl: "https://wa.me/919361437723?text=Hello%20Greybox%2C%20I%27d%20like%20to%20start%20a%20project.",
+  whatsappUrl: "https://wa.me/919092733568?text=Hello%20Greybox%2C%20I%27d%20like%20to%20start%20a%20project.",
+  
 } as const;

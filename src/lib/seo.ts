@@ -8,7 +8,7 @@ export const organizationSchema = {
       "@id": `${SITE_URL}/#organization`,
       name: "Greybox",
       url: SITE_URL,
-      logo: `${SITE_URL}/greybox-logo.svg`,
+      logo: `${SITE_URL}/greybox-logo.png`,
       description: "Greybox is an independent web design and development studio in Chennai, India, building business websites, landing pages, website redesigns, web applications, and custom digital experiences.",
       email: "greybox885@gmail.com",
       telephone: "+91 99406 94563",
