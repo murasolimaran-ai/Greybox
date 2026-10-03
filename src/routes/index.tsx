@@ -302,29 +302,25 @@ function Portfolio() {
       <div className="relative min-w-0">
         <div className="grid min-h-[520px] grid-cols-2 overflow-hidden sm:min-h-[580px] lg:min-h-[620px]">
           
-          {team.map((member, index) => (
-            <article
-              key={member.name}
-              className={[
-                "group relative min-w-0 overflow-hidden rounded-tl-[50px] rounded-br-[50px] bg-ink-3",
-                index === 0
-                  ? "border-r border-bone/10"
-                  : "",
-              ].join(" ")}
-            >
-              {/* IMAGE */}
-              <div className="grid min-h-[560px] grid-cols-2 overflow-hidden sm:min-h-[580px] lg:min-h-[620px]">
-                <img
-                  src={member.photo}
-                  alt={`${member.name} — Greybox`}
-                  width="720"
-                  height="1080"
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025] "
-                />
-              </div>
-
+{team.map((member, index) => (
+  <article
+    key={member.name}
+    className={[
+      "group relative min-w-0 overflow-hidden rounded-tl-[50px] rounded-br-[50px] border border-white/80 bg-ink-3",
+    ].join(" ")}
+  >
+    {/* IMAGE */}
+    <div className="min-h-[560px] overflow-hidden sm:min-h-[580px] lg:min-h-[620px]">
+      <img
+        src={member.photo}
+        alt={`${member.name} — Greybox`}
+        width="720"
+        height="1080"
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+      />
+    </div>
               {/* TOP CINEMATIC DARKENING */}
               <div
                 aria-hidden="true"
