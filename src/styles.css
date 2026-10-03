@@ -15,17 +15,46 @@
   --color-bone: var(--bone);
   --color-bone-2: var(--bone-2);
   --color-cobalt: var(--cobalt);
+  --color-muted: var(--text-muted);
+  --color-accent-hover: var(--accent-hover);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-accent: var(--border-accent);
+  --color-overlay: var(--overlay);
   --color-ring: var(--ring);
-  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
   --radius: 0.75rem;
-  --background: #121316;
-  --surface: #1a1b1f;
-  --surface-high: #24262b;
+  --background: #000000;
+  --surface: #111214;
+  --surface-high: #151619;
+  --text-primary: #f2f3f5;
+  --text-secondary: #9a9da6;
+  --text-muted: #747983;
+  --accent: #3d8bff;
+  --accent-hover: #5a9bff;
+  --accent-glow: rgb(61 139 255 / 25%);
+  --foreground: var(--text-primary);
+  --ink: var(--background);
+  --ink-2: var(--surface);
+  --ink-3: var(--surface-high);
+  --bone: var(--text-primary);
+  --bone-2: var(--text-secondary);
+  --cobalt: var(--accent);
+  --border: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --border-strong: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  --border-accent: color-mix(in srgb, var(--accent) 35%, transparent);
+  --overlay: rgb(18 19 22 / 72%);
+  --ring: var(--accent-glow);
+}
+
+[data-theme="signal-blue"] {
+  --background: #000000;
+  --surface: #111214;
+  --surface-high: #151619;
   --text-primary: #f2f3f5;
   --text-secondary: #9a9da6;
   --accent: #3d8bff;
@@ -36,56 +65,24 @@
   --bone: var(--text-primary);
   --bone-2: var(--text-secondary);
   --cobalt: var(--accent);
-  --border: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --ring: var(--accent-glow);
-}
-
-[data-theme="amber"] {
-  --background: #141414;
-  --surface: #1c1c1c;
-  --surface-high: #262626;
-  --text-primary: #f5f4f2;
-  --text-secondary: #a0a0a0;
-  --accent: #ffb020;
-  --accent-glow: rgb(255 176 32 / 25%);
-  --ink: var(--background);
-  --ink-2: var(--surface);
-  --ink-3: var(--surface-high);
-  --bone: var(--text-primary);
-  --bone-2: var(--text-secondary);
-  --cobalt: var(--accent);
-  --border: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --ring: var(--accent-glow);
-}
-
-[data-theme="coral"] {
-  --background: #121212;
-  --surface: #1a1a1a;
-  --surface-high: #252525;
-  --text-primary: #f4f3f2;
-  --text-secondary: #9c9c9c;
-  --accent: #ff5c4d;
-  --accent-glow: rgb(255 92 77 / 25%);
-  --ink: var(--background);
-  --ink-2: var(--surface);
-  --ink-3: var(--surface-high);
-  --bone: var(--text-primary);
-  --bone-2: var(--text-secondary);
-  --cobalt: var(--accent);
-  --border: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --ring: var(--accent-glow);
 }
 
 @layer base {
-  * { border-color: var(--border); }
-  html { scroll-behavior: smooth; }
+  * {
+    border-color: var(--border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-display);
     text-rendering: optimizeLegibility;
   }
-  ::selection { background: color-mix(in oklch, var(--cobalt) 30%, transparent); }
+  ::selection {
+    background: color-mix(in oklch, var(--cobalt) 30%, transparent);
+  }
 }
 
 @utility glass-panel {
@@ -107,13 +104,23 @@
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes carousel-loop {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(-25% - 9px)); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-25% - 9px));
+  }
 }
 
 .carousel-track {
@@ -121,6 +128,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

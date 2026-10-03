@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.greybox.company/</loc>
+  </url>
+  <url><loc>https://www.greybox.company/work</loc></url>
+  <url><loc>https://www.greybox.company/services</loc></url>
+  <url><loc>https://www.greybox.company/about</loc></url>
+  <url><loc>https://www.greybox.company/contact</loc></url>
+  <url><loc>https://www.greybox.company/faq</loc></url>
+  <url>
+    <loc>https://www.greybox.company/privacy-policy</loc>
+  </url>
+  <url>
+    <loc>https://www.greybox.company/terms-and-conditions</loc>
+  </url>
+</urlset>
