@@ -310,17 +310,17 @@ function Portfolio() {
     ].join(" ")}
   >
     {/* IMAGE */}
-    <div className="min-h-[560px] overflow-hidden sm:min-h-[580px] lg:min-h-[620px]">
-      <img
-        src={member.photo}
-        alt={`${member.name} — Greybox`}
-        width="720"
-        height="1080"
-        loading="lazy"
-        decoding="async"
-        className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-      />
-    </div>
+              <div className="absolute inset-0">
+                <img
+                  src={member.photo}
+                  alt={`${member.name} — Greybox`}
+                  width="720"
+                  height="1080"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025] max-md:object-contain"
+                />
+              </div>
               {/* TOP CINEMATIC DARKENING */}
               <div
                 aria-hidden="true"
