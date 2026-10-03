@@ -354,16 +354,16 @@ function Portfolio() {
               </div>
 
               {/* MEMBER CONTENT */}
-              <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-5 sm:px-5 sm:pb-6 lg:px-6 lg:pb-7">
-                <h3 className="text-[18px] font-semibold leading-tight tracking-[-0.025em] text-bone sm:text-[20px]">
+              <div className="absolute inset-x-0 bottom-0 z-10 px-3.5 pb-4 sm:px-5 sm:pb-6 lg:px-6 lg:pb-7">
+                <h3 className="text-[16px] font-semibold leading-tight tracking-[-0.025em] text-bone sm:text-[20px]">
                   {member.name}
                 </h3>
 
-                <p className="mt-2 text-[8px] font-medium uppercase tracking-[0.2em] text-bone/65 sm:text-[9px]">
+                <p className="mt-1.5 text-[7px] font-medium uppercase tracking-[0.16em] text-bone/65 sm:mt-2 sm:text-[9px]">
                   {member.role}
                 </p>
 
-                <p className="mt-3 max-w-[260px] text-[11px] leading-[1.6] text-bone/65 sm:text-[12px]">
+                <p className="mt-2 max-w-[260px] text-[10px] leading-[1.5] text-bone/65 sm:mt-3 sm:text-[12px]">
                   {member.bio}
                 </p>
 
