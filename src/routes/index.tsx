@@ -20,7 +20,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SiteLayout } from "@/components/site-layout";
 import murasolimaranPhoto from "@/assets/about_photo/murasolimaran.png";
 import rokithPhoto from "@/assets/about_photo/rokith.jpg";
-import heroImage from "@/assets/portfolio-hero.webp";
+import heroImage from "@/assets/portfolio-hero.png";
 import { CONTACT } from "@/lib/contact";
 import { projects, type Project } from "@/lib/projects";
 import { SITE_URL } from "@/lib/seo";
@@ -304,14 +304,14 @@ function Portfolio() {
           
           {team.map((member, index) => (
             <article
-  key={member.name}
-  className={[
-    "group relative min-w-0 overflow-hidden rounded-tl-[50px] rounded-br-[50px] border border-white/80 bg-ink-3",
-    index === 0
-      ? "border-r border-bone/10"
-      : "",
-  ].join(" ")}
->
+              key={member.name}
+              className={[
+                "group relative min-w-0 overflow-hidden rounded-tl-[50px] rounded-br-[50px] bg-ink-3",
+                index === 0
+                  ? "border-r border-bone/10"
+                  : "",
+              ].join(" ")}
+            >
               {/* IMAGE */}
               <div className="absolute inset-0">
                 <img
@@ -338,15 +338,15 @@ function Portfolio() {
               />
 
               {/* VERY SUBTLE SIDE DEPTH */}
-            <div
-              aria-hidden="true"
-              className={[
-                "pointer-events-none absolute inset-y-0 w-[28%]",
-              index === 0
-              ? "left-0 bg-gradient-to-r from-black/25 to-transparent
-              : "right-0 bg-gradient-to-l from-black/25 to-transparent",
-              ].join(" ")}
-            />
+              <div
+                aria-hidden="true"
+                className={[
+                  "absolute inset-y-0 w-[28%] pointer-events-none",
+                  index === 0
+                    ? "left-0 bg-gradient-to-r from-black/25 to-transparent border border-white"
+                    : "right-0 bg-gradient-to-l from-black/25 to-transparent border border-white",
+                ].join(" ")}
+              />
 
               {/* NUMBER */}
               <div className="absolute left-4 top-4 z-10 text-[9px] font-medium uppercase tracking-[0.25em] text-white/80 sm:left-5 sm:top-5">
