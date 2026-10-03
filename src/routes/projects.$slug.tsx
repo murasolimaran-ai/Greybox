@@ -89,7 +89,7 @@ function ProjectDetail() {
                 Tools
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                {project.tools.map((tool) => (
+                {project.tools.map((tool: string) => (
                   <span
                     key={tool}
                     className="rounded-xl border border-bone/10 px-3 py-1.5 font-mono text-xs"
@@ -134,7 +134,7 @@ function ProjectDetail() {
           <div className="mx-auto max-w-[1200px] px-4 py-24 sm:px-6 lg:px-8">
             <Label text="Key features" />
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {project.features.map((feature) => (
+              {project.features.map((feature: string) => (
                 <div key={feature} className="glass-panel rounded-xl p-6">
                   <Check size={18} className="text-cobalt" />
                   <p className="mt-6 font-medium">{feature}</p>
