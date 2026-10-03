@@ -338,15 +338,15 @@ function Portfolio() {
               />
 
               {/* VERY SUBTLE SIDE DEPTH */}
-              <div
-                aria-hidden="true"
-                className={[
-                  "absolute inset-y-0 w-[28%] pointer-events-none",
-                  index === 0
-                    ? "left-0 bg-gradient-to-r from-black/25 to-transparent border border-white"
-                    : "right-0 bg-gradient-to-l from-black/25 to-transparent border border-white",
-                ].join(" ")}
-              />
+            <div
+              aria-hidden="true"
+              className={[
+                "pointer-events-none absolute inset-y-0 w-[28%]",
+              index === 0
+              ? "left-0 border-r border-white bg-gradient-to-r from-black/25 to-transparent"
+              : "right-0 border-l border-white bg-gradient-to-l from-black/25 to-transparent",
+              ].join(" ")}
+            />
 
               {/* NUMBER */}
               <div className="absolute left-4 top-4 z-10 text-[9px] font-medium uppercase tracking-[0.25em] text-white/80 sm:left-5 sm:top-5">
