@@ -321,7 +321,7 @@ function Portfolio() {
                   height="1080"
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                  className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025] max-md:object-contain"
                 />
               </div>
 
@@ -343,8 +343,8 @@ function Portfolio() {
                 className={[
                   "absolute inset-y-0 w-[28%] pointer-events-none",
                   index === 0
-                    ? "left-0 bg-gradient-to-r from-black/25 to-transparent border border-white"
-                    : "right-0 bg-gradient-to-l from-black/25 to-transparent border border-white",
+                    ? "left-0 bg-gradient-to-r from-black/25 to-transparent"
+                    : "right-0 bg-gradient-to-l from-black/25 to-transparent",
                 ].join(" ")}
               />
 
