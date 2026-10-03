@@ -20,7 +20,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SiteLayout } from "@/components/site-layout";
 import murasolimaranPhoto from "@/assets/about_photo/murasolimaran.png";
 import rokithPhoto from "@/assets/about_photo/rokith.jpg";
-import heroImage from "@/assets/portfolio-hero.png";
+import heroImage from "@/assets/portfolio-hero.webp";
 import { CONTACT } from "@/lib/contact";
 import { projects, type Project } from "@/lib/projects";
 import { SITE_URL } from "@/lib/seo";
