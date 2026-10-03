@@ -304,14 +304,14 @@ function Portfolio() {
           
           {team.map((member, index) => (
             <article
-              key={member.name}
-              className={[
-                "group relative min-w-0 overflow-hidden rounded-tl-[50px] rounded-br-[50px] bg-ink-3",
-                index === 0
-                  ? "border-r border-bone/10"
-                  : "",
-              ].join(" ")}
-            >
+  key={member.name}
+  className={[
+    "group relative min-w-0 overflow-hidden rounded-tl-[50px] rounded-br-[50px] border border-white/80 bg-ink-3",
+    index === 0
+      ? "border-r border-bone/10"
+      : "",
+  ].join(" ")}
+>
               {/* IMAGE */}
               <div className="absolute inset-0">
                 <img
@@ -343,8 +343,8 @@ function Portfolio() {
               className={[
                 "pointer-events-none absolute inset-y-0 w-[28%]",
               index === 0
-              ? "left-0 border-r border-white bg-gradient-to-r from-black/25 to-transparent"
-              : "right-0 border-l border-white bg-gradient-to-l from-black/25 to-transparent",
+              ? "left-0 bg-gradient-to-r from-black/25 to-transparent
+              : "right-0 bg-gradient-to-l from-black/25 to-transparent",
               ].join(" ")}
             />
 
