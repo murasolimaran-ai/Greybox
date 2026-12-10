@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { SiteLayout } from "@/components/site-layout";
 import { PageHero, PrimaryLink } from "@/components/site-content";
 import { projects, type Project } from "@/lib/projects";
-import { SITE_URL } from "@/lib/seo";
+import { seoHead, breadcrumbSchema } from "@/lib/seo";
 
 const categories = [
   "All",
@@ -20,36 +20,13 @@ const categories = [
 type Category = (typeof categories)[number];
 
 export const Route = createFileRoute("/work")({
-  head: () => ({
-    meta: [
-      {
-        title: "Greybox — Web Design & Development Portfolio",
-      },
-      {
-        name: "description",
-        content:
-          "Explore Greybox web design and development work, including business sites, booking experiences, sports, food, e-commerce, and automotive concepts.",
-      },
-      {
-        property: "og:title",
-        content: "Greybox — Web Design & Development Portfolio",
-      },
-      {
-        property: "og:description",
-        content: "Explore Greybox web design and development work.",
-      },
-      {
-        name: "twitter:card",
-        content: "summary_large_image",
-      },
-    ],
-    links: [
-      {
-        rel: "canonical",
-        href: `${SITE_URL}/work`,
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Website Design Portfolio | Greybox Chennai",
+      description: "Explore sample websites by Greybox, a Chennai web design studio: business sites, booking systems, food, sports, e-commerce and automotive concepts.",
+      path: "/work",
+    jsonLd: [breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Work", path: "/work" }])],
+    }),
 
   component: WorkPage,
 });

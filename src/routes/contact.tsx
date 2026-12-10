@@ -12,43 +12,18 @@ import {
 import { SiteLayout } from "@/components/site-layout";
 import { PageHero } from "@/components/site-content";
 import { CONTACT } from "@/lib/contact";
-import { SITE_URL } from "@/lib/seo";
+import { seoHead, breadcrumbSchema } from "@/lib/seo";
 
 const SHOW_PROJECT_ENQUIRY_FORM = false;
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      {
-        title: "Contact Greybox — Start a Web Project",
-      },
-      {
-        name: "description",
-        content:
-          "Contact Greybox to discuss a website, landing page, web application, redesign, or custom development project.",
-      },
-      {
-        property: "og:title",
-        content: "Contact Greybox — Start a Web Project",
-      },
-      {
-        property: "og:description",
-        content:
-          "Talk to Greybox about your web design and development project.",
-      },
-      {
-        name: "twitter:card",
-        content: "summary_large_image",
-      },
-    ],
-
-    links: [
-      {
-        rel: "canonical",
-        href: `${SITE_URL}/contact`,
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Contact Greybox — Start a Web Project",
+      description: "Contact Greybox, a Chennai web design and development studio, to discuss a business website, e-commerce store, web application or redesign.",
+      path: "/contact",
+    jsonLd: [breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }])],
+    }),
 
   component: ContactPage,
 });

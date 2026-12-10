@@ -1,37 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LegalPage } from "@/components/legal-page";
-import { SITE_URL } from "@/lib/seo";
+import { seoHead } from "@/lib/seo";
 
-const pageUrl = `${SITE_URL}/privacy-policy`;
 
 export const Route = createFileRoute("/privacy-policy")({
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy | Greybox" },
-      {
-        name: "description",
-        content:
-          "Privacy Policy for Greybox, a web design and development studio based in Chennai, India.",
-      },
-      { name: "robots", content: "index,follow" },
-      { property: "og:title", content: "Privacy Policy | Greybox" },
-      {
-        property: "og:description",
-        content: "Privacy Policy for Greybox.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: pageUrl },
-      { property: "og:site_name", content: "Greybox" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Privacy Policy | Greybox" },
-      {
-        name: "twitter:description",
-        content: "Privacy Policy for Greybox.",
-      },
-    ],
-    links: [{ rel: "canonical", href: pageUrl }],
-  }),
+  head: () =>
+    seoHead({
+      title: "Privacy Policy | Greybox",
+      description: "How Greybox collects, uses and protects information shared through its website and enquiries.",
+      path: "/privacy-policy",
+    }),
 
   component: PrivacyPolicy,
 });
