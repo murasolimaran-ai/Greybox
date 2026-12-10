@@ -376,11 +376,11 @@ function Footer() {
           <FooterColumn
             title="Services"
             links={[
-              ["Business Websites", "/services"],
-              ["Landing Pages", "/services"],
-              ["Website Redesigns", "/services"],
-              ["Web Applications", "/services"],
-              ["Custom Development", "/services"],
+              ["Business Website Development", "/services/business-website-development"],
+              ["E-Commerce Website Development", "/services/ecommerce-website-development"],
+              ["Web Application Development", "/services/web-application-development"],
+              ["Website Redesign", "/services/website-redesign"],
+              ["Landing Page Development", "/services/landing-page-development"],
             ]}
           />
         </div>
@@ -393,6 +393,7 @@ function Footer() {
               ["Home", "/"],
               ["Work", "/work"],
               ["Services", "/services"],
+              ["Blog", "/blog"],
               ["About", "/about"],
               ["Start a project", "/contact"],
             ]}

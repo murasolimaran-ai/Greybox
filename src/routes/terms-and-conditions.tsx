@@ -1,27 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LegalPage } from "@/components/legal-page";
-import { SITE_URL } from "@/lib/seo";
+import { seoHead } from "@/lib/seo";
 
-const pageUrl = `${SITE_URL}/terms-and-conditions`;
 
 export const Route = createFileRoute("/terms-and-conditions")({
-  head: () => ({
-    meta: [
-      { title: "Terms and Conditions | Greybox" },
-      { name: "description", content: "Terms and Conditions for using the Greybox website and working with Greybox for web design and development services." },
-      { name: "robots", content: "index,follow" },
-      { property: "og:title", content: "Terms and Conditions | Greybox" },
-      { property: "og:description", content: "Terms and Conditions for Greybox." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: pageUrl },
-      { property: "og:site_name", content: "Greybox" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Terms and Conditions | Greybox" },
-      { name: "twitter:description", content: "Terms and Conditions for Greybox." },
-    ],
-    links: [{ rel: "canonical", href: pageUrl }],
-  }),
+  head: () =>
+    seoHead({
+      title: "Terms and Conditions | Greybox",
+      description: "Terms and Conditions for using the Greybox website and working with Greybox for web design and development services.",
+      path: "/terms-and-conditions",
+    }),
   component: TermsAndConditions,
 });
 

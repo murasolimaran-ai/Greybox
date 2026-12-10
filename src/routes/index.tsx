@@ -18,12 +18,12 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { SiteLayout } from "@/components/site-layout";
-import murasolimaranPhoto from "@/assets/about_photo/murasolimaran.png";
-import rokithPhoto from "@/assets/about_photo/rokith.jpg";
-import heroImage from "@/assets/portfolio-hero.png";
+import murasolimaranPhoto from "@/assets/about_photo/murasolimaran.webp";
+import rokithPhoto from "@/assets/about_photo/rokith.webp";
+import heroImage from "@/assets/portfolio-hero.webp";
 import { CONTACT } from "@/lib/contact";
 import { projects, type Project } from "@/lib/projects";
-import { SITE_URL } from "@/lib/seo";
+import { seoHead } from "@/lib/seo";
 
 const WHATSAPP_URL = CONTACT.whatsappUrl;
 
@@ -151,38 +151,20 @@ const faqs = [
 ] as const;
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Greybox | Web Design & Development" },
-      {
-        name: "description",
-        content:
-       "Greybox is an independent web design and development studio, building business websites, landing pages, web applications, redesigns, and custom digital experiences.",      },
-      { name: "robots", content: "index,follow" },
-      { property: "og:title", content: "Greybox | Web Design & Development" },
-      {
-        property: "og:description",
-        content:
-          "Thoughtful web design and development for businesses and growing teams in Chennai and remotely.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: SITE_URL },
-      { property: "og:site_name", content: "Greybox" },
-      { property: "og:image", content: `${SITE_URL}/greybox-logo.png` },
-      { property: "og:image:width", content: "1254" },
-      { property: "og:image:height", content: "1254" },
-      { property: "og:image:type", content: "image/png" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Greybox | Web Design & Development" },
-      {
-        name: "twitter:description",
-        content:
-          "Thoughtful web design and development for businesses and growing teams in Chennai and remotely.",
-      },
-      { name: "twitter:image", content: `${SITE_URL}/greybox-logo.png` },
-    ],
-    links: [{ rel: "canonical", href: SITE_URL }],
-  }),
+  head: () => {
+    const head = seoHead({
+      title: "Greybox | Web Design & Development Company in Chennai",
+      description: "Greybox is a Chennai web design and development studio building business websites, e-commerce sites, web applications, redesigns and landing pages.",
+      path: "/",
+    });
+    return {
+      ...head,
+      links: [
+        ...head.links,
+        { rel: "preload", as: "image", href: heroImage, fetchPriority: "high" as const },
+      ],
+    };
+  },
   component: Portfolio,
 });
 

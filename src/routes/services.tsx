@@ -11,11 +11,12 @@ import {
 } from "lucide-react";
 
 import { SiteLayout } from "@/components/site-layout";
-import { SITE_URL } from "@/lib/seo";
+import { seoHead, breadcrumbSchema } from "@/lib/seo";
 
 const services = [
   {
     number: "01",
+    slug: "business-website-development",
     title: "Website Design & Development",
     description:
       "Modern, responsive websites designed around your brand, audience, and business goals.",
@@ -29,6 +30,7 @@ const services = [
   },
   {
     number: "02",
+    slug: "landing-page-development",
     title: "Landing Pages",
     description:
       "Focused pages built to communicate one clear message and guide visitors toward action.",
@@ -42,6 +44,7 @@ const services = [
   },
   {
     number: "03",
+    slug: "web-application-development",
     title: "Web Applications",
     description:
       "Custom web applications built around your workflows, users, and product requirements.",
@@ -55,6 +58,7 @@ const services = [
   },
   {
     number: "04",
+    slug: "business-website-development",
     title: "UI/UX Design",
     description: "Interfaces that make complex products easier to understand, navigate, and use.",
     features: [
@@ -67,6 +71,7 @@ const services = [
   },
   {
     number: "05",
+    slug: "website-redesign",
     title: "Website Redesign",
     description:
       "Refresh an outdated website with a cleaner structure, stronger visual hierarchy, and better user experience.",
@@ -80,6 +85,16 @@ const services = [
   },
   {
     number: "06",
+    slug: "ecommerce-website-development",
+    title: "E-Commerce Websites",
+    description:
+      "Online stores with clear product browsing, simple ordering flows, and fast mobile performance.",
+    features: ["Product catalogue", "Cart & ordering flow", "Payment integrations", "Mobile-first speed"],
+    icon: Box,
+  },
+  {
+    number: "07",
+    slug: "web-application-development",
     title: "Custom Digital Experiences",
     description: "Unique digital experiences built when an off-the-shelf solution isn't enough.",
     features: [
@@ -93,37 +108,13 @@ const services = [
 ] as const;
 
 export const Route = createFileRoute("/services")({
-  head: () => ({
-    meta: [
-      {
-        title: "Greybox — Web Design & Development Services",
-      },
-      {
-        name: "description",
-        content:
-          "Greybox designs and builds modern websites, landing pages, web applications, UI/UX systems, and custom digital experiences.",
-      },
-      {
-        property: "og:title",
-        content: "Greybox — Web Design & Development Services",
-      },
-      {
-        property: "og:description",
-        content:
-          "Modern websites, digital products, and experiences designed and built by Greybox.",
-      },
-      {
-        name: "twitter:card",
-        content: "summary_large_image",
-      },
-    ],
-    links: [
-      {
-        rel: "canonical",
-        href: `${SITE_URL}/services`,
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Web Design & Development Services in Chennai | Greybox",
+      description: "Greybox offers business website development, e-commerce, web applications, website redesign and landing page development for businesses in Chennai and beyond.",
+      path: "/services",
+    jsonLd: [breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }])],
+    }),
   component: ServicesPage,
 });
 
@@ -224,7 +215,9 @@ function ServiceRow({ service }: { service: (typeof services)[number] }) {
         {/* TITLE + DESCRIPTION */}
         <div>
           <h2 className="max-w-md text-2xl font-semibold tracking-tight sm:text-3xl">
-            {service.title}
+            <Link to="/services/$slug" params={{ slug: service.slug }} className="transition hover:text-cobalt">
+              {service.title}
+            </Link>
           </h2>
 
           <p className="mt-3 max-w-md text-sm leading-relaxed text-bone-2 sm:text-base">

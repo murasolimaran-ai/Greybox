@@ -3,10 +3,10 @@ import { Github, Linkedin, Mail, MessageCircle } from "lucide-react";
 
 import { PageHero, PrimaryLink } from "@/components/site-content";
 import { SiteLayout } from "@/components/site-layout";
-import murasolimaranPhoto from "@/assets/about_photo/murasolimaran.png";
-import rokithPhoto from "@/assets/about_photo/rokith.jpg";
+import murasolimaranPhoto from "@/assets/about_photo/murasolimaran.webp";
+import rokithPhoto from "@/assets/about_photo/rokith.webp";
 import { CONTACT } from "@/lib/contact";
-import { SITE_URL } from "@/lib/seo";
+import { seoHead, breadcrumbSchema } from "@/lib/seo";
 
 const team = [
   {
@@ -32,38 +32,13 @@ const team = [
 ] as const;
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      {
-        title: "About Greybox — Web Design & Development Studio in Chennai",
-      },
-      {
-        name: "description",
-        content:
-          "Greybox is a web design and development studio based in Chennai, India, focused on thoughtful digital experiences for businesses and growing teams.",
-      },
-      {
-        property: "og:title",
-        content:
-          "About Greybox — Web Design & Development Studio in Chennai",
-      },
-      {
-        property: "og:description",
-        content:
-          "Meet the team behind Greybox, a web design and development studio in Chennai.",
-      },
-      {
-        name: "twitter:card",
-        content: "summary_large_image",
-      },
-    ],
-    links: [
-      {
-        rel: "canonical",
-        href: `${SITE_URL}/about`,
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "About Greybox — Web Design & Development Studio in Chennai",
+      description: "Greybox is a web design and development studio based in Chennai, India, focused on thoughtful digital experiences for businesses and growing teams.",
+      path: "/about",
+    jsonLd: [breadcrumbSchema([{ name: "Home", path: "/" }, { name: "About", path: "/about" }])],
+    }),
 
   component: AboutPage,
 });
