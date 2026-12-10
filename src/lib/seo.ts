@@ -1,5 +1,13 @@
 export const SITE_URL = "https://www.greybox.company";
 
+const AREA_SERVED = [
+  { "@type": "AdministrativeArea", name: "Tamil Nadu" },
+  { "@type": "AdministrativeArea", name: "Karnataka" },
+  { "@type": "City", name: "Chennai" },
+  { "@type": "City", name: "Bengaluru" },
+  { "@type": "Country", name: "India" },
+];
+
 export const organizationSchema = {
   "@context": "https://schema.org",
   "@graph": [
@@ -9,7 +17,7 @@ export const organizationSchema = {
       name: "Greybox",
       url: SITE_URL,
       logo: `${SITE_URL}/greybox-logo.png`,
-      description: "Greybox is an independent web design and development studio in Chennai, India, building business websites, landing pages, website redesigns, web applications, and custom digital experiences.",
+      description: "Greybox is an independent web design and development studio based in Chennai, India, building business websites, e-commerce platforms, web applications and custom software for businesses across Tamil Nadu and Bengaluru.",
       email: "hello@greybox.company",
       telephone: "+91 99406 94563",
       address: {
@@ -18,10 +26,7 @@ export const organizationSchema = {
         addressRegion: "Tamil Nadu",
         addressCountry: "IN",
       },
-      areaServed: [
-        { "@type": "City", name: "Chennai" },
-        { "@type": "Country", name: "India" },
-      ],
+      areaServed: AREA_SERVED,
     },
     {
       "@type": "WebSite",
@@ -104,10 +109,7 @@ export const serviceSchema = (s: {
   url: `${SITE_URL}${s.path}`,
   serviceType: s.name,
   provider: { "@id": `${SITE_URL}/#organization` },
-  areaServed: [
-    { "@type": "City", name: "Chennai" },
-    { "@type": "Country", name: "India" },
-  ],
+  areaServed: AREA_SERVED,
 });
 
 export const articleSchema = (a: {

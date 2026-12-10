@@ -32,26 +32,37 @@ const services = [
     "01",
     "Business Websites",
     "Professional websites designed to communicate your business clearly, build trust, and turn visitors into enquiries.",
+    "/services/business-website-development",
   ],
   [
     "02",
-    "Landing Pages",
-    "Focused landing pages built around a specific offer, campaign, service, or conversion goal.",
+    "E-Commerce Websites",
+    "Online stores with clear product browsing, simple ordering and payments, built for retail, food and service brands.",
+    "/services/ecommerce-website-development",
   ],
   [
     "03",
-    "Website Redesigns",
-    "Modernize an existing website with better structure, responsive design, usability, performance, and visual consistency.",
+    "Landing Pages",
+    "Focused pages built around one offer, campaign or service, with a single clear next step.",
+    "/services/landing-page-development",
   ],
   [
     "04",
-    "Web Applications",
-    "Custom web interfaces, dashboards, workflows, and customer-facing applications built around specific requirements.",
+    "Website Redesigns",
+    "Modernise an existing website with better structure, responsive design, usability, performance and visual consistency.",
+    "/services/website-redesign",
   ],
   [
     "05",
-    "Custom Development",
-    "APIs, integrations, authentication, databases, forms, and other custom functionality required to make the website or product work.",
+    "Web Applications",
+    "Custom web interfaces, dashboards, booking flows and customer-facing applications built around your requirements.",
+    "/services/web-application-development",
+  ],
+  [
+    "06",
+    "Custom Software (ERP, CRM, POS)",
+    "Tailor-made business systems such as ERP, CRM and POS, plus integrations and any custom solution your operations need.",
+    "/services",
   ],
 ] as const;
 
@@ -153,8 +164,8 @@ const faqs = [
 export const Route = createFileRoute("/")({
   head: () => {
     const head = seoHead({
-      title: "Greybox | Web Design & Development Company in Chennai",
-      description: "Greybox is a Chennai web design and development studio building business websites, e-commerce sites, web applications, redesigns and landing pages.",
+      title: "Greybox | Website & Web App Development, Tamil Nadu & Bengaluru",
+      description: "Greybox builds business websites, e-commerce platforms and custom software such as ERP, CRM and POS systems for businesses across Tamil Nadu and Bengaluru.",
       path: "/",
     });
     return {
@@ -196,20 +207,20 @@ function Portfolio() {
   <div className="relative z-10 mx-auto flex max-w-[1200px] items-start px-4 pt-8 pb-8 text-left sm:px-6 sm:pt-12 sm:pb-10 lg:px-8 lg:pt-16 lg:pb-4">
     <div className="max-w-[680px]">
       <h1
-        className="anim-rise max-w-[10ch] text-balance text-[clamp(2.8rem,11vw,4.5rem)] font-semibold leading-[0.94] tracking-tight sm:max-w-[12ch] sm:text-[clamp(3rem,6vw,7rem)] sm:leading-[0.95]"
+        className="anim-rise max-w-[14ch] text-balance text-[clamp(2.4rem,9.5vw,4rem)] font-semibold leading-[0.98] tracking-tight sm:max-w-[16ch] sm:text-[clamp(2.8rem,5vw,5.5rem)] sm:leading-[0.98]"
         style={{ animationDelay: "80ms" }}
       >
-        We build digital products, start to{" "}
-        <span className="text-cobalt">finish.</span>
+        We Build Digital Experiences That{" "}
+        <span className="text-cobalt">Grow Businesses.</span>
       </h1>
 
       <p
         className="anim-rise mt-5 max-w-[560px] text-[15px] leading-[1.65] text-bone-2 sm:mt-8 sm:text-lg sm:leading-relaxed"
         style={{ animationDelay: "160ms" }}
       >
-        We design, build, and deploy fast, reliable web products —
-        frontend, backend, and everything between — for founders,
-        startups, and growing teams.
+        From business websites and e-commerce platforms to custom web
+        applications, we help businesses across Tamil Nadu and Bengaluru
+        build their digital presence.
       </p>
 
       <div
@@ -217,28 +228,48 @@ function Portfolio() {
         style={{ animationDelay: "240ms" }}
       >
         {/* Primary CTA */}
-        <a
-          href="/work"
-          className="inline-flex h-12 items-center gap-2 rounded-xl bg-cobalt px-5 font-medium text-white transition-all duration-200 hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:px-6"
+        <Link
+          to="/contact"
+          className="inline-flex h-12 items-center gap-2 rounded-xl bg-cobalt px-5 font-medium text-ink transition-all duration-200 hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:px-6"
         >
-          View our projects <span className="font-mono text-sm">→</span>
-        </a>
+          Start a Project <ArrowUpRight size={16} />
+        </Link>
 
         {/* Secondary CTA */}
-        <a
-          href={WHATSAPP_URL}
-          target="_blank"
-          rel="noreferrer"
+        <Link
+          to="/work"
           className="inline-flex h-12 items-center gap-2 rounded-xl border border-bone/15 px-5 text-bone transition hover:border-cobalt/60 hover:text-cobalt sm:px-6"
         >
-          Start a project <ArrowUpRight size={16} />
-        </a>
+          Explore Our Work <span className="font-mono text-sm">→</span>
+        </Link>
       </div>
       
     </div>
   </div>
 </section>
 
+<section id="services" className="scroll-mt-16 border-t border-bone/10">
+        <div className="mx-auto max-w-[1200px] px-4 py-24 sm:px-6 lg:px-8">
+          <SectionHeading eyebrow="SERVICES" title="What we build." />
+          <p className="mx-auto mt-6 max-w-2xl text-center leading-relaxed text-bone-2">
+            From business websites and online stores to custom software for your daily operations,
+            we build around what your business actually needs.
+          </p>
+          <div className="mt-12 grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {services.map(([number, title, text, href]) => (
+              <NumberedCard key={number} number={number} title={title} text={text} href={href} />
+            ))}
+          </div>
+          <div className="mt-10 flex justify-center">
+            <Link
+              to="/services"
+              className="inline-flex h-12 items-center gap-2 rounded-xl border border-bone/15 px-6 text-sm transition hover:border-cobalt/60 hover:text-cobalt"
+            >
+              View all services <ArrowUpRight size={15} />
+            </Link>
+          </div>
+        </div>
+      </section>
 <section
   id="about"
   className="scroll-mt-16 border-y border-bone/10 bg-black"
@@ -428,20 +459,6 @@ function Portfolio() {
             View {Math.max(projects.length - visibleProjects.length, 0)} more projects{" "}
             <ArrowUpRight size={15} />
           </Link>
-        </div>
-      </section>
-      <section id="services" className="scroll-mt-16 border-t border-bone/10">
-        <div className="mx-auto max-w-[1200px] px-4 py-24 sm:px-6 lg:px-8">
-          <SectionHeading eyebrow="SERVICES" title="What we build." />
-          <p className="mx-auto mt-6 max-w-2xl text-center leading-relaxed text-bone-2">
-            From focused business websites to custom web applications, we build digital experiences
-            around the actual needs of the business.
-          </p>
-          <div className="mt-12 grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {services.map(([number, title, text]) => (
-              <NumberedCard key={number} number={number} title={title} text={text} />
-            ))}
-          </div>
         </div>
       </section>
       <section id="skills" className="scroll-mt-16 border-t border-bone/10">
@@ -725,13 +742,41 @@ function InfoPanel({
     </div>
   );
 }
-function NumberedCard({ number, title, text }: { number: string; title: string; text: string }) {
-  return (
-    <div className="glass-panel flex min-h-52 flex-col rounded-xl p-6 transition hover:-translate-y-1 hover:border-cobalt/40">
+function NumberedCard({
+  number,
+  title,
+  text,
+  href,
+}: {
+  number: string;
+  title: string;
+  text: string;
+  href?: string;
+}) {
+  const body = (
+    <>
       <span className="font-mono text-3xl text-cobalt">{number}</span>
       <h3 className="mt-6 text-lg font-semibold">{title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-bone-2">{text}</p>
-    </div>
+      {href && (
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium text-cobalt">
+          Learn more <ArrowUpRight size={14} aria-hidden="true" />
+        </span>
+      )}
+    </>
+  );
+  const cls =
+    "glass-panel flex min-h-52 flex-col rounded-xl p-6 transition hover:-translate-y-1 hover:border-cobalt/40";
+  return href ? (
+    <Link
+      to={href}
+      aria-label={`${title} — learn more`}
+      className={`${cls} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt`}
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
   );
 }
 function ValuePoint({ title, text }: { title: string; text: string }) {
