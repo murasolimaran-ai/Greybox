@@ -331,7 +331,7 @@ function Portfolio() {
                   height="1080"
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025] max-md:object-contain"
+                  className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-[1.025] md:object-center"
                 />
               </div>
               {/* TOP CINEMATIC DARKENING */}
