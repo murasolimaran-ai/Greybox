@@ -137,6 +137,46 @@ export const servicePages: ServicePageContent[] = [
     related: ["ecommerce-website-development", "business-website-development", "website-redesign"],
   },
   {
+    slug: "custom-software-development",
+    name: "Custom Software Development (ERP, CRM, POS)",
+    seoTitle: "Custom Software: ERP, CRM & POS Development | Greybox",
+    seoDescription:
+      "Greybox builds custom ERP, CRM and POS systems and other tailor-made business software for businesses across Tamil Nadu and Bengaluru.",
+    h1: "Custom ERP, CRM and POS software built around how you operate",
+    intro:
+      "Off-the-shelf software often forces your business to fit the tool. We build custom business systems, including POS billing, CRM and ERP, shaped around your real processes, plus any other custom solution your operations need.",
+    whoFor:
+      "Retail, service and trading businesses that run billing, customer follow-ups, inventory or operations on spreadsheets, paper or disconnected tools.",
+    benefits: [
+      ["Fits your process", "We start from how your team works today, so the system matches your operations instead of a generic template."],
+      ["One place for your data", "Sales, customers, stock and reports can live in one system rather than scattered files."],
+      ["Grows with you", "We ship a focused first version and add modules as real usage shows what matters."],
+      ["Works on any device", "Staff can use the system from a counter PC, tablet or phone through the browser."],
+    ],
+    features: [
+      "POS: billing, product catalogue, stock updates, invoices and daily sales reports",
+      "CRM: customer records, enquiry and lead tracking, follow-up reminders and history",
+      "ERP: inventory, purchasing, orders, finance records and role-based access",
+      "Dashboards and reports tailored to your decisions",
+      "Integrations with payments, messaging, accounting and other tools you already use",
+      "Deployment, data migration, handover documentation and support",
+    ],
+    process: [
+      ["Understand operations", "We map your current workflow, users, data and the problems you want solved."],
+      ["Scope the first release", "We agree a focused first version and the order in which further modules will follow."],
+      ["Build and review", "We develop in stages and share working software so you can test it with real tasks."],
+      ["Launch and support", "We deploy, move your existing data where needed, document the system and agree ongoing support."],
+    ],
+    faqs: [
+      ["Do you build POS, CRM and ERP systems?", "Yes. We build POS billing, CRM and ERP-style systems, and other custom solutions, scoped around your specific business needs."],
+      ["Can you start small and add modules later?", "Yes. Many businesses begin with billing or customer tracking and extend into inventory, reports and more over time."],
+      ["Can you connect it to tools we already use?", "Often yes. We review the tools and APIs involved and tell you what can be integrated before work begins."],
+      ["How do you price a custom system?", "Cost depends on scope, so we give a quote after understanding your requirements rather than a generic price list."],
+    ],
+    projectSlugs: ["prime-detailing", "careplus-family-clinic"],
+    related: ["web-application-development", "ecommerce-website-development", "business-website-development"],
+  },
+  {
     slug: "website-redesign",
     name: "Website Redesign",
     seoTitle: "Website Redesign Services in Chennai | Greybox",

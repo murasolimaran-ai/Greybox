@@ -378,6 +378,7 @@ function Footer() {
             links={[
               ["Business Website Development", "/services/business-website-development"],
               ["E-Commerce Website Development", "/services/ecommerce-website-development"],
+              ["Custom Software (ERP, CRM, POS)", "/services/custom-software-development"],
               ["Web Application Development", "/services/web-application-development"],
               ["Website Redesign", "/services/website-redesign"],
               ["Landing Page Development", "/services/landing-page-development"],

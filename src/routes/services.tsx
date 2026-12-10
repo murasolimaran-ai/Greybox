@@ -94,6 +94,20 @@ const services = [
   },
   {
     number: "07",
+    slug: "custom-software-development",
+    title: "Custom Software (ERP, CRM, POS)",
+    description:
+      "Tailor-made business systems for billing, customers and operations, built around how your team actually works.",
+    features: [
+      "POS billing & inventory",
+      "CRM & customer follow-ups",
+      "ERP & operations workflows",
+      "Any custom solution you need",
+    ],
+    icon: Code2,
+  },
+  {
+    number: "08",
     slug: "web-application-development",
     title: "Custom Digital Experiences",
     description: "Unique digital experiences built when an off-the-shelf solution isn't enough.",
@@ -111,7 +125,7 @@ export const Route = createFileRoute("/services")({
   head: () =>
     seoHead({
       title: "Web Design & Development Services in Chennai | Greybox",
-      description: "Greybox offers business website development, e-commerce, web applications, website redesign and landing page development for businesses in Chennai and beyond.",
+      description: "Greybox offers business website development, e-commerce, custom software (ERP, CRM, POS), web applications, website redesign and landing page development for businesses in Chennai and beyond.",
       path: "/services",
     jsonLd: [breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }])],
     }),

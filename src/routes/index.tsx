@@ -62,7 +62,7 @@ const services = [
     "06",
     "Custom Software (ERP, CRM, POS)",
     "Tailor-made business systems such as ERP, CRM and POS, plus integrations and any custom solution your operations need.",
-    "/services",
+    "/services/custom-software-development",
   ],
 ] as const;
 
