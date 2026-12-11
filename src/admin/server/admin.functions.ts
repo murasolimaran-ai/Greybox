@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { processArticle } from "@/blog/server/sanitize";
-import { SLUG_PATTERN } from "@/blog/utils/slug";
 import { runAdmin as run } from "./run.server";
 
 // Only these database functions can be reached through adminCall. Each one also
@@ -17,6 +16,7 @@ const FUNCTIONS = [
   "admin_delete_tag",
   "admin_list_posts",
   "admin_get_post",
+  "admin_ensure_tags",
   "admin_slug_available",
   "admin_publish",
   "admin_delete_post",
@@ -71,11 +71,12 @@ export const adminCall = createServerFn({ method: "POST" })
 const MAX_SOURCE = 1_500_000;
 const optionalId = z.string().uuid().nullable();
 
+/** A draft may be half finished; admin_publish checks it before it goes live. */
 export const postSchema = z.object({
-  id: optionalId,
+  id: z.string().uuid(),
   groupId: optionalId,
   language: z.enum(["en", "tl"]),
-  slug: z.string().max(120).regex(SLUG_PATTERN, "The URL slug may use a-z, 0-9 and dashes"),
+  slug: z.string().max(120),
   title: z.string().max(200),
   summary: z.string().max(500),
   contentType: z.enum(["article", "tutorial", "research", "review", "project", "news"]),
@@ -90,21 +91,33 @@ export const postSchema = z.object({
   secondaryKeywords: z.string().max(300),
   seoTitle: z.string().max(120),
   metaDescription: z.string().max(320),
-  canonicalUrl: z.union([z.literal(""), z.string().url().startsWith("https://").max(300)]),
+  canonicalUrl: z.string().max(300),
   noindex: z.boolean(),
+  /** "Original article" was chosen by hand, so leave the translation group. */
+  detach: z.boolean().optional(),
 });
 
 export type PostInput = z.infer<typeof postSchema>;
 
-/** Sanitises on the server, then saves the draft. Returns the article id. */
-export const savePost = createServerFn({ method: "POST" })
-  .validator(postSchema)
+const saveSchema = postSchema.extend({
+  /** The draft version this editor started from. */
+  version: z.number().int().min(0),
+  /** One id per open editor, and a counter, so late older saves are ignored. */
+  session: z.string().uuid(),
+  seq: z.number().int().min(1),
+});
+
+export type Saved = { id: string; groupId: string; version: number; savedAt: string };
+
+/** Sanitises on the server, then saves the draft. Safe to repeat. */
+export const autosavePost = createServerFn({ method: "POST" })
+  .validator(saveSchema)
   .handler(async ({ data }) => {
     const { html, css, toc, readingMinutes } = processArticle(data.sourceHtml, data.sourceCss);
-    const id = await run("admin_save_post", {
+    const saved = await run("admin_autosave_post", {
       p: { ...data, contentHtml: html, contentCss: css, toc, readingMinutes },
     });
-    return JSON.parse(id) as string;
+    return JSON.parse(saved) as Saved;
   });
 
 export const previewArticle = createServerFn({ method: "POST" })

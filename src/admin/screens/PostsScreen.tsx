@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { callAdmin, errorText, useAdmin } from "@/admin/components/api";
 import { ErrorBox, Load, Menu, PageHead, Pager, Status } from "@/admin/components/ui";
+import { dropBackup } from "@/admin/editor/useAutosave";
 import { assetThumb } from "@/admin/media/MediaPicker";
 import type { Asset } from "@/blog/types";
 import type { Taxonomy } from "./TaxonomyScreens";
@@ -72,8 +73,10 @@ export function PostsScreen() {
     if (action === "delete" && !confirm(`Delete ${selected.length} article(s) for good?`)) return;
     void run(async () => {
       for (const id of selected) {
-        if (action === "delete") await callAdmin("admin_delete_post", { p_id: id });
-        else await callAdmin("admin_publish", { p_id: id, p_action: action });
+        if (action === "delete") {
+          await callAdmin("admin_delete_post", { p_id: id });
+          dropBackup(id);
+        } else await callAdmin("admin_publish", { p_id: id, p_action: action });
       }
     });
   };
@@ -109,7 +112,10 @@ export function PostsScreen() {
         danger: true,
         onSelect: () => {
           if (confirm(`Delete "${row.title}" for good?`)) {
-            void run(() => callAdmin("admin_delete_post", { p_id: row.id }));
+            void run(async () => {
+              await callAdmin("admin_delete_post", { p_id: row.id });
+              dropBackup(row.id);
+            });
           }
         },
       },

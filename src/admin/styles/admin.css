@@ -1022,3 +1022,109 @@ textarea.ga-input {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Draft saving status */
+.ga-save {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.85;
+}
+.ga-save[data-state="error"],
+.ga-save[data-state="conflict"] {
+  opacity: 1;
+  background: #fff;
+  color: #b42318;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.ga-resume h2 {
+  margin-bottom: 8px;
+}
+.ga-resume .ga-actions {
+  margin-top: 10px;
+}
+
+/* Tag chips and suggestions */
+.ga-tags {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--ga-border);
+  border-radius: 10px;
+}
+.ga-tags:focus-within {
+  border-color: var(--ga-primary);
+  box-shadow: 0 0 0 3px rgb(99 91 219 / 18%);
+}
+.ga-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 4px 2px 12px;
+  background: var(--ga-soft);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ga-chip em {
+  font-style: normal;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--ga-primary);
+}
+.ga-chip button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.ga-chip button:hover {
+  background: #fff;
+}
+.ga-tags input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  outline: none;
+  background: transparent;
+}
+.ga-tags ul {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline: 0;
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--ga-border);
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgb(23 27 45 / 16%);
+}
+.ga-tags li {
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ga-tags li:hover,
+.ga-tags li[aria-selected="true"] {
+  background: var(--ga-soft);
+}
+/* The whole tag box lights up, not a box inside it. */
+.ga-root .ga-tags input:focus-visible {
+  outline: none;
+}
+.ga-head .ga-badge:not([data-status="published"], [data-status="scheduled"]) {
+  color: #171b2d;
+}

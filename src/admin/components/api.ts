@@ -9,12 +9,17 @@ export async function callAdmin<T = unknown>(
   return JSON.parse(await adminCall({ data: { fn, args: JSON.stringify(args) } })) as T;
 }
 
-export function useAdmin<T>(fn: AdminFunction, args: Record<string, unknown> = {}) {
+export function useAdmin<T>(
+  fn: AdminFunction,
+  args: Record<string, unknown> = {},
+  options: { gcTime?: number; enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: ["admin", fn, args],
     queryFn: () => callAdmin<T>(fn, args),
     retry: false,
     refetchOnWindowFocus: false,
+    ...options,
   });
 }
 

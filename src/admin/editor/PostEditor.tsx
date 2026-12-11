@@ -1,22 +1,25 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { callAdmin, errorText, useAdmin } from "@/admin/components/api";
-import { Dialog, ErrorBox, Field, Load, PageHead, Status } from "@/admin/components/ui";
+import { Dialog, ErrorBox, Field, PageHead, Status } from "@/admin/components/ui";
 import { CropDialog } from "@/admin/media/CropDialog";
 import { AssetDetails, assetThumb, MediaPicker } from "@/admin/media/MediaPicker";
 import { is16x9 } from "@/blog/utils/ratio";
 import type { Taxonomy } from "@/admin/screens/TaxonomyScreens";
-import { savePost, type PostInput } from "@/admin/server/admin.functions";
+import { autosavePost, type PostInput } from "@/admin/server/admin.functions";
 import { LANGUAGE_NAMES, type Asset, type Language } from "@/blog/types";
 import { formatDateTime } from "@/blog/utils/date";
 import { mediaUrl } from "@/blog/utils/media";
 import { slugify, SLUG_PATTERN } from "@/blog/utils/slug";
+import { MAX_TAGS } from "@/blog/utils/tags";
 import { SITE_URL } from "@/lib/seo";
 import { CodeEditor } from "./CodeEditor";
 import { Preview } from "./Preview";
+import { TagInput } from "./TagInput";
 import { UploadStep } from "./UploadStep";
+import { dropBackup, readBackup, unsentDrafts, useAutosave, type Backup } from "./useAutosave";
 import { isComplexHtml, VisualEditor } from "./VisualEditor";
 
 const STEPS = ["Details", "Language", "Upload", "Editor", "Media", "SEO", "Review & publish"];
@@ -26,6 +29,7 @@ export type PostRecord = PostInput & {
   id: string;
   groupId: string;
   status: string;
+  version: number;
   publishedSlug: string | null;
   publishAt: string | null;
   publishedAt: string | null;
@@ -51,8 +55,8 @@ type Groups = {
   versions: Partial<Record<Language, { id: string; title: string }>>;
 }[];
 
-const emptyForm = (language: Language, groupId: string | null): Form => ({
-  id: null,
+const emptyForm = (id: string, language: Language, groupId: string | null): Form => ({
+  id,
   groupId,
   language,
   slug: "",
@@ -78,31 +82,130 @@ const emptyForm = (language: Language, groupId: string | null): Form => ({
 });
 
 const toForm = (post: PostRecord): Form => ({
-  ...emptyForm(post.language, post.groupId),
+  ...emptyForm(post.id, post.language, null),
   ...Object.fromEntries(
-    Object.keys(emptyForm("en", null)).map((key) => [key, post[key as keyof PostRecord]]),
+    Object.keys(emptyForm(post.id, "en", null)).map((key) => [key, post[key as keyof PostRecord]]),
   ),
+  // The chosen translation link; an original article has none.
+  ...{ groupId: post.translations.length ? post.groupId : null },
 });
 
+/** An untouched form creates no draft. Copied category and tags of a translation do not count. */
+const worthSaving = (f: Form) =>
+  [
+    f.title,
+    f.slug,
+    f.summary,
+    f.sourceHtml,
+    f.sourceCss,
+    f.focusKeyword,
+    f.secondaryKeywords,
+    f.seoTitle,
+    f.metaDescription,
+    f.canonicalUrl,
+  ].some((v) => v.trim()) ||
+  Boolean(f.featuredAssetId || f.thumbnailAssetId || f.ogAssetId || f.noindex) ||
+  (!f.groupId && Boolean(f.categoryId || f.tagIds.length));
+
+const CANONICAL = /^https:\/\/\S+\.\S+$/;
+
+const clock = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+
+/** What to open: the database copy, or newer text kept in this browser. */
+function startFrom(
+  id: string,
+  post: PostRecord | null | undefined,
+  language: Language,
+  groupId: string | null,
+) {
+  const server = post ? toForm(post) : emptyForm(id, language, groupId);
+  let copy = readBackup<Form>(id);
+  // The database no longer has this draft, so it was deleted.
+  if (copy && post === null && copy.version > 0) {
+    dropBackup(id);
+    copy = null;
+  }
+  const usable = copy && (post === undefined || copy.version === (post?.version ?? 0));
+  return {
+    form: usable ? copy!.form : server,
+    version: post?.version ?? (usable ? copy!.version : 0),
+    unsent: Boolean(usable),
+    offer: copy && !usable ? copy : null,
+  };
+}
+
+/** Offered on an empty Create Blog page, so unfinished work is easy to find. */
+function ResumeDrafts({ current }: { current: string }) {
+  const [hidden, setHidden] = useState(false);
+  const query = useAdmin<{ items: { id: string; title: string; updatedAt: string }[] }>(
+    "admin_list_posts",
+    { p: { status: "draft", page: 1 } },
+  );
+  const [local] = useState(unsentDrafts);
+  const saved = query.data?.items.slice(0, 3) ?? [];
+  const unsent = local.filter((d) => d.id !== current);
+  if (hidden || (!saved.length && !unsent.length)) return null;
+  return (
+    <section className="ga-card ga-resume" aria-label="Resume a draft">
+      <h2>Resume a draft</h2>
+      <ul className="ga-list">
+        {unsent.map((d) => (
+          <li key={d.id}>
+            <span>{d.title || "Untitled"} · only in this browser</span>
+            <Link to="/admin/posts/create" search={{ draft: d.id }} className="ga-btn ga-small">
+              Resume draft
+            </Link>
+          </li>
+        ))}
+        {saved.map((d) => (
+          <li key={d.id}>
+            <span>
+              {d.title || "Untitled"} · saved {formatDateTime(d.updatedAt)}
+            </span>
+            <Link to="/admin/posts/$id/edit" params={{ id: d.id }} className="ga-btn ga-small">
+              Resume draft
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="ga-actions">
+        <button type="button" className="ga-btn ga-small" onClick={() => setHidden(true)}>
+          Start new
+        </button>
+        <Link to="/admin/posts">All drafts</Link>
+      </div>
+    </section>
+  );
+}
+
 export function PostEditor({
+  id,
   post,
+  creating = false,
   step,
   onStep,
   language = "en",
   groupId = null,
 }: {
-  post: PostRecord | null;
+  id: string;
+  /** null: not in the database yet. undefined: the database could not be reached. */
+  post: PostRecord | null | undefined;
+  creating?: boolean;
   step: number;
   onStep: (step: number) => void;
   language?: Language;
   groupId?: string | null;
 }) {
-  const [form, setForm] = useState<Form>(() =>
-    post ? toForm(post) : emptyForm(language, groupId),
+  const [boot] = useState(() => startFrom(id, post, language, groupId));
+  const [offer, setOffer] = useState<Backup<Form> | null>(boot.offer);
+  const [ownGroup, setOwnGroup] = useState(post?.groupId ?? null);
+  const [slugEdited, setSlugEdited] = useState(
+    () =>
+      Boolean(post?.publishedSlug) ||
+      (Boolean(boot.form.slug) && boot.form.slug !== slugify(boot.form.title)),
   );
-  const [slugEdited, setSlugEdited] = useState(Boolean(post));
   const [slugFree, setSlugFree] = useState(true);
-  const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [mode, setMode] = useState<"code" | "visual" | "preview">("code");
@@ -117,17 +220,54 @@ export function PostEditor({
   const taxonomy = useAdmin<Taxonomy>("admin_taxonomy");
   const groups = useAdmin<Groups>("admin_languages");
 
-  const set = (patch: Partial<Form>) => {
-    setForm((f) => ({ ...f, ...patch }));
-    setDirty(true);
-  };
+  const {
+    form,
+    change: set,
+    flush,
+    flushQuietly,
+    hold,
+    status,
+  } = useAutosave<Form>({
+    id,
+    start: boot.form,
+    version: boot.version,
+    savedAt: null,
+    unsent: boot.unsent,
+    worthSaving,
+    save: (f, meta) => {
+      const { featured: _f, thumbnail: _t, og: _o, ...input } = f;
+      return autosavePost({ data: { ...input, id, ...meta } });
+    },
+    onSaved: (saved, first) => {
+      setOwnGroup(saved.groupId);
+      // Lists refresh when next opened; this page only when its labels change.
+      void client.invalidateQueries({ queryKey: ["admin"], refetchType: "none" });
+      if (first || (post?.publishedSlug && !post.hasChanges)) {
+        void client.invalidateQueries({ queryKey: ["admin", "admin_get_post", { p_id: id }] });
+      }
+    },
+  });
 
+  /** A translation starts with the category and tags the article already has. */
+  const adopt = async (group: string) => {
+    const sibling = Object.values(groups.data?.find((g) => g.groupId === group)?.versions ?? {})
+      .map((v) => v.id)
+      .find((other) => other !== id);
+    if (!sibling) return;
+    const from = await callAdmin<PostRecord | null>("admin_get_post", { p_id: sibling });
+    if (!from) return;
+    set((f) => ({
+      categoryId: f.categoryId ?? from.categoryId,
+      tagIds: f.tagIds.length ? f.tagIds : from.tagIds,
+      contentType: from.contentType,
+    }));
+  };
+  const adopted = useRef(false);
   useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+    if (adopted.current || !groups.data || !groupId || post || boot.unsent) return;
+    adopted.current = true;
+    void hold(adopt(groupId)).catch(() => {});
+  });
 
   // Slug uniqueness, checked while typing.
   useEffect(() => {
@@ -136,13 +276,13 @@ export function PostEditor({
       callAdmin<boolean>("admin_slug_available", {
         p_lang: form.language,
         p_slug: form.slug,
-        p_exclude: form.id,
+        p_exclude: id,
       })
         .then(setSlugFree)
         .catch(() => {});
     }, 400);
     return () => clearTimeout(timer);
-  }, [form.slug, form.language, form.id]);
+  }, [form.slug, form.language, id]);
 
   const refresh = () => client.invalidateQueries({ queryKey: ["admin"] });
 
@@ -160,29 +300,21 @@ export function PostEditor({
     }
   };
 
-  const openSaved = (id: string) =>
+  const openSaved = () =>
     navigate({ to: "/admin/posts/$id/edit", params: { id }, search: { step }, replace: true });
-
-  const save = async (open = true) => {
-    const { featured: _f, thumbnail: _t, og: _o, ...input } = form;
-    const id = await savePost({ data: input });
-    setDirty(false);
-    setForm((f) => ({ ...f, id }));
-    // Stay on this screen when publishing next, so an error can still be shown.
-    if (!form.id && open) await openSaved(id);
-    await refresh();
-    return id;
-  };
 
   const saveDraft = () =>
     work(async () => {
-      await save();
-      return "Draft saved. Visitors do not see it until you publish.";
+      await flush();
+      return worthSaving(form)
+        ? "Draft saved. Visitors do not see it until you publish."
+        : "Nothing to save yet. Start with a title.";
     });
 
   const act = (action: "publish" | "schedule" | "unpublish" | "archive" | "restore") =>
     work(async () => {
-      const id = action === "publish" || action === "schedule" ? await save(false) : form.id!;
+      // Everything typed is stored first, so exactly this draft is published.
+      await flush();
       await callAdmin("admin_publish", {
         p_id: id,
         p_action: action,
@@ -190,7 +322,7 @@ export function PostEditor({
       });
       setConfirming(null);
       await refresh();
-      if (!post) await openSaved(id);
+      if (creating) await openSaved();
       if (action === "schedule") {
         return `Scheduled for ${formatDateTime(new Date(when).toISOString())}.`;
       }
@@ -202,8 +334,11 @@ export function PostEditor({
       }[action];
     });
 
+  // Language and translation link can change until the first publish.
+  const locked = Boolean(post?.publishedSlug);
+
   const categories = taxonomy.data?.categories ?? [];
-  const siblings = groups.data?.filter((g) => g.groupId !== form.groupId) ?? [];
+  const siblings = groups.data?.filter((g) => g.groupId !== (post?.groupId ?? ownGroup)) ?? [];
   const slugProblem = !form.slug
     ? "Enter a URL slug"
     : !SLUG_PATTERN.test(form.slug)
@@ -219,6 +354,11 @@ export function PostEditor({
     ["Category", Boolean(form.categoryId), true],
     [`Language: ${LANGUAGE_NAMES[form.language]}`, true, true],
     ["Content", Boolean(form.sourceHtml.trim()), true],
+    [
+      "Canonical URL starts with https://",
+      !form.canonicalUrl || CANONICAL.test(form.canonicalUrl),
+      true,
+    ],
     ["Featured image", Boolean(form.featuredAssetId), false],
     [
       "Featured and thumbnail images are 16:9",
@@ -288,7 +428,7 @@ export function PostEditor({
           <AssetDetails
             key={form[role].id}
             asset={form[role]}
-            onSaved={(a) => setForm((f) => ({ ...f, [role]: a }))}
+            onSaved={(a) => set({ [role]: a })}
           />
         </details>
       )}
@@ -355,8 +495,26 @@ export function PostEditor({
   };
 
   return (
-    <>
-      <PageHead title={post ? "Edit article" : "Create blog"}>
+    // Leaving any field saves at once.
+    <div onBlur={flushQuietly}>
+      <PageHead title={creating ? "Create blog" : "Edit article"}>
+        <span className="ga-save" data-state={status.state} role="status">
+          {
+            {
+              idle: "",
+              waiting: "Unsaved changes",
+              saving: "Saving…",
+              saved: status.at ? `Draft saved ${clock(status.at)}` : "Draft saved",
+              error: "Save failed",
+              conflict: "Changed elsewhere",
+            }[status.state]
+          }
+        </span>
+        {status.state === "error" && (
+          <button type="button" className="ga-btn ga-small" onClick={flushQuietly}>
+            Retry
+          </button>
+        )}
         {post && <Status status={post.status} />}
         {post?.hasChanges && <span className="ga-muted">Unpublished changes</span>}
         {post?.status === "published" && (
@@ -364,12 +522,7 @@ export function PostEditor({
             Send Newsletter
           </Link>
         )}
-        <button
-          type="button"
-          className="ga-btn"
-          disabled={busy || Boolean(slugProblem)}
-          onClick={() => void saveDraft()}
-        >
+        <button type="button" className="ga-btn" disabled={busy} onClick={() => void saveDraft()}>
           {busy ? "Working…" : "Save draft"}
         </button>
       </PageHead>
@@ -386,6 +539,55 @@ export function PostEditor({
           </button>
         ))}
       </nav>
+
+      {status.state === "error" && (
+        <p className="ga-alert" role="alert">
+          Save failed: {status.error} Your text is kept in this browser and will be sent again.
+        </p>
+      )}
+      {status.state === "conflict" && (
+        <p className="ga-alert" role="alert">
+          {status.error}. Your text here is kept in this browser.{" "}
+          <button
+            type="button"
+            className="ga-btn ga-small"
+            onClick={() => window.location.reload()}
+          >
+            Load the latest
+          </button>
+        </p>
+      )}
+      {offer && (
+        <div className="ga-info ga-warn ga-actions">
+          <span>
+            This browser has changes from {formatDateTime(offer.at)} that never reached the server.
+          </span>
+          <button
+            type="button"
+            className="ga-btn ga-small"
+            onClick={() => {
+              set(offer.form);
+              setOffer(null);
+              setEditorKey((k) => k + 1);
+            }}
+          >
+            Use them
+          </button>
+          <button
+            type="button"
+            className="ga-btn ga-small"
+            onClick={() => {
+              dropBackup(id);
+              setOffer(null);
+            }}
+          >
+            Discard
+          </button>
+        </div>
+      )}
+      {creating && !post && !groupId && !boot.unsent && status.state === "idle" && (
+        <ResumeDrafts current={id} />
+      )}
 
       {message && (
         <p className={message.ok ? "ga-info" : "ga-alert"} role="status">
@@ -427,30 +629,18 @@ export function PostEditor({
               </select>
             </Field>
           </div>
-          <div className="ga-field">
-            <span>Tags</span>
-            <div>
-              {taxonomy.data?.tags.map((tag) => (
-                <label key={tag.id} className="ga-check">
-                  <input
-                    type="checkbox"
-                    checked={form.tagIds.includes(tag.id)}
-                    onChange={(e) =>
-                      set({
-                        tagIds: e.target.checked
-                          ? [...form.tagIds, tag.id]
-                          : form.tagIds.filter((id) => id !== tag.id),
-                      })
-                    }
-                  />
-                  {tag.name}
-                </label>
-              ))}
-              <small>
-                <Link to="/admin/tags">Manage tags</Link>
-              </small>
-            </div>
-          </div>
+          <TagInput
+            value={form.tagIds}
+            tags={taxonomy.data?.tags ?? []}
+            hold={hold}
+            onAdd={(ids) =>
+              set((f) => ({ tagIds: [...new Set([...f.tagIds, ...ids])].slice(0, MAX_TAGS) }))
+            }
+            onRemove={(tagId) => set((f) => ({ tagIds: f.tagIds.filter((x) => x !== tagId) }))}
+          />
+          <p className="ga-muted" style={{ marginBottom: 14 }}>
+            <Link to="/admin/tags">Manage tags</Link>
+          </p>
           <Field
             label="Short description"
             hint={`${form.summary.length}/500 · shown on article cards`}
@@ -471,14 +661,14 @@ export function PostEditor({
           <Field
             label="Language"
             hint={
-              form.id
-                ? "A saved article keeps its language. Create a translation for the other one."
+              locked
+                ? "A published article keeps its language. Create a translation for the other one."
                 : undefined
             }
           >
             <select
               className="ga-input"
-              disabled={Boolean(form.id) || Boolean(groupId)}
+              disabled={locked || Boolean(groupId)}
               value={form.language}
               onChange={(e) => set({ language: e.target.value as Language })}
             >
@@ -487,19 +677,28 @@ export function PostEditor({
             </select>
           </Field>
 
-          {!form.id && (
+          {!locked && (
             <Field label="Original or translation">
               <select
                 className="ga-input"
                 value={form.groupId ?? ""}
-                onChange={(e) => set({ groupId: e.target.value || null })}
+                onChange={(e) => {
+                  const group = e.target.value || null;
+                  set({ groupId: group, detach: !group });
+                  if (group) void hold(adopt(group)).catch(() => {});
+                }}
               >
                 <option value="">Create an original article</option>
                 {groups.data
-                  ?.filter((g) => !g.versions[form.language])
+                  ?.filter(
+                    (g) =>
+                      g.groupId === form.groupId ||
+                      (g.groupId !== ownGroup && !g.versions[form.language]),
+                  )
                   .map((g) => (
                     <option key={g.groupId} value={g.groupId}>
-                      Translation of: {Object.values(g.versions)[0]?.title || "Untitled"}
+                      Translation of:{" "}
+                      {Object.values(g.versions).find((v) => v.id !== id)?.title || "Untitled"}
                     </option>
                   ))}
               </select>
@@ -537,11 +736,12 @@ export function PostEditor({
                         const target = e.target.value;
                         if (!target || !confirm("Link these two articles as translations?")) return;
                         void work(async () => {
+                          await flush();
                           await callAdmin("admin_link_translation", {
                             p_id: post.id,
                             p_target: target,
                           });
-                          await refresh();
+                          window.location.reload();
                           return "Linked.";
                         });
                       }}
@@ -568,7 +768,8 @@ export function PostEditor({
 
       {step === 3 && (
         <UploadStep
-          postId={form.groupId}
+          postId={ownGroup}
+          hold={hold}
           html={form.sourceHtml}
           css={form.sourceCss}
           onChange={(patch) => set(patch)}
@@ -720,7 +921,7 @@ export function PostEditor({
               <button
                 type="button"
                 className="ga-btn"
-                disabled={busy || Boolean(slugProblem)}
+                disabled={busy}
                 onClick={() => void saveDraft()}
               >
                 Save draft
@@ -814,6 +1015,7 @@ export function PostEditor({
                         onClick={() => {
                           if (!confirm("Copy this version into your draft?")) return;
                           void work(async () => {
+                            await flush();
                             await callAdmin("admin_restore_revision", {
                               p_id: post.id,
                               p_revision: r.id,
@@ -892,7 +1094,7 @@ export function PostEditor({
       {picking && (
         <MediaPicker
           title="Choose an image"
-          postId={form.groupId}
+          postId={ownGroup}
           onClose={() => setPicking(null)}
           onPick={(asset) => {
             if (picking === "inline") insertImage(asset);
@@ -910,7 +1112,7 @@ export function PostEditor({
       {cropping && form[cropping] && (
         <CropDialog
           asset={form[cropping]}
-          postId={form.groupId}
+          postId={ownGroup}
           onClose={() => setCropping(null)}
           onDone={(asset) => {
             set({ [cropping]: asset, [`${cropping}AssetId`]: asset.id });
@@ -918,30 +1120,49 @@ export function PostEditor({
           }}
         />
       )}
-    </>
+    </div>
   );
 }
 
-export function EditPost({
+type OpenProps = { id: string; step: number; onStep: (s: number) => void };
+
+// Always read afresh: an older cached copy would be saved back over newer text.
+const useDraft = (id: string) =>
+  useAdmin<PostRecord | null>("admin_get_post", { p_id: id }, { gcTime: 0 });
+
+export function EditPost({ id, step, onStep }: OpenProps) {
+  const query = useDraft(id);
+  const offline = query.data === undefined && query.error && readBackup(id);
+  // A failed refresh must not close an editor that is already open.
+  if (query.data === undefined && !offline) {
+    return query.error ? <ErrorBox error={query.error} /> : <p className="ga-muted">Loading…</p>;
+  }
+  if (query.data === null && !readBackup(id)) {
+    return <p className="ga-card">This article no longer exists.</p>;
+  }
+  return <PostEditor key={id} id={id} post={query.data} step={step} onStep={onStep} />;
+}
+
+/** The create page. Its draft id is in the address, so a refresh opens the same draft. */
+export function NewPost({
   id,
   step,
   onStep,
-}: {
-  id: string;
-  step: number;
-  onStep: (s: number) => void;
-}) {
-  const query = useAdmin<PostRecord | null>("admin_get_post", { p_id: id });
+  language,
+  groupId,
+}: OpenProps & { language: Language; groupId: string | null }) {
+  const query = useDraft(id);
+  if (query.data === undefined && !query.error) return <p className="ga-muted">Loading…</p>;
   return (
-    <Load query={query}>
-      {(post) =>
-        post ? (
-          // Remount when the saved version changes underneath the form.
-          <PostEditor key={post.id} post={post} step={step} onStep={onStep} />
-        ) : (
-          <p className="ga-card">This article no longer exists.</p>
-        )
-      }
-    </Load>
+    <PostEditor
+      key={id}
+      id={id}
+      post={query.data}
+      creating
+      step={step}
+      onStep={onStep}
+      language={language}
+      groupId={groupId}
+    />
   );
 }

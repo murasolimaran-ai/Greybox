@@ -71,8 +71,11 @@ export function UploadStep({
   html,
   css,
   onChange,
+  hold,
 }: {
   postId: string | null;
+  /** Leaving the page waits for an upload to finish. */
+  hold: <T>(work: Promise<T>) => Promise<T>;
   html: string;
   css: string;
   onChange: (patch: { sourceHtml?: string; sourceCss?: string }) => void;
@@ -107,7 +110,7 @@ export function UploadStep({
         onChange={(e) => {
           const files = [...(e.target.files ?? [])];
           e.target.value = "";
-          if (files.length) void guard(() => handle(files));
+          if (files.length) void hold(guard(() => handle(files)));
         }}
       />
     </label>
@@ -145,7 +148,7 @@ export function UploadStep({
     );
     onChange({ sourceHtml: result.html, sourceCss: result.css });
     setPack(null);
-    setStatus("Package imported. Save the draft to keep it.");
+    setStatus("Package imported. It is saved with the draft.");
   };
 
   const missing = pack ? pack.analysis.references.filter((r) => !pack.mapping[r.path]) : [];
@@ -265,7 +268,7 @@ export function UploadStep({
             <button
               type="button"
               className="ga-btn ga-primary"
-              onClick={() => void guard(importPackage)}
+              onClick={() => void hold(guard(importPackage))}
             >
               Upload files and import
             </button>
