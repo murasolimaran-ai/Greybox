@@ -2,8 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { processArticle } from "@/blog/server/sanitize";
-import { sessionClient } from "@/blog/server/supabase.server";
 import { SLUG_PATTERN } from "@/blog/utils/slug";
+import { runAdmin as run } from "./run.server";
 
 // Only these database functions can be reached through adminCall. Each one also
 // checks that the caller is the admin, and row level security applies.
@@ -34,24 +34,24 @@ const FUNCTIONS = [
   "admin_audit",
   "admin_get_settings",
   "admin_save_settings",
+  "admin_media",
+  "admin_find_asset",
+  "admin_replace_asset",
+  "admin_save_redirect",
+  "admin_analytics",
+  "admin_report",
+  "admin_subscribers",
+  "admin_subscriber",
+  "admin_subscriber_action",
+  "admin_newsletter_settings",
+  "admin_save_newsletter_settings",
+  "admin_sendable",
+  "admin_audience_count",
+  "admin_campaigns",
+  "admin_campaign",
 ] as const;
 
 export type AdminFunction = (typeof FUNCTIONS)[number];
-
-async function run(fn: string, args: Record<string, unknown>) {
-  const session = sessionClient();
-  const { data: claims } = await session.auth.getClaims();
-  if (!claims?.claims) throw new Error("Your session has ended. Please log in again.");
-  const { data, error } = await session.rpc(fn, args);
-  if (error) {
-    // Messages raised by our own functions are safe to show; hide the rest.
-    if (error.code === "P0001" || error.code === "42501") throw new Error(error.message);
-    if (error.code === "23505") throw new Error("That name or URL slug is already used.");
-    console.error(`[admin] ${fn}: ${error.code} ${error.message}`);
-    throw new Error("The database rejected the request. Check the values and try again.");
-  }
-  return JSON.stringify(data ?? null);
-}
 
 export const adminCall = createServerFn({ method: "POST" })
   .validator(z.object({ fn: z.enum(FUNCTIONS), args: z.string().max(200_000) }))

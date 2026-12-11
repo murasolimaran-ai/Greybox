@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
 
 import { AuthorBox, CardGrid, Meta, Thumb } from "@/blog/components/ArticleCard";
 import { BlogLayout } from "@/blog/layouts/BlogLayout";
-import { subscribe } from "@/blog/server/public.functions";
-import type { Card, Home, Language } from "@/blog/types";
+import { SubscribeForm } from "@/blog/components/SubscribeForm";
+import type { Card, Home } from "@/blog/types";
 
 function Ranked({ title, cards }: { title: string; cards: Card[] }) {
   if (!cards.length) return null;
@@ -27,51 +26,6 @@ function Ranked({ title, cards }: { title: string; cards: Card[] }) {
           </li>
         ))}
       </ol>
-    </section>
-  );
-}
-
-function Newsletter({ lang }: { lang: Language }) {
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const email = String(new FormData(form).get("email") ?? "");
-    setBusy(true);
-    try {
-      const result = await subscribe({ data: { email, lang } });
-      setMessage(result.message);
-      if (result.ok) form.reset();
-    } catch {
-      setMessage("Please enter a valid email address.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <section className="gb-section gb-panel">
-      <h2 className="gb-h2">Get new articles</h2>
-      <form onSubmit={submit} style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-        <input
-          className="gb-input"
-          style={{ maxWidth: 340, background: "#fff" }}
-          type="email"
-          name="email"
-          required
-          maxLength={200}
-          placeholder="you@example.com"
-          aria-label="Email address"
-        />
-        <button className="gb-button gb-button-primary" disabled={busy}>
-          {busy ? "Sending…" : "Subscribe"}
-        </button>
-      </form>
-      <p role="status" className="gb-lead" style={{ fontSize: "0.9rem" }}>
-        {message}
-      </p>
     </section>
   );
 }
@@ -146,7 +100,7 @@ export function HomeScreen({ home }: { home: Home }) {
         </section>
       )}
 
-      <Newsletter lang="en" />
+      <SubscribeForm lang="en" source={{ type: "home" }} />
     </BlogLayout>
   );
 }

@@ -7,6 +7,7 @@ import { MediaPicker } from "@/admin/media/MediaPicker";
 import { browserClient } from "@/admin/media/storage";
 import { changePassword, logoutAdmin } from "@/admin/server/auth.functions";
 import { mediaUrl } from "@/blog/utils/media";
+import { NewsletterSettings } from "./NewsletterSettings";
 import { useSubmit } from "./OtherScreens";
 
 type Profile = {
@@ -373,6 +374,7 @@ export function SettingsScreen() {
     <>
       <PageHead title="Settings" />
       <Load query={query}>{(settings) => <SettingsForm initial={settings} />}</Load>
+      <NewsletterSettings />
       <TwoFactor />
       <section className="ga-card">
         <h2>Sessions</h2>

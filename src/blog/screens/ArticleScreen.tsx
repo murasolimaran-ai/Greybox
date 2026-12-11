@@ -3,6 +3,7 @@ import { ArrowLeft, Heart, Link2, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { AuthorBox, CardGrid } from "@/blog/components/ArticleCard";
+import { SubscribeForm } from "@/blog/components/SubscribeForm";
 import { BlogLayout } from "@/blog/layouts/BlogLayout";
 import { openArticle, setLike, type LikeState } from "@/blog/server/public.functions";
 import { ARTICLE_CSS } from "@/blog/styles/article-css";
@@ -243,6 +244,13 @@ export function ArticleScreen({ article, url }: { article: Article; url: string 
             <AuthorBox author={article.authorProfile} />
           </section>
         )}
+
+        {/* Keyed so a message from one article does not carry to the next. */}
+        <SubscribeForm
+          key={article.id}
+          lang={lang}
+          source={{ type: "article", translationId: article.id }}
+        />
 
         <nav className="gb-row gb-section" aria-label="Previous and next article">
           {article.previous ? (

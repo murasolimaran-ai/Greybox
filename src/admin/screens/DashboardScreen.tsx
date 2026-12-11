@@ -1,24 +1,19 @@
 import { Link, useRouteContext } from "@tanstack/react-router";
 
+import { MetricsCard } from "@/admin/analytics/MetricsCard";
+import { RangeFilter, useRange } from "@/admin/analytics/RangeFilter";
 import { useAdmin } from "@/admin/components/api";
 import { Load, PageHead } from "@/admin/components/ui";
-import { LANGUAGE_NAMES, type Language } from "@/blog/types";
+import type { Language } from "@/blog/types";
 import { formatDateTime } from "@/blog/utils/date";
 
-type Group = { posts: number; views: number; likes: number };
 export type Dashboard = {
   posts: number;
   published: number;
   drafts: number;
   scheduled: number;
-  views: number;
-  visitors: number;
-  likes: number;
-  subscribers: number;
   seoWarnings: number;
   popular: { id: string; title: string; language: Language; views: number; likes: number }[];
-  languages: (Group & { language: Language })[];
-  categories: (Group & { name: string })[];
   missingAssets: { id: string; title: string }[];
   upcoming: { id: string; title: string; language: Language; publishAt: string }[];
   activity: { action: string; entity: string; detail: string; createdAt: string }[];
@@ -54,38 +49,6 @@ const Stats = ({ items }: { items: [string, number | string][] }) => (
   </div>
 );
 
-function Breakdown({ title, rows }: { title: string; rows: (Group & { label: string })[] }) {
-  return (
-    <section className="ga-card">
-      <h2>{title}</h2>
-      {rows.length ? (
-        <table className="ga-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Articles</th>
-              <th>Views</th>
-              <th>Likes</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.label}>
-                <td data-label="Name">{row.label}</td>
-                <td data-label="Articles">{row.posts}</td>
-                <td data-label="Views">{row.views}</td>
-                <td data-label="Likes">{row.likes}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p className="ga-muted">No data yet.</p>
-      )}
-    </section>
-  );
-}
-
 function Popular({ data }: { data: Dashboard }) {
   return (
     <section className="ga-card">
@@ -110,6 +73,7 @@ function Popular({ data }: { data: Dashboard }) {
 
 export function DashboardScreen() {
   const query = useAdmin<Dashboard>("admin_dashboard");
+  const range = useRange("30d");
   return (
     <>
       <PageHead title="Dashboard">
@@ -118,6 +82,8 @@ export function DashboardScreen() {
         </Link>
       </PageHead>
       <TrackingNotice />
+      <RangeFilter state={range} />
+      <MetricsCard range={range.range} />
       <Load query={query}>
         {(data) => (
           <>
@@ -127,10 +93,6 @@ export function DashboardScreen() {
                 ["Published", data.published],
                 ["Drafts", data.drafts],
                 ["Scheduled", data.scheduled],
-                ["Views", data.views],
-                ["Unique visitors", data.visitors],
-                ["Likes", data.likes],
-                ["Subscribers", data.subscribers],
               ]}
             />
             {data.seoWarnings > 0 && (
@@ -178,42 +140,6 @@ export function DashboardScreen() {
                 ))}
               </ul>
             </section>
-          </>
-        )}
-      </Load>
-    </>
-  );
-}
-
-export function AnalyticsScreen() {
-  const query = useAdmin<Dashboard>("admin_dashboard");
-  return (
-    <>
-      <PageHead title="Analytics" />
-      <TrackingNotice />
-      <p className="ga-info">
-        These numbers come from this site only: one view per reader per article per day. No outside
-        analytics service is connected.
-      </p>
-      <Load query={query}>
-        {(data) => (
-          <>
-            <Stats
-              items={[
-                ["Views", data.views],
-                ["Unique visitors (estimate)", data.visitors],
-                ["Likes", data.likes],
-              ]}
-            />
-            <Popular data={data} />
-            <Breakdown
-              title="English vs Tanglish"
-              rows={data.languages.map((l) => ({ ...l, label: LANGUAGE_NAMES[l.language] }))}
-            />
-            <Breakdown
-              title="Category performance"
-              rows={data.categories.map((c) => ({ ...c, label: c.name }))}
-            />
           </>
         )}
       </Load>

@@ -11,6 +11,7 @@ import { z } from "zod";
 
 import { isConfigured } from "@/blog/config/env";
 import type { Article, ArticleList, Category, Home, Language } from "@/blog/types";
+import { CONSENT } from "@/blog/config/consent";
 import { serverEnv } from "./env.server";
 import { publicClient, secretClient } from "./supabase.server";
 
@@ -153,19 +154,90 @@ export const setLike = createServerFn({ method: "POST" })
     return state as LikeState;
   });
 
+const SUBSCRIBE_MESSAGES: Record<string, string> = {
+  new: "Thank you. You are subscribed to GreyBox Blog.",
+  already: "You are already subscribed to GreyBox Blog.",
+  resubscribed: "Welcome back. You are subscribed again.",
+  suppressed: "We cannot send email to this address. Please contact us.",
+};
+
 export const subscribe = createServerFn({ method: "POST" })
-  .validator(z.object({ email: z.string().trim().email().max(200), lang: language }))
+  .validator(
+    z.object({
+      email: z.string().trim().email().max(200),
+      name: z.string().trim().max(80),
+      lang: language,
+      sourceType: z.enum(["home", "article", "category", "language"]),
+      translationId: z.string().uuid().nullable(),
+      categorySlug: z.string().max(120).nullable(),
+      // Hidden from people; only bots fill it.
+      website: z.string().max(200),
+    }),
+  )
   .handler(async ({ data }) => {
     const who = reader();
     if (!who) return { ok: false, message: "Subscriptions are not open yet." };
     if (!(await allowed(who.client, `subscribe:${who.ipHash}`, 5, 3600))) {
       return { ok: false, message: "Too many attempts. Please try again later." };
     }
-    const { error } = await who.client.rpc("subscribe", {
-      p_email: data.email,
-      p_lang: data.lang,
+    if (data.website) return { ok: true, message: SUBSCRIBE_MESSAGES["new"]! };
+    const { website: _unused, ...fields } = data;
+    const { data: result, error } = await who.client.rpc("subscribe_v2", {
+      p: { ...fields, consentVersion: CONSENT.version },
     });
-    return error
+    const message = SUBSCRIBE_MESSAGES[String(result)];
+    return error || !message
       ? { ok: false, message: "Something went wrong. Please try again." }
-      : { ok: true, message: "Thank you. You are on the list." };
+      : { ok: result !== "suppressed", message };
+  });
+
+const token = z.string().uuid();
+
+export type Subscription = {
+  email: string;
+  status: "active" | "unsubscribed" | "suppressed";
+  preference: "en" | "tl" | "both";
+  language: Language;
+  bothMode: "preferred" | "all";
+} | null;
+
+/** For the private link in each newsletter. The address is partly hidden. */
+export const getSubscription = createServerFn({ method: "GET" })
+  .validator(z.object({ token }))
+  .handler(async ({ data }): Promise<Subscription> => {
+    const client = secretClient();
+    if (!client) return null;
+    const { data: row } = await client.rpc("subscriber_by_token", { p_token: data.token });
+    const found = row as Subscription;
+    if (!found) return null;
+    const [name = "", domain = ""] = found.email.split("@");
+    return { ...found, email: `${name.slice(0, 2)}•••@${domain}` };
+  });
+
+export const changeSubscription = createServerFn({ method: "POST" })
+  .validator(
+    z.discriminatedUnion("action", [
+      z.object({ action: z.literal("unsubscribe"), token }),
+      z.object({
+        action: z.literal("update"),
+        token,
+        preference: z.enum(["en", "tl", "both"]),
+        language,
+        bothMode: z.enum(["preferred", "all"]),
+      }),
+    ]),
+  )
+  .handler(async ({ data }): Promise<boolean> => {
+    const who = reader();
+    if (!who || !(await allowed(who.client, `prefs:${who.ipHash}`, 30, 3600))) return false;
+    const { data: ok } =
+      data.action === "unsubscribe"
+        ? await who.client.rpc("subscriber_unsubscribe", { p_token: data.token })
+        : await who.client.rpc("subscriber_update", {
+            p_token: data.token,
+            p_preference: data.preference,
+            p_language: data.language,
+            p_both_mode: data.bothMode,
+          });
+    return ok === true;
   });

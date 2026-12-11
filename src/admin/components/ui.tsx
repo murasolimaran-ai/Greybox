@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { errorText } from "./api";
 
@@ -81,5 +81,103 @@ export function Dialog({
       </div>
       {children}
     </dialog>
+  );
+}
+
+export function Pager({
+  page,
+  size,
+  total,
+  onPage,
+}: {
+  page: number;
+  size: number;
+  total: number;
+  onPage: (page: number) => void;
+}) {
+  if (total <= size) return null;
+  return (
+    <div className="ga-actions" style={{ marginTop: 12 }}>
+      <button
+        type="button"
+        className="ga-btn"
+        disabled={page === 1}
+        onClick={() => onPage(page - 1)}
+      >
+        Previous
+      </button>
+      <span className="ga-muted">
+        Page {page} of {Math.ceil(total / size)}
+      </span>
+      <button
+        type="button"
+        className="ga-btn"
+        disabled={page * size >= total}
+        onClick={() => onPage(page + 1)}
+      >
+        Next
+      </button>
+    </div>
+  );
+}
+
+/** Three-dot menu. Closes on choosing, on Escape and on a click outside. */
+export function Menu({
+  label,
+  items,
+}: {
+  label: string;
+  items: { label: string; onSelect: () => void; disabled?: boolean; danger?: boolean }[];
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  return (
+    <div className="ga-menu-wrap" ref={ref}>
+      <button
+        type="button"
+        className="ga-btn ga-small"
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        ⋮
+      </button>
+      {open && (
+        <div className="ga-pop" role="menu">
+          {items.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              role="menuitem"
+              className={item.danger ? "ga-danger" : undefined}
+              disabled={item.disabled}
+              onClick={() => {
+                setOpen(false);
+                item.onSelect();
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

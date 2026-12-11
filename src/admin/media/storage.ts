@@ -55,6 +55,14 @@ export async function uploadMedia(file: Blob, name: string, postId: string | nul
   if (!type) throw new Error(`${name}: this file type is not supported`);
   if (file.size > LIMITS.fileBytes) throw new Error(`${name} is larger than 10 MB`);
 
+  // The same file again returns the stored copy instead of a second upload.
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  const contentHash = [...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  const existing = await callAdmin<Asset | null>("admin_find_asset", { p_hash: contentHash });
+  if (existing) return existing;
+
   const folder = `${postId ?? "library"}/${crypto.randomUUID()}`;
   const path = `${folder}/${safeName(name)}`;
   await put("blog-media", path, file, type);
@@ -63,7 +71,7 @@ export async function uploadMedia(file: Blob, name: string, postId: string | nul
   if (RASTER.has(type)) image = await resize(file, folder);
 
   return callAdmin<Asset>("admin_save_asset", {
-    p: { postId, path, mime: type, sizeBytes: file.size, ...image },
+    p: { postId, path, mime: type, sizeBytes: file.size, filename: name, contentHash, ...image },
   });
 }
 
@@ -74,6 +82,14 @@ export async function keepOriginal(file: File) {
   const path = `originals/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}-${safeName(file.name)}`;
   await put("blog-assets", path, file, type);
   return path;
+}
+
+/** Puts the new file everywhere the old one was used, then removes the old one. */
+export async function replaceMedia(id: string, file: File) {
+  const asset = await uploadMedia(file, file.name);
+  if (asset.id === id) throw new Error("That is the same file.");
+  const paths = await callAdmin<string[]>("admin_replace_asset", { p_old: id, p_new: asset.id });
+  if (paths.length) await browserClient().storage.from("blog-media").remove(paths);
 }
 
 export async function deleteMedia(id: string) {

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { CardGrid } from "@/blog/components/ArticleCard";
+import { SubscribeForm } from "@/blog/components/SubscribeForm";
 import { BlogLayout } from "@/blog/layouts/BlogLayout";
 import { LANGUAGE_NAMES, type ArticleList, type Category, type Language } from "@/blog/types";
 
@@ -88,6 +89,12 @@ export function ListScreen({
           )}
         </nav>
       )}
+
+      <SubscribeForm
+        key={`${lang}-${category?.slug ?? ""}`}
+        lang={lang}
+        source={category ? { type: "category", categorySlug: category.slug } : { type: "language" }}
+      />
     </BlogLayout>
   );
 }

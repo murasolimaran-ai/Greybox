@@ -14,7 +14,7 @@ const respond = (body: string, type: string) =>
   });
 
 type Sitemap = {
-  articles: { language: string; slug: string; updatedAt: string }[];
+  articles: { language: string; slug: string; updatedAt: string; canonicalUrl?: string }[];
   categories: string[];
 };
 
@@ -30,11 +30,16 @@ export async function sitemapResponse() {
     `  <url><loc>${xml(SITE_URL + path)}</loc>${
       updated ? `<lastmod>${updated.slice(0, 10)}</lastmod>` : ""
     }</url>`;
+  // "/blog" itself is listed in the portfolio sitemap, so it is not repeated here.
   const urls = [
-    url("/blog"),
     ...(isConfigured ? [url("/blog/en"), url("/blog/tl"), url("/blog/about")] : []),
     ...data.categories.map((slug) => url(`/blog/category/${slug}`)),
-    ...data.articles.map((a) => url(`/blog/${a.language}/${a.slug}`, a.updatedAt)),
+    // A page whose canonical address is elsewhere does not belong in the sitemap.
+    ...data.articles
+      .filter(
+        (a) => !a.canonicalUrl || a.canonicalUrl === `${SITE_URL}/blog/${a.language}/${a.slug}`,
+      )
+      .map((a) => url(`/blog/${a.language}/${a.slug}`, a.updatedAt)),
   ];
   return respond(
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`,

@@ -343,6 +343,11 @@ export function PostEditor({
       <PageHead title={post ? "Edit article" : "Create blog"}>
         {post && <Status status={post.status} />}
         {post?.hasChanges && <span className="ga-muted">Unpublished changes</span>}
+        {post?.status === "published" && (
+          <Link to="/admin/campaigns/new" search={{ article: post.groupId }} className="ga-btn">
+            Send Newsletter
+          </Link>
+        )}
         <button
           type="button"
           className="ga-btn"

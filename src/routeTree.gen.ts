@@ -38,13 +38,23 @@ import { Route as AdminPanelProfileRouteImport } from './routes/admin._panel.pro
 import { Route as AdminPanelSeoRouteImport } from './routes/admin._panel.seo'
 import { Route as AdminPanelSettingsRouteImport } from './routes/admin._panel.settings'
 import { Route as AdminPanelTagsRouteImport } from './routes/admin._panel.tags'
+import { Route as ApiNewsletterRunRouteImport } from './routes/api.newsletter.run'
+import { Route as ApiNewsletterUnsubscribeRouteImport } from './routes/api.newsletter.unsubscribe'
+import { Route as ApiNewsletterWebhookRouteImport } from './routes/api.newsletter.webhook'
 import { Route as BlogCategorySlugRouteImport } from './routes/blog.category.$slug'
 import { Route as BlogEnIndexRouteImport } from './routes/blog.en.index'
 import { Route as BlogEnSlugRouteImport } from './routes/blog.en.$slug'
+import { Route as BlogPreferencesTokenRouteImport } from './routes/blog.preferences.$token'
 import { Route as BlogTlIndexRouteImport } from './routes/blog.tl.index'
 import { Route as BlogTlSlugRouteImport } from './routes/blog.tl.$slug'
+import { Route as BlogUnsubscribeTokenRouteImport } from './routes/blog.unsubscribe.$token'
+import { Route as AdminPanelCampaignsIndexRouteImport } from './routes/admin._panel.campaigns.index'
+import { Route as AdminPanelCampaignsIdRouteImport } from './routes/admin._panel.campaigns.$id'
+import { Route as AdminPanelCampaignsNewRouteImport } from './routes/admin._panel.campaigns.new'
 import { Route as AdminPanelPostsIndexRouteImport } from './routes/admin._panel.posts.index'
 import { Route as AdminPanelPostsCreateRouteImport } from './routes/admin._panel.posts.create'
+import { Route as AdminPanelSubscribersIndexRouteImport } from './routes/admin._panel.subscribers.index'
+import { Route as AdminPanelSubscribersIdRouteImport } from './routes/admin._panel.subscribers.$id'
 import { Route as AdminPanelPostsIdEditRouteImport } from './routes/admin._panel.posts.$id.edit'
 
 const IndexRoute = IndexRouteImport.update({
@@ -192,6 +202,22 @@ const AdminPanelTagsRoute = AdminPanelTagsRouteImport.update({
   path: '/tags',
   getParentRoute: () => AdminPanelRoute,
 } as any)
+const ApiNewsletterRunRoute = ApiNewsletterRunRouteImport.update({
+  id: '/api/newsletter/run',
+  path: '/api/newsletter/run',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiNewsletterUnsubscribeRoute =
+  ApiNewsletterUnsubscribeRouteImport.update({
+    id: '/api/newsletter/unsubscribe',
+    path: '/api/newsletter/unsubscribe',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiNewsletterWebhookRoute = ApiNewsletterWebhookRouteImport.update({
+  id: '/api/newsletter/webhook',
+  path: '/api/newsletter/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogCategorySlugRoute = BlogCategorySlugRouteImport.update({
   id: '/blog/category/$slug',
   path: '/blog/category/$slug',
@@ -207,6 +233,11 @@ const BlogEnSlugRoute = BlogEnSlugRouteImport.update({
   path: '/blog/en/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogPreferencesTokenRoute = BlogPreferencesTokenRouteImport.update({
+  id: '/blog/preferences/$token',
+  path: '/blog/preferences/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogTlIndexRoute = BlogTlIndexRouteImport.update({
   id: '/blog/tl/',
   path: '/blog/tl/',
@@ -217,6 +248,27 @@ const BlogTlSlugRoute = BlogTlSlugRouteImport.update({
   path: '/blog/tl/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogUnsubscribeTokenRoute = BlogUnsubscribeTokenRouteImport.update({
+  id: '/blog/unsubscribe/$token',
+  path: '/blog/unsubscribe/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPanelCampaignsIndexRoute =
+  AdminPanelCampaignsIndexRouteImport.update({
+    id: '/campaigns/',
+    path: '/campaigns/',
+    getParentRoute: () => AdminPanelRoute,
+  } as any)
+const AdminPanelCampaignsIdRoute = AdminPanelCampaignsIdRouteImport.update({
+  id: '/campaigns/$id',
+  path: '/campaigns/$id',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelCampaignsNewRoute = AdminPanelCampaignsNewRouteImport.update({
+  id: '/campaigns/new',
+  path: '/campaigns/new',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
 const AdminPanelPostsIndexRoute = AdminPanelPostsIndexRouteImport.update({
   id: '/posts/',
   path: '/posts/',
@@ -225,6 +277,17 @@ const AdminPanelPostsIndexRoute = AdminPanelPostsIndexRouteImport.update({
 const AdminPanelPostsCreateRoute = AdminPanelPostsCreateRouteImport.update({
   id: '/posts/create',
   path: '/posts/create',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelSubscribersIndexRoute =
+  AdminPanelSubscribersIndexRouteImport.update({
+    id: '/subscribers/',
+    path: '/subscribers/',
+    getParentRoute: () => AdminPanelRoute,
+  } as any)
+const AdminPanelSubscribersIdRoute = AdminPanelSubscribersIdRouteImport.update({
+  id: '/subscribers/$id',
+  path: '/subscribers/$id',
   getParentRoute: () => AdminPanelRoute,
 } as any)
 const AdminPanelPostsIdEditRoute = AdminPanelPostsIdEditRouteImport.update({
@@ -263,13 +326,23 @@ export interface FileRoutesByFullPath {
   '/admin/seo': typeof AdminPanelSeoRoute
   '/admin/settings': typeof AdminPanelSettingsRoute
   '/admin/tags': typeof AdminPanelTagsRoute
+  '/api/newsletter/run': typeof ApiNewsletterRunRoute
+  '/api/newsletter/unsubscribe': typeof ApiNewsletterUnsubscribeRoute
+  '/api/newsletter/webhook': typeof ApiNewsletterWebhookRoute
   '/blog/category/$slug': typeof BlogCategorySlugRoute
   '/blog/en/$slug': typeof BlogEnSlugRoute
+  '/blog/preferences/$token': typeof BlogPreferencesTokenRoute
   '/blog/tl/$slug': typeof BlogTlSlugRoute
+  '/blog/unsubscribe/$token': typeof BlogUnsubscribeTokenRoute
   '/blog/en/': typeof BlogEnIndexRoute
   '/blog/tl/': typeof BlogTlIndexRoute
+  '/admin/campaigns/$id': typeof AdminPanelCampaignsIdRoute
+  '/admin/campaigns/new': typeof AdminPanelCampaignsNewRoute
   '/admin/posts/create': typeof AdminPanelPostsCreateRoute
+  '/admin/subscribers/$id': typeof AdminPanelSubscribersIdRoute
+  '/admin/campaigns/': typeof AdminPanelCampaignsIndexRoute
   '/admin/posts/': typeof AdminPanelPostsIndexRoute
+  '/admin/subscribers/': typeof AdminPanelSubscribersIndexRoute
   '/admin/posts/$id/edit': typeof AdminPanelPostsIdEditRoute
 }
 export interface FileRoutesByTo {
@@ -301,13 +374,23 @@ export interface FileRoutesByTo {
   '/admin/seo': typeof AdminPanelSeoRoute
   '/admin/settings': typeof AdminPanelSettingsRoute
   '/admin/tags': typeof AdminPanelTagsRoute
+  '/api/newsletter/run': typeof ApiNewsletterRunRoute
+  '/api/newsletter/unsubscribe': typeof ApiNewsletterUnsubscribeRoute
+  '/api/newsletter/webhook': typeof ApiNewsletterWebhookRoute
   '/blog/category/$slug': typeof BlogCategorySlugRoute
   '/blog/en/$slug': typeof BlogEnSlugRoute
+  '/blog/preferences/$token': typeof BlogPreferencesTokenRoute
   '/blog/tl/$slug': typeof BlogTlSlugRoute
+  '/blog/unsubscribe/$token': typeof BlogUnsubscribeTokenRoute
   '/blog/en': typeof BlogEnIndexRoute
   '/blog/tl': typeof BlogTlIndexRoute
+  '/admin/campaigns/$id': typeof AdminPanelCampaignsIdRoute
+  '/admin/campaigns/new': typeof AdminPanelCampaignsNewRoute
   '/admin/posts/create': typeof AdminPanelPostsCreateRoute
+  '/admin/subscribers/$id': typeof AdminPanelSubscribersIdRoute
+  '/admin/campaigns': typeof AdminPanelCampaignsIndexRoute
   '/admin/posts': typeof AdminPanelPostsIndexRoute
+  '/admin/subscribers': typeof AdminPanelSubscribersIndexRoute
   '/admin/posts/$id/edit': typeof AdminPanelPostsIdEditRoute
 }
 export interface FileRoutesById {
@@ -341,13 +424,23 @@ export interface FileRoutesById {
   '/admin/_panel/seo': typeof AdminPanelSeoRoute
   '/admin/_panel/settings': typeof AdminPanelSettingsRoute
   '/admin/_panel/tags': typeof AdminPanelTagsRoute
+  '/api/newsletter/run': typeof ApiNewsletterRunRoute
+  '/api/newsletter/unsubscribe': typeof ApiNewsletterUnsubscribeRoute
+  '/api/newsletter/webhook': typeof ApiNewsletterWebhookRoute
   '/blog/category/$slug': typeof BlogCategorySlugRoute
   '/blog/en/$slug': typeof BlogEnSlugRoute
+  '/blog/preferences/$token': typeof BlogPreferencesTokenRoute
   '/blog/tl/$slug': typeof BlogTlSlugRoute
+  '/blog/unsubscribe/$token': typeof BlogUnsubscribeTokenRoute
   '/blog/en/': typeof BlogEnIndexRoute
   '/blog/tl/': typeof BlogTlIndexRoute
+  '/admin/_panel/campaigns/$id': typeof AdminPanelCampaignsIdRoute
+  '/admin/_panel/campaigns/new': typeof AdminPanelCampaignsNewRoute
   '/admin/_panel/posts/create': typeof AdminPanelPostsCreateRoute
+  '/admin/_panel/subscribers/$id': typeof AdminPanelSubscribersIdRoute
+  '/admin/_panel/campaigns/': typeof AdminPanelCampaignsIndexRoute
   '/admin/_panel/posts/': typeof AdminPanelPostsIndexRoute
+  '/admin/_panel/subscribers/': typeof AdminPanelSubscribersIndexRoute
   '/admin/_panel/posts/$id/edit': typeof AdminPanelPostsIdEditRoute
 }
 export interface FileRouteTypes {
@@ -382,13 +475,23 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/settings'
     | '/admin/tags'
+    | '/api/newsletter/run'
+    | '/api/newsletter/unsubscribe'
+    | '/api/newsletter/webhook'
     | '/blog/category/$slug'
     | '/blog/en/$slug'
+    | '/blog/preferences/$token'
     | '/blog/tl/$slug'
+    | '/blog/unsubscribe/$token'
     | '/blog/en/'
     | '/blog/tl/'
+    | '/admin/campaigns/$id'
+    | '/admin/campaigns/new'
     | '/admin/posts/create'
+    | '/admin/subscribers/$id'
+    | '/admin/campaigns/'
     | '/admin/posts/'
+    | '/admin/subscribers/'
     | '/admin/posts/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -420,13 +523,23 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/settings'
     | '/admin/tags'
+    | '/api/newsletter/run'
+    | '/api/newsletter/unsubscribe'
+    | '/api/newsletter/webhook'
     | '/blog/category/$slug'
     | '/blog/en/$slug'
+    | '/blog/preferences/$token'
     | '/blog/tl/$slug'
+    | '/blog/unsubscribe/$token'
     | '/blog/en'
     | '/blog/tl'
+    | '/admin/campaigns/$id'
+    | '/admin/campaigns/new'
     | '/admin/posts/create'
+    | '/admin/subscribers/$id'
+    | '/admin/campaigns'
     | '/admin/posts'
+    | '/admin/subscribers'
     | '/admin/posts/$id/edit'
   id:
     | '__root__'
@@ -459,13 +572,23 @@ export interface FileRouteTypes {
     | '/admin/_panel/seo'
     | '/admin/_panel/settings'
     | '/admin/_panel/tags'
+    | '/api/newsletter/run'
+    | '/api/newsletter/unsubscribe'
+    | '/api/newsletter/webhook'
     | '/blog/category/$slug'
     | '/blog/en/$slug'
+    | '/blog/preferences/$token'
     | '/blog/tl/$slug'
+    | '/blog/unsubscribe/$token'
     | '/blog/en/'
     | '/blog/tl/'
+    | '/admin/_panel/campaigns/$id'
+    | '/admin/_panel/campaigns/new'
     | '/admin/_panel/posts/create'
+    | '/admin/_panel/subscribers/$id'
+    | '/admin/_panel/campaigns/'
     | '/admin/_panel/posts/'
+    | '/admin/_panel/subscribers/'
     | '/admin/_panel/posts/$id/edit'
   fileRoutesById: FileRoutesById
 }
@@ -488,9 +611,14 @@ export interface RootRouteChildren {
   ServicesSlugRoute: typeof ServicesSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  ApiNewsletterRunRoute: typeof ApiNewsletterRunRoute
+  ApiNewsletterUnsubscribeRoute: typeof ApiNewsletterUnsubscribeRoute
+  ApiNewsletterWebhookRoute: typeof ApiNewsletterWebhookRoute
   BlogCategorySlugRoute: typeof BlogCategorySlugRoute
   BlogEnSlugRoute: typeof BlogEnSlugRoute
+  BlogPreferencesTokenRoute: typeof BlogPreferencesTokenRoute
   BlogTlSlugRoute: typeof BlogTlSlugRoute
+  BlogUnsubscribeTokenRoute: typeof BlogUnsubscribeTokenRoute
   BlogEnIndexRoute: typeof BlogEnIndexRoute
   BlogTlIndexRoute: typeof BlogTlIndexRoute
 }
@@ -700,6 +828,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPanelTagsRouteImport
       parentRoute: typeof AdminPanelRoute
     }
+    '/api/newsletter/run': {
+      id: '/api/newsletter/run'
+      path: '/api/newsletter/run'
+      fullPath: '/api/newsletter/run'
+      preLoaderRoute: typeof ApiNewsletterRunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/newsletter/unsubscribe': {
+      id: '/api/newsletter/unsubscribe'
+      path: '/api/newsletter/unsubscribe'
+      fullPath: '/api/newsletter/unsubscribe'
+      preLoaderRoute: typeof ApiNewsletterUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/newsletter/webhook': {
+      id: '/api/newsletter/webhook'
+      path: '/api/newsletter/webhook'
+      fullPath: '/api/newsletter/webhook'
+      preLoaderRoute: typeof ApiNewsletterWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/category/$slug': {
       id: '/blog/category/$slug'
       path: '/blog/category/$slug'
@@ -721,6 +870,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogEnSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/preferences/$token': {
+      id: '/blog/preferences/$token'
+      path: '/blog/preferences/$token'
+      fullPath: '/blog/preferences/$token'
+      preLoaderRoute: typeof BlogPreferencesTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/tl/': {
       id: '/blog/tl/'
       path: '/blog/tl'
@@ -735,6 +891,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogTlSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/unsubscribe/$token': {
+      id: '/blog/unsubscribe/$token'
+      path: '/blog/unsubscribe/$token'
+      fullPath: '/blog/unsubscribe/$token'
+      preLoaderRoute: typeof BlogUnsubscribeTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/_panel/campaigns/': {
+      id: '/admin/_panel/campaigns/'
+      path: '/campaigns'
+      fullPath: '/admin/campaigns/'
+      preLoaderRoute: typeof AdminPanelCampaignsIndexRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/campaigns/$id': {
+      id: '/admin/_panel/campaigns/$id'
+      path: '/campaigns/$id'
+      fullPath: '/admin/campaigns/$id'
+      preLoaderRoute: typeof AdminPanelCampaignsIdRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/campaigns/new': {
+      id: '/admin/_panel/campaigns/new'
+      path: '/campaigns/new'
+      fullPath: '/admin/campaigns/new'
+      preLoaderRoute: typeof AdminPanelCampaignsNewRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
     '/admin/_panel/posts/': {
       id: '/admin/_panel/posts/'
       path: '/posts'
@@ -747,6 +931,20 @@ declare module '@tanstack/react-router' {
       path: '/posts/create'
       fullPath: '/admin/posts/create'
       preLoaderRoute: typeof AdminPanelPostsCreateRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/subscribers/': {
+      id: '/admin/_panel/subscribers/'
+      path: '/subscribers'
+      fullPath: '/admin/subscribers/'
+      preLoaderRoute: typeof AdminPanelSubscribersIndexRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/subscribers/$id': {
+      id: '/admin/_panel/subscribers/$id'
+      path: '/subscribers/$id'
+      fullPath: '/admin/subscribers/$id'
+      preLoaderRoute: typeof AdminPanelSubscribersIdRouteImport
       parentRoute: typeof AdminPanelRoute
     }
     '/admin/_panel/posts/$id/edit': {
@@ -771,8 +969,13 @@ interface AdminPanelRouteChildren {
   AdminPanelSeoRoute: typeof AdminPanelSeoRoute
   AdminPanelSettingsRoute: typeof AdminPanelSettingsRoute
   AdminPanelTagsRoute: typeof AdminPanelTagsRoute
+  AdminPanelCampaignsIdRoute: typeof AdminPanelCampaignsIdRoute
+  AdminPanelCampaignsNewRoute: typeof AdminPanelCampaignsNewRoute
   AdminPanelPostsCreateRoute: typeof AdminPanelPostsCreateRoute
+  AdminPanelSubscribersIdRoute: typeof AdminPanelSubscribersIdRoute
+  AdminPanelCampaignsIndexRoute: typeof AdminPanelCampaignsIndexRoute
   AdminPanelPostsIndexRoute: typeof AdminPanelPostsIndexRoute
+  AdminPanelSubscribersIndexRoute: typeof AdminPanelSubscribersIndexRoute
   AdminPanelPostsIdEditRoute: typeof AdminPanelPostsIdEditRoute
 }
 
@@ -788,8 +991,13 @@ const AdminPanelRouteChildren: AdminPanelRouteChildren = {
   AdminPanelSeoRoute: AdminPanelSeoRoute,
   AdminPanelSettingsRoute: AdminPanelSettingsRoute,
   AdminPanelTagsRoute: AdminPanelTagsRoute,
+  AdminPanelCampaignsIdRoute: AdminPanelCampaignsIdRoute,
+  AdminPanelCampaignsNewRoute: AdminPanelCampaignsNewRoute,
   AdminPanelPostsCreateRoute: AdminPanelPostsCreateRoute,
+  AdminPanelSubscribersIdRoute: AdminPanelSubscribersIdRoute,
+  AdminPanelCampaignsIndexRoute: AdminPanelCampaignsIndexRoute,
   AdminPanelPostsIndexRoute: AdminPanelPostsIndexRoute,
+  AdminPanelSubscribersIndexRoute: AdminPanelSubscribersIndexRoute,
   AdminPanelPostsIdEditRoute: AdminPanelPostsIdEditRoute,
 }
 
@@ -816,9 +1024,14 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesSlugRoute: ServicesSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
+  ApiNewsletterRunRoute: ApiNewsletterRunRoute,
+  ApiNewsletterUnsubscribeRoute: ApiNewsletterUnsubscribeRoute,
+  ApiNewsletterWebhookRoute: ApiNewsletterWebhookRoute,
   BlogCategorySlugRoute: BlogCategorySlugRoute,
   BlogEnSlugRoute: BlogEnSlugRoute,
+  BlogPreferencesTokenRoute: BlogPreferencesTokenRoute,
   BlogTlSlugRoute: BlogTlSlugRoute,
+  BlogUnsubscribeTokenRoute: BlogUnsubscribeTokenRoute,
   BlogEnIndexRoute: BlogEnIndexRoute,
   BlogTlIndexRoute: BlogTlIndexRoute,
 }

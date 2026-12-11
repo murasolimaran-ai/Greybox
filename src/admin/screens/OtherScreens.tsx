@@ -3,65 +3,15 @@ import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
 import { callAdmin, errorText, useAdmin } from "@/admin/components/api";
-import { Dialog, ErrorBox, Load, PageHead, Status } from "@/admin/components/ui";
-import { AssetDetails, MediaGrid, type LibraryAsset } from "@/admin/media/MediaPicker";
-import { deleteMedia } from "@/admin/media/storage";
+import { ErrorBox, Load, PageHead, Status } from "@/admin/components/ui";
 import { LANGUAGES, LANGUAGE_NAMES, type Language } from "@/blog/types";
 import { formatDateTime } from "@/blog/utils/date";
-import { mediaUrl } from "@/blog/utils/media";
 
 const Edit = ({ id, step, children }: { id: string; step?: number; children: React.ReactNode }) => (
   <Link to="/admin/posts/$id/edit" params={{ id }} search={step ? { step } : {}}>
     {children}
   </Link>
 );
-
-export function MediaScreen() {
-  const [asset, setAsset] = useState<LibraryAsset | null>(null);
-  const [error, setError] = useState("");
-  const client = useQueryClient();
-
-  return (
-    <>
-      <PageHead title="Media library" />
-      <div className="ga-card">
-        <MediaGrid onSelect={setAsset} />
-      </div>
-      {asset && (
-        <Dialog title="File details" onClose={() => setAsset(null)}>
-          <ErrorBox error={error} />
-          <AssetDetails asset={asset} onSaved={() => {}} />
-          <div className="ga-actions" style={{ marginTop: 14 }}>
-            <button
-              type="button"
-              className="ga-btn"
-              onClick={() => void navigator.clipboard.writeText(mediaUrl(asset.path))}
-            >
-              Copy file URL
-            </button>
-            <button
-              type="button"
-              className="ga-btn ga-danger"
-              onClick={async () => {
-                if (!confirm("Delete this file for good?")) return;
-                try {
-                  await deleteMedia(asset.id);
-                  await client.invalidateQueries({ queryKey: ["admin", "admin_assets"] });
-                  setAsset(null);
-                  setError("");
-                } catch (e) {
-                  setError(errorText(e));
-                }
-              }}
-            >
-              Delete file
-            </button>
-          </div>
-        </Dialog>
-      )}
-    </>
-  );
-}
 
 type Versions = Partial<Record<Language, { id: string; title: string; status: string }>>;
 
@@ -114,87 +64,6 @@ export function LanguagesScreen() {
               </tbody>
             </table>
           </div>
-        )}
-      </Load>
-    </>
-  );
-}
-
-type Seo = {
-  articles: {
-    id: string;
-    title: string;
-    language: Language;
-    status: string;
-    noindex: boolean;
-    warnings: string[];
-  }[];
-  redirects: { from: string; to: string }[];
-};
-
-export function SeoScreen() {
-  const query = useAdmin<Seo>("admin_seo");
-  const client = useQueryClient();
-  return (
-    <>
-      <PageHead title="SEO manager" />
-      <p className="ga-info">
-        These checks help search engines understand your pages. They do not guarantee ranking or
-        indexing. Sitemap: <a href="/blog-sitemap.xml">/blog-sitemap.xml</a> · RSS:{" "}
-        <a href="/blog/rss.xml">/blog/rss.xml</a>
-      </p>
-      <Load query={query}>
-        {(data) => (
-          <>
-            <section className="ga-card">
-              <h2>Articles</h2>
-              <ul className="ga-list">
-                {data.articles.map((a) => (
-                  <li key={a.id}>
-                    <span>
-                      <Edit id={a.id} step={6}>
-                        {a.title || "Untitled"}
-                      </Edit>{" "}
-                      <span className="ga-muted">
-                        {a.language.toUpperCase()}
-                        {a.noindex && " · noindex"}
-                      </span>
-                    </span>
-                    <span className="ga-muted">
-                      {a.warnings.length ? a.warnings.join(" · ") : "No warnings"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section className="ga-card">
-              <h2>Redirects (301)</h2>
-              {!data.redirects.length && (
-                <p className="ga-muted">Created automatically when a published slug changes.</p>
-              )}
-              <ul className="ga-list">
-                {data.redirects.map((r) => (
-                  <li key={r.from}>
-                    <span>
-                      {r.from} → {r.to}
-                    </span>
-                    <button
-                      type="button"
-                      className="ga-btn ga-small ga-danger"
-                      onClick={async () => {
-                        if (!confirm("Remove this redirect? The old link will stop working."))
-                          return;
-                        await callAdmin("admin_delete_redirect", { p_from: r.from });
-                        await client.invalidateQueries({ queryKey: ["admin", "admin_seo"] });
-                      }}
-                    >
-                      Remove
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </>
         )}
       </Load>
     </>

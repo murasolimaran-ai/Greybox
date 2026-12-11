@@ -7,7 +7,13 @@ import type { Asset } from "@/blog/types";
 import { mediaUrl } from "@/blog/utils/media";
 import { uploadMedia } from "./storage";
 
-export type LibraryAsset = Asset & { mime: string; sizeBytes: number };
+export type LibraryAsset = Asset & {
+  mime: string;
+  sizeBytes: number;
+  filename: string;
+  createdAt: string;
+  usage: { kind: string; id: string | null; title: string }[];
+};
 
 export const assetThumb = (asset: Asset) => mediaUrl(asset.variants[0]?.path ?? asset.path);
 
@@ -24,9 +30,8 @@ export function MediaGrid({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const client = useQueryClient();
-  const query = useAdmin<{ total: number; items: LibraryAsset[] }>("admin_assets", {
-    p_q: q,
-    p_page: page,
+  const query = useAdmin<{ total: number; items: LibraryAsset[] }>("admin_media", {
+    p: { q, page },
   });
 
   const upload = async (files: FileList | null) => {
@@ -38,7 +43,7 @@ export function MediaGrid({
       setError(errorText(e));
     } finally {
       setBusy(false);
-      void client.invalidateQueries({ queryKey: ["admin", "admin_assets"] });
+      void client.invalidateQueries({ queryKey: ["admin", "admin_media"] });
     }
   };
 
@@ -90,7 +95,7 @@ export function MediaGrid({
                   ) : (
                     <span className="ga-file">{asset.mime.split("/")[1]}</span>
                   )}
-                  <p>{asset.path.split("/").pop()}</p>
+                  <p>{asset.filename}</p>
                 </button>
               ))}
             </div>
@@ -139,7 +144,7 @@ export function AssetDetails({
       const saved = await callAdmin<Asset>("admin_save_asset", { p: form });
       onSaved(saved);
       setMessage("Saved");
-      void client.invalidateQueries({ queryKey: ["admin", "admin_assets"] });
+      void client.invalidateQueries({ queryKey: ["admin", "admin_media"] });
     } catch (e) {
       setMessage(errorText(e));
     }

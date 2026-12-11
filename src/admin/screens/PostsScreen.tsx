@@ -3,12 +3,17 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { callAdmin, errorText, useAdmin } from "@/admin/components/api";
-import { ErrorBox, Load, PageHead, Status } from "@/admin/components/ui";
+import { ErrorBox, Load, Menu, PageHead, Pager, Status } from "@/admin/components/ui";
+import { assetThumb } from "@/admin/media/MediaPicker";
+import type { Asset } from "@/blog/types";
 import type { Taxonomy } from "./TaxonomyScreens";
 import { formatDate } from "@/blog/utils/date";
 
 type Row = {
   id: string;
+  groupId: string;
+  thumbnail: Asset | null;
+  visible: boolean;
   title: string;
   language: "en" | "tl";
   slug: string;
@@ -63,7 +68,7 @@ export function PostsScreen() {
     }
   };
 
-  const bulk = (action: "unpublish" | "archive" | "delete") => {
+  const bulk = (action: "unpublish" | "archive" | "restore" | "delete") => {
     if (action === "delete" && !confirm(`Delete ${selected.length} article(s) for good?`)) return;
     void run(async () => {
       for (const id of selected) {
@@ -71,6 +76,44 @@ export function PostsScreen() {
         else await callAdmin("admin_publish", { p_id: id, p_action: action });
       }
     });
+  };
+
+  const rowActions = (row: Row) => {
+    const edit = (step?: number) =>
+      void navigate({
+        to: "/admin/posts/$id/edit",
+        params: { id: row.id },
+        search: step ? { step } : {},
+      });
+    return [
+      { label: "Edit", onSelect: () => edit() },
+      { label: "Preview", onSelect: () => edit(4) },
+      {
+        label: "Duplicate",
+        disabled: busy,
+        onSelect: () =>
+          void run(async () => {
+            const id = await callAdmin<string>("admin_duplicate_post", { p_id: row.id });
+            await navigate({ to: "/admin/posts/$id/edit", params: { id } });
+          }),
+      },
+      {
+        label: "Unpublish",
+        disabled: busy || (row.status !== "published" && row.status !== "scheduled"),
+        onSelect: () =>
+          void run(() => callAdmin("admin_publish", { p_id: row.id, p_action: "unpublish" })),
+      },
+      {
+        label: "Delete",
+        disabled: busy,
+        danger: true,
+        onSelect: () => {
+          if (confirm(`Delete "${row.title}" for good?`)) {
+            void run(() => callAdmin("admin_delete_post", { p_id: row.id }));
+          }
+        },
+      },
+    ];
   };
 
   const select = (key: keyof typeof filters, label: string, options: [string, string][]) => (
@@ -171,6 +214,14 @@ export function PostsScreen() {
           </button>
           <button
             type="button"
+            className="ga-btn ga-small"
+            disabled={busy}
+            onClick={() => bulk("restore")}
+          >
+            Restore to draft
+          </button>
+          <button
+            type="button"
             className="ga-btn ga-small ga-danger"
             disabled={busy}
             onClick={() => bulk("delete")}
@@ -183,165 +234,94 @@ export function PostsScreen() {
       <Load query={query}>
         {({ items, total }) =>
           items.length ? (
-            <div className="ga-card">
+            <div className="ga-card ga-wide">
               <table className="ga-table">
                 <thead>
                   <tr>
+                    <th>Thumbnail</th>
                     <th>Title</th>
                     <th>Category</th>
                     <th>Lang</th>
                     <th>Author</th>
                     <th>Status</th>
-                    <th>Views / likes</th>
+                    <th>Views</th>
+                    <th>Likes</th>
                     <th>Published</th>
                     <th>Updated</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map((row) => {
-                    const live = row.status === "published" || row.status === "scheduled";
-                    return (
-                      <tr key={row.id}>
-                        <td data-label="Title">
-                          <div>
-                            <label className="ga-check" style={{ marginRight: 4, minHeight: 0 }}>
-                              <input
-                                type="checkbox"
-                                aria-label={`Select ${row.title}`}
-                                checked={selected.includes(row.id)}
-                                onChange={(e) =>
-                                  setSelected(
-                                    e.target.checked
-                                      ? [...selected, row.id]
-                                      : selected.filter((id) => id !== row.id),
-                                  )
-                                }
-                              />
-                            </label>
-                            <Link to="/admin/posts/$id/edit" params={{ id: row.id }}>
-                              <strong>{row.title || "Untitled"}</strong>
+                  {items.map((row) => (
+                    <tr key={row.id}>
+                      <td data-label="Thumbnail">
+                        <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${row.title}`}
+                            checked={selected.includes(row.id)}
+                            onChange={(e) =>
+                              setSelected(
+                                e.target.checked
+                                  ? [...selected, row.id]
+                                  : selected.filter((id) => id !== row.id),
+                              )
+                            }
+                          />
+                          {row.thumbnail ? (
+                            <img className="ga-thumb" src={assetThumb(row.thumbnail)} alt="" />
+                          ) : (
+                            <span className="ga-thumb" />
+                          )}
+                        </span>
+                      </td>
+                      <td data-label="Title">
+                        <span>
+                          <Link to="/admin/posts/$id/edit" params={{ id: row.id }}>
+                            <strong>{row.title || "Untitled"}</strong>
+                          </Link>
+                          {row.hasChanges && (
+                            <span className="ga-muted"> · Unpublished changes</span>
+                          )}
+                        </span>
+                      </td>
+                      <td data-label="Category">{row.category ?? "—"}</td>
+                      <td data-label="Language">{row.language.toUpperCase()}</td>
+                      <td data-label="Author">{row.author}</td>
+                      <td data-label="Status">
+                        <Status status={row.status} />
+                      </td>
+                      <td data-label="Views">{row.views}</td>
+                      <td data-label="Likes">{row.likes}</td>
+                      <td data-label="Published">{formatDate(row.publishedAt)}</td>
+                      <td data-label="Updated">{formatDate(row.updatedAt)}</td>
+                      <td data-label="Actions">
+                        <span className="ga-actions" style={{ flexWrap: "nowrap" }}>
+                          {row.visible && (
+                            <Link
+                              to="/admin/campaigns/new"
+                              search={{ article: row.groupId }}
+                              className="ga-btn ga-small"
+                            >
+                              Send Newsletter
                             </Link>
-                            {row.hasChanges && <div className="ga-muted">Unpublished changes</div>}
-                            <div className="ga-actions" style={{ marginTop: 6 }}>
-                              <Link
-                                to="/admin/posts/$id/edit"
-                                params={{ id: row.id }}
-                                className="ga-btn ga-small"
-                              >
-                                Edit
-                              </Link>
-                              <Link
-                                to="/admin/posts/$id/edit"
-                                params={{ id: row.id }}
-                                search={{ step: 4 }}
-                                className="ga-btn ga-small"
-                              >
-                                Preview
-                              </Link>
-                              <button
-                                type="button"
-                                className="ga-btn ga-small"
-                                disabled={busy}
-                                onClick={() =>
-                                  void run(async () => {
-                                    const id = await callAdmin<string>("admin_duplicate_post", {
-                                      p_id: row.id,
-                                    });
-                                    await navigate({ to: "/admin/posts/$id/edit", params: { id } });
-                                  })
-                                }
-                              >
-                                Duplicate
-                              </button>
-                              {(!live || row.hasChanges) && (
-                                <Link
-                                  to="/admin/posts/$id/edit"
-                                  params={{ id: row.id }}
-                                  search={{ step: 7 }}
-                                  className="ga-btn ga-small"
-                                >
-                                  {row.status === "published" ? "Update" : "Publish"}
-                                </Link>
-                              )}
-                              <button
-                                type="button"
-                                className="ga-btn ga-small"
-                                disabled={busy}
-                                onClick={() =>
-                                  void run(() =>
-                                    callAdmin("admin_publish", {
-                                      p_id: row.id,
-                                      p_action: live
-                                        ? "unpublish"
-                                        : row.status === "archived"
-                                          ? "restore"
-                                          : "archive",
-                                    }),
-                                  )
-                                }
-                              >
-                                {live
-                                  ? "Unpublish"
-                                  : row.status === "archived"
-                                    ? "Restore"
-                                    : "Archive"}
-                              </button>
-                              <button
-                                type="button"
-                                className="ga-btn ga-small ga-danger"
-                                disabled={busy}
-                                onClick={() => {
-                                  if (confirm(`Delete "${row.title}" for good?`)) {
-                                    void run(() =>
-                                      callAdmin("admin_delete_post", { p_id: row.id }),
-                                    );
-                                  }
-                                }}
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          </div>
-                        </td>
-                        <td data-label="Category">{row.category ?? "—"}</td>
-                        <td data-label="Language">{row.language.toUpperCase()}</td>
-                        <td data-label="Author">{row.author}</td>
-                        <td data-label="Status">
-                          <Status status={row.status} />
-                        </td>
-                        <td data-label="Views / likes">
-                          {row.views} / {row.likes}
-                        </td>
-                        <td data-label="Published">{formatDate(row.publishedAt)}</td>
-                        <td data-label="Updated">{formatDate(row.updatedAt)}</td>
-                      </tr>
-                    );
-                  })}
+                          )}
+                          <Menu
+                            label={`Actions for ${row.title || "Untitled"}`}
+                            items={rowActions(row)}
+                          />
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
-              {total > 20 && (
-                <div className="ga-actions" style={{ marginTop: 12 }}>
-                  <button
-                    type="button"
-                    className="ga-btn"
-                    disabled={filters.page === 1}
-                    onClick={() => setFilters({ ...filters, page: filters.page - 1 })}
-                  >
-                    Previous
-                  </button>
-                  <span className="ga-muted">
-                    Page {filters.page} of {Math.ceil(total / 20)}
-                  </span>
-                  <button
-                    type="button"
-                    className="ga-btn"
-                    disabled={filters.page * 20 >= total}
-                    onClick={() => setFilters({ ...filters, page: filters.page + 1 })}
-                  >
-                    Next
-                  </button>
-                </div>
-              )}
+              <Pager
+                page={filters.page}
+                size={20}
+                total={total}
+                onPage={(page) => setFilters({ ...filters, page })}
+              />
             </div>
           ) : (
             <p className="ga-card ga-muted">No articles match.</p>
