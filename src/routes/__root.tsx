@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { type ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
 import appCss from "../styles.css?url";
 import { organizationSchema } from "@/lib/seo";
@@ -111,6 +112,7 @@ function RootShell({ children }: { children: ReactNode }) {
         />
         {children}
         <Scripts />
+        <Analytics />
       </body>
     </html>
   );
