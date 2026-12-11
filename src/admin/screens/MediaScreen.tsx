@@ -1,56 +1,26 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { errorText, useAdmin } from "@/admin/components/api";
 import { Dialog, ErrorBox, Load, PageHead, Pager } from "@/admin/components/ui";
+import { DeleteDialog } from "@/admin/media/DeleteDialog";
+import { countText, fileSize, ROLES, roles } from "@/admin/media/format";
 import { ArticleAlts, QualitySetting, RenameFile } from "@/admin/media/LibraryTools";
+import { MediaCard, UsedBy, type CardAction } from "@/admin/media/MediaCard";
 import { AssetDetails, assetThumb, type LibraryAsset } from "@/admin/media/MediaPicker";
 import { deleteMedia, replaceMedia, savingText, uploadMedia } from "@/admin/media/storage";
+import { deleteManyMedia, type DeleteResult } from "@/admin/server/media.functions";
 import { formatDate } from "@/blog/utils/date";
 import { mediaUrl } from "@/blog/utils/media";
 
-const ROLES: Record<string, string> = {
-  featured: "Featured image",
-  thumbnail: "Thumbnail",
-  og: "Open Graph image",
-  inline: "Inline image",
-  author: "Author image",
-  category: "Category image",
-};
-
 const ACCEPT = "image/*,.heic,.heif,video/mp4,video/webm,audio/mpeg,.pdf,.woff,.woff2,.ttf,.otf";
-
-const size = (bytes: number) =>
-  bytes < 1_048_576 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1_048_576).toFixed(1)} MB`;
-
-const roles = (asset: LibraryAsset) =>
-  [...new Set(asset.usage.map((u) => ROLES[u.kind]))].join(", ") || "Not used";
-
-function UsedBy({ asset }: { asset: LibraryAsset }) {
-  const places = [...new Map(asset.usage.map((u) => [u.id ?? `${u.kind}-${u.title}`, u])).values()];
-  if (!places.length) return <>—</>;
-  return (
-    <span>
-      {places.map((u, i) => (
-        <span key={i}>
-          {i > 0 && ", "}
-          {u.id ? (
-            <Link to="/admin/posts/$id/edit" params={{ id: u.id }}>
-              {u.title || "Untitled"}
-            </Link>
-          ) : (
-            u.title
-          )}
-        </span>
-      ))}
-    </span>
-  );
-}
 
 function Preview({ asset }: { asset: LibraryAsset }) {
   const url = mediaUrl(asset.path);
-  if (asset.mime.startsWith("image/")) return null;
+  if (asset.mime.startsWith("image/")) {
+    // Pictures with a known size are shown by the focal point tool below.
+    return asset.width ? null : <img className="gm-preview" src={assetThumb(asset)} alt="" />;
+  }
   if (asset.mime.startsWith("video/"))
     return <video src={url} controls style={{ width: "100%" }} />;
   if (asset.mime.startsWith("audio/")) return <audio src={url} controls />;
@@ -63,16 +33,104 @@ function Preview({ asset }: { asset: LibraryAsset }) {
   );
 }
 
+/** A real button, so that choosing a file also works from the keyboard. */
+function FileButton({
+  label,
+  many = false,
+  busy,
+  onFiles,
+}: {
+  label: string;
+  many?: boolean;
+  busy: boolean;
+  onFiles: (files: File[]) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className="ga-btn"
+        disabled={busy}
+        onClick={() => input.current?.click()}
+      >
+        {busy ? "Working…" : label}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        aria-label={label}
+        multiple={many}
+        accept={ACCEPT}
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = "";
+          if (files.length) onFiles(files);
+        }}
+      />
+    </>
+  );
+}
+
+type Deleting = { assets: LibraryAsset[]; single: boolean };
+
 export function MediaScreen() {
   const [filters, setFilters] = useState({ q: "", type: "", role: "", page: 1 });
-  const [asset, setAsset] = useState<LibraryAsset | null>(null);
+  const [view, setView] = useState<{ asset: LibraryAsset; focus?: "name" | "alt" } | null>(null);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [deleting, setDeleting] = useState<Deleting | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
   const [published, setPublished] = useState(false);
   const client = useQueryClient();
   const query = useAdmin<{ total: number; items: LibraryAsset[] }>("admin_media", { p: filters });
-  const filter = (patch: Partial<typeof filters>) => setFilters({ ...filters, page: 1, ...patch });
+  const details = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const replaceInput = useRef<HTMLInputElement>(null);
+  const replaceTarget = useRef<LibraryAsset | null>(null);
+
+  const items = query.data?.items ?? [];
+  const selected = items.filter((a) => picked.has(a.id));
+  const asset = view?.asset;
+
+  const reset = (next: typeof filters) => {
+    setFilters(next);
+    setPicked(new Set());
+    setNote("");
+    setError("");
+  };
+  const filter = (patch: Partial<typeof filters>) => reset({ ...filters, page: 1, ...patch });
+
+  // Deleting the last files of the last page must not leave an empty page.
+  const total = query.data?.total;
+  useEffect(() => {
+    if (total === undefined) return;
+    const last = Math.max(1, Math.ceil(total / 24));
+    if (filters.page > last) setFilters((f) => ({ ...f, page: last }));
+  }, [total, filters.page]);
+
+  // "Rename" and "Edit alt text" open the details with that field ready.
+  useEffect(() => {
+    if (!view?.focus) return;
+    const field = view.focus === "name" ? '[aria-label="File name"]' : "[data-alt] input";
+    details.current?.querySelector<HTMLInputElement>(field)?.focus();
+  }, [view]);
+
+  const refresh = () => client.invalidateQueries({ queryKey: ["admin", "admin_media"] });
+
+  const unpick = (ids: string[]) =>
+    setPicked((current) => new Set([...current].filter((id) => !ids.includes(id))));
+
+  const restoreFocus = () => {
+    const element = opener.current;
+    requestAnimationFrame(() => element?.focus());
+  };
+  const closeView = () => {
+    setView(null);
+    restoreFocus();
+  };
 
   const work = async (task: () => Promise<void>) => {
     setBusy(true);
@@ -84,46 +142,91 @@ export function MediaScreen() {
       setError(errorText(e));
     } finally {
       setBusy(false);
-      await client.invalidateQueries({ queryKey: ["admin", "admin_media"] });
+      await refresh();
     }
   };
 
-  const filePicker = (label: string, many: boolean, onFiles: (files: File[]) => void) => (
-    <label className="ga-btn">
-      {busy ? "Working…" : label}
-      <input
-        type="file"
-        hidden
-        multiple={many}
-        disabled={busy}
-        accept={ACCEPT}
-        onChange={(e) => {
-          const files = [...(e.target.files ?? [])];
-          e.target.value = "";
-          if (files.length) onFiles(files);
-        }}
-      />
-    </label>
-  );
+  const replace = (target: LibraryAsset, file: File) => {
+    if (!confirm("Replace this file everywhere it is used? Published articles change at once."))
+      return;
+    void work(async () => {
+      await replaceMedia(target.id, file);
+      unpick([target.id]);
+      setView(null);
+      setNote(`Replaced ${target.filename}.`);
+    });
+  };
+
+  const copyUrl = async (target: LibraryAsset) => {
+    setError("");
+    setNote("");
+    try {
+      await navigator.clipboard.writeText(mediaUrl(target.path));
+      setNote("File URL copied.");
+    } catch {
+      setError(`The URL could not be copied. It is ${mediaUrl(target.path)}`);
+    }
+  };
+
+  const act = (target: LibraryAsset, action: CardAction, from: HTMLElement | null) => {
+    opener.current = from;
+    if (action === "copy") return void copyUrl(target);
+    if (action === "replace") {
+      replaceTarget.current = target;
+      return replaceInput.current?.click();
+    }
+    if (action === "delete") return setDeleting({ assets: [target], single: true });
+    setError("");
+    setPublished(false);
+    setView({
+      asset: target,
+      ...(action === "rename" ? { focus: "name" as const } : {}),
+      ...(action === "alt" ? { focus: "alt" as const } : {}),
+    });
+  };
+
+  const remove = async (ids: string[]): Promise<DeleteResult[]> => {
+    setBusy(true);
+    try {
+      let results: DeleteResult[];
+      if (deleting?.single) {
+        await deleteMedia(ids[0]!);
+        results = [{ id: ids[0]!, deleted: true }];
+      } else {
+        results = await deleteManyMedia({ data: { ids } });
+      }
+      unpick(results.filter((r) => r.deleted).map((r) => r.id));
+      return results;
+    } finally {
+      setBusy(false);
+      await refresh();
+    }
+  };
+
+  const filtered = Boolean(filters.q || filters.type || filters.role);
 
   return (
-    <>
+    <div className="gm-root">
       <PageHead title="Media library">
-        {filePicker("Upload files", true, (files) =>
-          work(async () => {
-            const savings: string[] = [];
-            for (const file of files) {
-              savings.push(savingText(file.name, await uploadMedia(file, file.name)));
-            }
-            setNote(savings.filter(Boolean).join(" · "));
-          }),
-        )}
+        <FileButton
+          label="Upload files"
+          many
+          busy={busy}
+          onFiles={(files) =>
+            void work(async () => {
+              const savings: string[] = [];
+              for (const file of files) {
+                savings.push(savingText(file.name, await uploadMedia(file, file.name)));
+              }
+              setNote(savings.filter(Boolean).join(" · "));
+            })
+          }
+        />
       </PageHead>
 
-      <div className="ga-card ga-actions">
+      <div className="ga-card ga-actions gm-filters">
         <input
           className="ga-input"
-          style={{ maxWidth: 260 }}
           type="search"
           placeholder="Search name or alt text"
           aria-label="Search name or alt text"
@@ -157,147 +260,191 @@ export function MediaScreen() {
       </div>
 
       <QualitySetting />
-      {note && (
-        <p className="ga-info" role="status">
-          {note}
-        </p>
-      )}
-      {!asset && <ErrorBox error={error} />}
+      <input
+        ref={replaceInput}
+        type="file"
+        hidden
+        aria-label="Replacement file"
+        accept={ACCEPT}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file && replaceTarget.current) replace(replaceTarget.current, file);
+        }}
+      />
+
       <Load query={query}>
         {({ items, total }) =>
           items.length ? (
-            <div className="ga-card ga-wide">
-              <table className="ga-table">
-                <thead>
-                  <tr>
-                    <th>File</th>
-                    <th>Type</th>
-                    <th>Dimensions</th>
-                    <th>Size</th>
-                    <th>Uploaded</th>
-                    <th>Used by</th>
-                    <th>Role</th>
-                    <th>Alt text</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((a) => (
-                    <tr key={a.id}>
-                      <td data-label="File">
-                        <button
-                          type="button"
-                          className="ga-file-link"
-                          onClick={() => {
-                            setError("");
-                            setPublished(false);
-                            setAsset(a);
-                          }}
-                        >
-                          {a.mime.startsWith("image/") ? (
-                            <img className="ga-thumb" src={assetThumb(a)} alt="" loading="lazy" />
-                          ) : (
-                            <span className="ga-thumb" />
-                          )}
-                          <span>{a.filename}</span>
-                        </button>
-                      </td>
-                      <td data-label="Type">{a.mime.split("/")[1]}</td>
-                      <td data-label="Dimensions">{a.width ? `${a.width} × ${a.height}` : "—"}</td>
-                      <td data-label="Size">{size(a.sizeBytes)}</td>
-                      <td data-label="Uploaded">{formatDate(a.createdAt)}</td>
-                      <td data-label="Used by">
-                        <UsedBy asset={a} />
-                      </td>
-                      <td data-label="Role">{roles(a)}</td>
-                      <td data-label="Alt text">{a.alt || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <>
+              <label className="ga-check">
+                <input
+                  type="checkbox"
+                  checked={selected.length === items.length}
+                  ref={(box) => {
+                    if (box)
+                      box.indeterminate = selected.length > 0 && selected.length < items.length;
+                  }}
+                  onChange={(e) =>
+                    setPicked(new Set(e.target.checked ? items.map((a) => a.id) : []))
+                  }
+                />
+                Select all on this page
+              </label>
+              <ul className="gm-grid" aria-label="Files">
+                {items.map((a) => (
+                  <MediaCard
+                    key={a.id}
+                    asset={a}
+                    busy={busy}
+                    selected={picked.has(a.id)}
+                    onSelected={(on) =>
+                      on ? setPicked((current) => new Set([...current, a.id])) : unpick([a.id])
+                    }
+                    onAction={(action, from) => act(a, action, from)}
+                  />
+                ))}
+              </ul>
               <Pager
                 page={filters.page}
                 size={24}
                 total={total}
-                onPage={(page) => setFilters({ ...filters, page })}
+                onPage={(page) => reset({ ...filters, page })}
               />
-            </div>
+            </>
           ) : (
-            <p className="ga-card ga-muted">No files match.</p>
+            <p className="ga-card ga-muted">
+              {filtered ? "No files match." : "No files yet. Use Upload files to add one."}
+            </p>
           )
         }
       </Load>
 
-      {asset && (
-        <Dialog title={asset.filename} onClose={() => setAsset(null)}>
-          <ErrorBox error={error} />
-          <Preview asset={asset} />
-          {asset.originalBytes ? (
-            <p className="ga-muted">
-              Converted from {asset.originalMime?.split("/")[1]}: {size(asset.originalBytes)} →{" "}
-              {size(asset.sizeBytes)}
-            </p>
-          ) : null}
-          <RenameFile
-            key={`name-${asset.id}-${asset.path}`}
-            asset={asset}
-            onRenamed={() => {
-              setAsset(null);
-              void client.invalidateQueries({ queryKey: ["admin"] });
-            }}
-          />
-          <AssetDetails
-            key={asset.id}
-            asset={asset}
-            onSaved={() => void client.invalidateQueries({ queryKey: ["admin", "asset-articles"] })}
-            warning={
-              published
-                ? "Published articles without their own alt text change at once. Continue?"
-                : ""
-            }
-          />
-          {asset.mime.startsWith("image/") && (
-            <ArticleAlts key={`alts-${asset.id}`} asset={asset} onPublished={setPublished} />
-          )}
-          <p className="ga-muted" style={{ marginTop: 10 }}>
-            {roles(asset)} · <UsedBy asset={asset} />
+      {/* Stays in view at the bottom, however far down the chosen card is. */}
+      <div className="gm-dock">
+        {busy && !view && !deleting && (
+          <p className="ga-info" role="status">
+            Working…
           </p>
-          <div className="ga-actions" style={{ marginTop: 14 }}>
-            <button
-              type="button"
-              className="ga-btn"
-              onClick={() => void navigator.clipboard.writeText(mediaUrl(asset.path))}
-            >
-              Copy file URL
+        )}
+        {note && !view && (
+          <div className="ga-info gm-note">
+            <p role="status">{note}</p>
+            <button type="button" className="ga-btn ga-small" onClick={() => setNote("")}>
+              Dismiss
             </button>
-            {filePicker("Replace file", false, ([file]) => {
-              if (
-                !confirm(
-                  "Replace this file everywhere it is used? Published articles change at once.",
-                )
-              )
-                return;
-              void work(async () => {
-                await replaceMedia(asset.id, file!);
-                setAsset(null);
-              });
-            })}
+          </div>
+        )}
+        {!view && <ErrorBox error={error} />}
+        {selected.length > 0 && (
+          <div className="gm-bar" role="toolbar" aria-label="Selected files">
+            <strong role="status">{countText(selected)} selected</strong>
             <button
               type="button"
               className="ga-btn ga-danger"
               disabled={busy}
-              onClick={() => {
-                if (!confirm("Delete this file for good?")) return;
-                void work(async () => {
-                  await deleteMedia(asset.id);
-                  setAsset(null);
-                });
+              onClick={(e) => {
+                opener.current = e.currentTarget;
+                setDeleting({ assets: selected, single: false });
               }}
             >
-              Delete file
+              Delete selected
             </button>
+            <button type="button" className="ga-btn" onClick={() => setPicked(new Set())}>
+              Deselect all
+            </button>
+          </div>
+        )}
+      </div>
+
+      {deleting && (
+        <DeleteDialog
+          assets={deleting.assets}
+          onDelete={remove}
+          onClose={() => {
+            setDeleting(null);
+            restoreFocus();
+          }}
+        />
+      )}
+
+      {asset && (
+        <Dialog title={asset.filename} onClose={closeView}>
+          <div ref={details}>
+            <ErrorBox error={error} />
+            <Preview asset={asset} />
+            <p className="ga-muted">
+              {asset.mime.split("/")[1]} · {fileSize(asset.sizeBytes)}
+              {asset.width ? ` · ${asset.width} × ${asset.height}` : ""} · Uploaded{" "}
+              {formatDate(asset.createdAt)}
+            </p>
+            {asset.originalBytes ? (
+              <p className="ga-muted">
+                Converted from {asset.originalMime?.split("/")[1]}: {fileSize(asset.originalBytes)}{" "}
+                → {fileSize(asset.sizeBytes)}
+              </p>
+            ) : null}
+            <RenameFile
+              key={`name-${asset.id}-${asset.path}`}
+              asset={asset}
+              onRenamed={() => {
+                closeView();
+                void client.invalidateQueries({ queryKey: ["admin"] });
+              }}
+            />
+            <div data-alt>
+              <AssetDetails
+                key={asset.id}
+                asset={asset}
+                onSaved={() =>
+                  void client.invalidateQueries({ queryKey: ["admin", "asset-articles"] })
+                }
+                warning={
+                  published
+                    ? "Published articles without their own alt text change at once. Continue?"
+                    : ""
+                }
+              />
+            </div>
+            {asset.mime.startsWith("image/") && (
+              <ArticleAlts key={`alts-${asset.id}`} asset={asset} onPublished={setPublished} />
+            )}
+            <p className="ga-muted" style={{ marginTop: 10 }}>
+              {roles(asset)} · <UsedBy asset={asset} />
+            </p>
+            <div className="ga-actions" style={{ marginTop: 14 }}>
+              <button type="button" className="ga-btn" onClick={() => void copyUrl(asset)}>
+                Copy file URL
+              </button>
+              <FileButton
+                label="Replace file"
+                busy={busy}
+                onFiles={([file]) => replace(asset, file!)}
+              />
+              <button
+                type="button"
+                className="ga-btn ga-danger"
+                disabled={busy}
+                onClick={() => {
+                  if (!confirm("Delete this file for good?")) return;
+                  void work(async () => {
+                    await deleteMedia(asset.id);
+                    unpick([asset.id]);
+                    setView(null);
+                  });
+                }}
+              >
+                Delete file
+              </button>
+              {note && (
+                <span className="ga-muted" role="status">
+                  {note}
+                </span>
+              )}
+            </div>
           </div>
         </Dialog>
       )}
-    </>
+    </div>
   );
 }

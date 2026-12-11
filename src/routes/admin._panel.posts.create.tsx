@@ -42,6 +42,8 @@ function Page() {
       onStep={(next) => void navigate({ search: (s) => ({ ...s, step: next }) })}
       language={lang}
       groupId={group ?? null}
+      // Kept in the address, so a refresh before the first save keeps the choice.
+      onLanguage={(next) => void navigate({ search: (s) => ({ ...s, lang: next }), replace: true })}
     />
   );
 }

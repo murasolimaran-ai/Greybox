@@ -1,6 +1,6 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { callAdmin, errorText, useAdmin } from "@/admin/components/api";
 import { Dialog, ErrorBox, Field, PageHead, Status } from "@/admin/components/ui";
@@ -10,7 +10,7 @@ import { is16x9 } from "@/blog/utils/ratio";
 import type { Taxonomy } from "@/admin/screens/TaxonomyScreens";
 import { autosavePost, type PostInput } from "@/admin/server/admin.functions";
 import { syncAlts } from "@/admin/server/media.functions";
-import { LANGUAGE_NAMES, type Asset, type Language } from "@/blog/types";
+import { LANGUAGES, LANGUAGE_NAMES, type Asset, type Language } from "@/blog/types";
 import { formatDateTime } from "@/blog/utils/date";
 import { mediaUrl } from "@/blog/utils/media";
 import { slugify, SLUG_PATTERN } from "@/blog/utils/slug";
@@ -20,6 +20,24 @@ import { CodeEditor } from "./CodeEditor";
 import { ArticleImages } from "./ArticleImages";
 import { Preview } from "./Preview";
 import { TagInput } from "./TagInput";
+import {
+  copiedBody,
+  copiedFields,
+  emptyForm,
+  followsTitle,
+  freeSlug,
+  inheritFields,
+  liveMeta,
+  loadTranslation,
+  otherLanguage,
+  sameMeta,
+  type Form,
+  type Groups,
+  type Meta,
+  type Source,
+  type TranslationStart,
+} from "./translation";
+import { TranslationNotice } from "./TranslationNotice";
 import { UploadStep } from "./UploadStep";
 import { dropBackup, readBackup, unsentDrafts, useAutosave, type Backup } from "./useAutosave";
 import { isComplexHtml, VisualEditor } from "./VisualEditor";
@@ -40,6 +58,9 @@ export type PostRecord = PostInput & {
   thumbnail: Asset | null;
   og: Asset | null;
   translations: { id: string; language: Language; slug: string; status: string }[];
+  /** This version joined an article that was started in the other language. */
+  isTranslation?: boolean;
+  groupMeta?: Meta;
   revisions: {
     id: string;
     version: number;
@@ -50,38 +71,7 @@ export type PostRecord = PostInput & {
   }[];
 };
 
-type Form = PostInput & { featured: Asset | null; thumbnail: Asset | null; og: Asset | null };
 type Role = "featured" | "thumbnail" | "og";
-type Groups = {
-  groupId: string;
-  versions: Partial<Record<Language, { id: string; title: string }>>;
-}[];
-
-const emptyForm = (id: string, language: Language, groupId: string | null): Form => ({
-  id,
-  groupId,
-  language,
-  slug: "",
-  title: "",
-  summary: "",
-  contentType: "article",
-  categoryId: null,
-  tagIds: [],
-  sourceHtml: "",
-  sourceCss: "",
-  featuredAssetId: null,
-  thumbnailAssetId: null,
-  ogAssetId: null,
-  focusKeyword: "",
-  secondaryKeywords: "",
-  seoTitle: "",
-  metaDescription: "",
-  canonicalUrl: "",
-  noindex: false,
-  featured: null,
-  thumbnail: null,
-  og: null,
-});
 
 const toForm = (post: PostRecord): Form => ({
   ...emptyForm(post.id, post.language, null),
@@ -92,7 +82,7 @@ const toForm = (post: PostRecord): Form => ({
   ...{ groupId: post.translations.length ? post.groupId : null },
 });
 
-/** An untouched form creates no draft. Copied category and tags of a translation do not count. */
+/** An untouched form creates no draft. Category and tags of a translation alone do not count. */
 const worthSaving = (f: Form) =>
   [
     f.title,
@@ -120,8 +110,9 @@ function startFrom(
   post: PostRecord | null | undefined,
   language: Language,
   groupId: string | null,
+  fresh: Form | undefined,
 ) {
-  const server = post ? toForm(post) : emptyForm(id, language, groupId);
+  const server = post ? toForm(post) : (fresh ?? emptyForm(id, language, groupId));
   let copy = readBackup<Form>(id);
   // The database no longer has this draft, so it was deleted.
   if (copy && post === null && copy.version > 0) {
@@ -189,6 +180,8 @@ export function PostEditor({
   onStep,
   language = "en",
   groupId = null,
+  start,
+  onLanguage,
 }: {
   id: string;
   /** null: not in the database yet. undefined: the database could not be reached. */
@@ -198,14 +191,17 @@ export function PostEditor({
   onStep: (step: number) => void;
   language?: Language;
   groupId?: string | null;
+  /** A new translation, already filled from the original. */
+  start?: Form | undefined;
+  onLanguage?: ((language: Language) => void) | undefined;
 }) {
-  const [boot] = useState(() => startFrom(id, post, language, groupId));
+  const [boot] = useState(() => startFrom(id, post, language, groupId, start));
   const [offer, setOffer] = useState<Backup<Form> | null>(boot.offer);
   const [ownGroup, setOwnGroup] = useState(post?.groupId ?? null);
   const [slugEdited, setSlugEdited] = useState(
     () =>
       Boolean(post?.publishedSlug) ||
-      (Boolean(boot.form.slug) && boot.form.slug !== slugify(boot.form.title)),
+      !followsTitle(boot.form.slug, boot.form.title, Boolean(boot.form.groupId)),
   );
   const [slugFree, setSlugFree] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -250,26 +246,27 @@ export function PostEditor({
     },
   });
 
-  /** A translation starts with the category and tags the article already has. */
-  const adopt = async (group: string) => {
-    const sibling = Object.values(groups.data?.find((g) => g.groupId === group)?.versions ?? {})
-      .map((v) => v.id)
-      .find((other) => other !== id);
-    if (!sibling) return;
-    const from = await callAdmin<PostRecord | null>("admin_get_post", { p_id: sibling });
-    if (!from) return;
+  /** "Translation of" chosen by hand. Nothing changes unless the other article can be read. */
+  const join = async (group: string) => {
+    const other = Object.values(groups.data?.find((g) => g.groupId === group)?.versions ?? {}).find(
+      (v) => v.id !== id,
+    );
+    const from = other && (await callAdmin<Source | null>("admin_get_post", { p_id: other.id }));
+    if (!from) throw new Error("That article no longer exists.");
+    const slug = await freeSlug(slugify(form.title || from.title), (candidate) =>
+      callAdmin<boolean>("admin_slug_available", {
+        p_lang: form.language,
+        p_slug: candidate,
+        p_exclude: id,
+      }),
+    );
     set((f) => ({
-      categoryId: f.categoryId ?? from.categoryId,
-      tagIds: f.tagIds.length ? f.tagIds : from.tagIds,
-      contentType: from.contentType,
+      ...inheritFields(f, from),
+      ...(f.slug ? {} : { slug }),
+      groupId: group,
+      detach: false,
     }));
   };
-  const adopted = useRef(false);
-  useEffect(() => {
-    if (adopted.current || !groups.data || !groupId || post || boot.unsent) return;
-    adopted.current = true;
-    void hold(adopt(groupId)).catch(() => {});
-  });
 
   // Slug uniqueness, checked while typing.
   useEffect(() => {
@@ -307,6 +304,8 @@ export function PostEditor({
 
   const saveDraft = () =>
     work(async () => {
+      // A translation that was only filled in still has to be sent.
+      if (!post && worthSaving(form)) set({});
       await flush();
       return worthSaving(form)
         ? "Draft saved. Visitors do not see it until you publish."
@@ -342,6 +341,69 @@ export function PostEditor({
   // Language and translation link can change until the first publish.
   const locked = Boolean(post?.publishedSlug);
 
+  // The other language of this article, and whether this one translates it.
+  const group = groups.data?.find((g) => g.groupId === form.groupId);
+  const originalLanguage = otherLanguage(form.language);
+  const other = group?.versions[originalLanguage];
+  const otherId = other && other.id !== id ? other.id : null;
+  const translating = Boolean(
+    otherId && (!post || post.groupId !== form.groupId || (post.isTranslation ?? !locked)),
+  );
+  // Its own cache key: this copy must never open in that article's editor.
+  const original = useQuery({
+    queryKey: ["admin", "translation-source", otherId],
+    queryFn: () => callAdmin<Source | null>("admin_get_post", { p_id: otherId }),
+    enabled: translating,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const source = translating ? (original.data ?? null) : null;
+  const copied = source ? copiedFields(form, source) : [];
+  const untranslatedBody = Boolean(source && copiedBody(form, source));
+  const taken = group?.versions[form.language];
+  const takenId = !locked && taken && taken.id !== id ? taken.id : null;
+  const originalGone =
+    !locked &&
+    Boolean(form.groupId) &&
+    (/foreign key/i.test(status.error) || (groups.isFetchedAfterMount && !!groups.data && !group));
+  // Publishing would change these for the other language too.
+  const changesLiveMeta = Boolean(
+    source &&
+    (other?.status === "published" || other?.status === "scheduled") &&
+    !sameMeta(form, liveMeta(source)),
+  );
+
+  const keepAsOriginal = () => set({ groupId: null, detach: true });
+
+  const copyBody = () => {
+    if (!source) return;
+    if (
+      (form.sourceHtml.trim() || form.sourceCss.trim()) &&
+      !confirm("Replace the HTML and CSS you have here with the original?")
+    ) {
+      return;
+    }
+    set({ sourceHtml: source.sourceHtml, sourceCss: source.sourceCss });
+    setEditorKey((k) => k + 1);
+  };
+
+  const chooseLanguage = (next: Language) => {
+    set({ language: next });
+    onLanguage?.(next);
+  };
+
+  const translationLink = post && !post.translations.length && !form.groupId && (
+    <Link
+      to="/admin/posts/create"
+      search={{ group: post.groupId, lang: otherLanguage(post.language) }}
+      className="ga-btn"
+    >
+      {step === 2
+        ? "Create translation"
+        : `Create ${LANGUAGE_NAMES[otherLanguage(post.language)]} translation`}
+    </Link>
+  );
+
   const categories = taxonomy.data?.categories ?? [];
   const siblings = groups.data?.filter((g) => g.groupId !== (post?.groupId ?? ownGroup)) ?? [];
   const slugProblem = !form.slug
@@ -372,6 +434,15 @@ export function PostEditor({
     ],
     ["Featured image alt text", !form.featured || Boolean(form.featured.alt), false],
     ["No missing files", !/<img[^>]+src="(?!https?:|\/)[^"]/i.test(form.sourceHtml), false],
+    ...(source
+      ? [
+          [
+            `Nothing left as copied from ${LANGUAGE_NAMES[originalLanguage]}`,
+            !copied.length && !untranslatedBody,
+            false,
+          ] as [string, boolean, boolean],
+        ]
+      : []),
     ["Short description", Boolean(form.summary.trim()), false],
     [
       "Meta description (up to 160)",
@@ -445,10 +516,12 @@ export function PostEditor({
     label: string,
     max: number,
     hint?: string,
+    placeholder?: string,
   ) => (
     <Field label={label} hint={hint}>
       <input
         className="ga-input"
+        placeholder={placeholder}
         maxLength={max}
         value={form[key]}
         onChange={(e) =>
@@ -600,6 +673,65 @@ export function PostEditor({
         </p>
       )}
 
+      {creating && !locked && !form.groupId && (
+        <div className="ga-tabs" role="group" aria-label="Article language">
+          {LANGUAGES.map((l) => (
+            <button
+              type="button"
+              key={l}
+              aria-pressed={form.language === l}
+              onClick={() => chooseLanguage(l)}
+            >
+              Create as {LANGUAGE_NAMES[l]}
+            </button>
+          ))}
+        </div>
+      )}
+      {takenId && (
+        <div className="ga-alert ga-actions" role="alert">
+          <span>This article already has a {LANGUAGE_NAMES[form.language]} version.</span>
+          <Link to="/admin/posts/$id/edit" params={{ id: takenId }}>
+            Open the {LANGUAGE_NAMES[form.language]} version
+          </Link>
+          <button type="button" className="ga-btn ga-small" onClick={keepAsOriginal}>
+            Keep as an original article
+          </button>
+        </div>
+      )}
+      {originalGone && (
+        <div className="ga-alert ga-actions" role="alert">
+          <span>The original article was deleted. Your text here is kept.</span>
+          <button type="button" className="ga-btn ga-small" onClick={keepAsOriginal}>
+            Keep as an original article
+          </button>
+        </div>
+      )}
+      {source && otherId && (
+        <TranslationNotice
+          original={{ id: otherId, title: source.title, language: originalLanguage }}
+          copied={copied}
+          untranslatedBody={untranslatedBody}
+          onCopyBody={!locked && source.sourceHtml.trim() && !untranslatedBody ? copyBody : null}
+        />
+      )}
+      {changesLiveMeta && source && (
+        <div className="ga-info ga-warn ga-actions">
+          <span>
+            Category, content type or tags differ from the published{" "}
+            {LANGUAGE_NAMES[originalLanguage]} article. They are shared, so publishing this changes
+            them there too.
+          </span>
+          <button type="button" className="ga-btn ga-small" onClick={() => set(liveMeta(source))}>
+            Use the published ones
+          </button>
+        </div>
+      )}
+      {translating && original.data === null && (
+        <p className="ga-alert" role="alert">
+          The original article no longer exists.
+        </p>
+      )}
+
       {step === 1 && (
         <div className="ga-card">
           {text("title", "Article title", 200)}
@@ -673,12 +805,18 @@ export function PostEditor({
           >
             <select
               className="ga-input"
-              disabled={locked || Boolean(groupId)}
+              disabled={locked}
               value={form.language}
-              onChange={(e) => set({ language: e.target.value as Language })}
+              onChange={(e) => chooseLanguage(e.target.value as Language)}
             >
-              <option value="en">English</option>
-              <option value="tl">Tanglish</option>
+              {/* A translation can only be in the language that does not exist yet. */}
+              {LANGUAGES.filter(
+                (l) => l === form.language || (group?.versions[l]?.id ?? id) === id,
+              ).map((l) => (
+                <option key={l} value={l}>
+                  {LANGUAGE_NAMES[l]}
+                </option>
+              ))}
             </select>
           </Field>
 
@@ -688,9 +826,12 @@ export function PostEditor({
                 className="ga-input"
                 value={form.groupId ?? ""}
                 onChange={(e) => {
-                  const group = e.target.value || null;
-                  set({ groupId: group, detach: !group });
-                  if (group) void hold(adopt(group)).catch(() => {});
+                  const next = e.target.value;
+                  if (!next) return keepAsOriginal();
+                  setMessage(null);
+                  void hold(join(next)).catch((error) =>
+                    setMessage({ ok: false, text: errorText(error) }),
+                  );
                 }}
               >
                 <option value="">Create an original article</option>
@@ -726,13 +867,7 @@ export function PostEditor({
               </ul>
               {!post.translations.length && (
                 <>
-                  <Link
-                    to="/admin/posts/create"
-                    search={{ group: post.groupId, lang: post.language === "en" ? "tl" : "en" }}
-                    className="ga-btn"
-                  >
-                    Create translation
-                  </Link>
+                  {translationLink}
                   <Field label="Or link an existing article as its translation">
                     <select
                       className="ga-input"
@@ -873,10 +1008,15 @@ export function PostEditor({
             "SEO title",
             120,
             `${(form.seoTitle || form.title).length}/60 · uses the article title when empty`,
+            form.title,
           )}
-          <Field label="Meta description" hint={`${form.metaDescription.length}/160`}>
+          <Field
+            label="Meta description"
+            hint={`${form.metaDescription.length}/160 · uses the short description when empty`}
+          >
             <textarea
               className="ga-input"
+              placeholder={form.summary}
               maxLength={320}
               value={form.metaDescription}
               onChange={(e) => set({ metaDescription: e.target.value })}
@@ -1008,6 +1148,7 @@ export function PostEditor({
                   View live
                 </a>
               )}
+              {translationLink}
             </div>
           </div>
           {post && post.revisions.length > 1 && (
@@ -1164,9 +1305,63 @@ export function NewPost({
   onStep,
   language,
   groupId,
-}: OpenProps & { language: Language; groupId: string | null }) {
+  onLanguage,
+}: OpenProps & {
+  language: Language;
+  groupId: string | null;
+  onLanguage: (language: Language) => void;
+}) {
   const query = useDraft(id);
+  const [backup] = useState(() => readBackup(id));
+  const [translation, setTranslation] = useState<TranslationStart | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
+  // Only for a translation that is nowhere yet, and read once, before anything
+  // can be typed. A saved draft is never filled again.
+  // Text that never reached the server (version 0) is newer than the original.
+  const needed = Boolean(groupId) && query.data === null && backup?.version !== 0;
+
+  useEffect(() => {
+    if (!needed || !groupId || translation) return;
+    let current = true;
+    loadTranslation(callAdmin, id, groupId, language).then(
+      (result) => current && setTranslation(result),
+      (error: unknown) => current && setFailed(error),
+    );
+    return () => {
+      current = false;
+    };
+  }, [needed, groupId, translation, id, language]);
+
   if (query.data === undefined && !query.error) return <p className="ga-muted">Loading…</p>;
+  if (query.data === undefined && groupId && !backup) return <ErrorBox error={query.error} />;
+  if (needed && translation?.kind !== "ready") {
+    if (failed) return <ErrorBox error={failed} />;
+    if (!translation) return <p className="ga-muted">Copying details from the original…</p>;
+    return (
+      <div className="ga-card">
+        <p className="ga-alert" role="alert">
+          {translation.kind === "exists"
+            ? `This article already has a ${LANGUAGE_NAMES[language]} version.`
+            : "The original article no longer exists, so there is nothing to translate."}
+        </p>
+        <div className="ga-actions">
+          {translation.kind === "exists" && (
+            <Link
+              to="/admin/posts/$id/edit"
+              params={{ id: translation.id }}
+              className="ga-btn ga-primary"
+            >
+              Open the {LANGUAGE_NAMES[language]} version
+            </Link>
+          )}
+          <Link to="/admin/posts/create" search={{}} className="ga-btn">
+            Start a new article
+          </Link>
+          <Link to="/admin/posts">All articles</Link>
+        </div>
+      </div>
+    );
+  }
   return (
     <PostEditor
       key={id}
@@ -1175,6 +1370,8 @@ export function NewPost({
       creating
       step={step}
       onStep={onStep}
+      start={translation?.kind === "ready" ? translation.form : undefined}
+      onLanguage={onLanguage}
       language={language}
       groupId={groupId}
     />

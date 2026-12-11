@@ -19,9 +19,9 @@ export type Dashboard = {
   activity: { action: string; entity: string; detail: string; createdAt: string }[];
 };
 
-const Edit = ({ id, children }: { id: string; children: React.ReactNode }) => (
-  <Link to="/admin/posts/$id/edit" params={{ id }}>
-    {children}
+const Edit = ({ id, title }: { id: string; title: string }) => (
+  <Link to="/admin/posts/$id/edit" params={{ id }} className="ga-title" title={title}>
+    {title}
   </Link>
 );
 
@@ -57,7 +57,7 @@ function Popular({ data }: { data: Dashboard }) {
         <ul className="ga-list">
           {data.popular.map((p) => (
             <li key={p.id}>
-              <Edit id={p.id}>{p.title}</Edit>
+              <Edit id={p.id} title={p.title} />
               <span className="ga-muted">
                 {p.language.toUpperCase()} · {p.views} views · {p.likes} likes
               </span>
@@ -105,8 +105,16 @@ export function DashboardScreen() {
               <div className="ga-info ga-warn">
                 Missing images in:{" "}
                 {data.missingAssets.map((a) => (
-                  <span key={a.id} style={{ marginRight: 10 }}>
-                    <Edit id={a.id}>{a.title || "Untitled"}</Edit>
+                  <span
+                    key={a.id}
+                    style={{
+                      display: "inline-block",
+                      verticalAlign: "top",
+                      maxWidth: "100%",
+                      marginRight: 10,
+                    }}
+                  >
+                    <Edit id={a.id} title={a.title || "Untitled"} />
                   </span>
                 ))}
               </div>
@@ -117,7 +125,7 @@ export function DashboardScreen() {
                 <ul className="ga-list">
                   {data.upcoming.map((p) => (
                     <li key={p.id}>
-                      <Edit id={p.id}>{p.title}</Edit>
+                      <Edit id={p.id} title={p.title} />
                       <span className="ga-muted">{formatDateTime(p.publishAt)}</span>
                     </li>
                   ))}

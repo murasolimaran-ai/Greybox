@@ -46,7 +46,8 @@ export type Article = Card & {
   ogImage: Asset | null;
   authorProfile: Author | null;
   tags: { name: string; slug: string }[];
-  translations: { language: Language; slug: string }[];
+  /** Published versions in the other language. */
+  translations: { language: Language; slug: string; noindex?: boolean }[];
   related: Card[];
   previous: { slug: string; title: string } | null;
   next: { slug: string; title: string } | null;

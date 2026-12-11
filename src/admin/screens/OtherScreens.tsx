@@ -7,8 +7,26 @@ import { ErrorBox, Load, PageHead, Status } from "@/admin/components/ui";
 import { LANGUAGES, LANGUAGE_NAMES, type Language } from "@/blog/types";
 import { formatDateTime } from "@/blog/utils/date";
 
-const Edit = ({ id, step, children }: { id: string; step?: number; children: React.ReactNode }) => (
-  <Link to="/admin/posts/$id/edit" params={{ id }} search={step ? { step } : {}}>
+const Edit = ({
+  id,
+  step,
+  className,
+  title,
+  children,
+}: {
+  id: string;
+  step?: number;
+  className?: string;
+  title?: string;
+  children: React.ReactNode;
+}) => (
+  <Link
+    to="/admin/posts/$id/edit"
+    params={{ id }}
+    search={step ? { step } : {}}
+    className={className}
+    title={title}
+  >
     {children}
   </Link>
 );
@@ -44,7 +62,13 @@ export function LanguagesScreen() {
                         <td key={lang} data-label={LANGUAGE_NAMES[lang]}>
                           {version ? (
                             <span>
-                              <Edit id={version.id}>{version.title || "Untitled"}</Edit>{" "}
+                              <Edit
+                                id={version.id}
+                                className="ga-title"
+                                title={version.title || "Untitled"}
+                              >
+                                {version.title || "Untitled"}
+                              </Edit>{" "}
                               <Status status={version.status} />
                             </span>
                           ) : (
@@ -52,6 +76,9 @@ export function LanguagesScreen() {
                               to="/admin/posts/create"
                               search={{ group: groupId, lang }}
                               className="ga-btn ga-small"
+                              aria-label={`Create ${LANGUAGE_NAMES[lang]} translation of ${
+                                Object.values(versions)[0]?.title || "Untitled"
+                              }`}
                             >
                               Create translation
                             </Link>

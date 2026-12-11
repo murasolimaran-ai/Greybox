@@ -1,0 +1,212 @@
+/* Media library screen. The editor's picker keeps its own .ga-media grid. */
+.gm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .gm-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+}
+
+/* No overflow rule and no z-index here, or the menu would be cut off. */
+.gm-card {
+  position: relative;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--ga-border);
+  border-radius: 12px;
+}
+.gm-card[data-selected="true"] {
+  border-color: var(--ga-primary);
+  background: #f4f3ff;
+  box-shadow: 0 0 0 2px var(--ga-primary);
+}
+.gm-open {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 11px 11px 0 0;
+  overflow: hidden;
+  background: var(--ga-surface);
+  cursor: pointer;
+}
+.gm-open img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gm-type {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ga-muted);
+  overflow-wrap: anywhere;
+}
+
+.gm-check,
+.gm-card .ga-menu-wrap > button {
+  position: absolute;
+  top: 6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: rgb(255 255 255 / 92%);
+  border: 1px solid var(--ga-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.gm-check {
+  left: 6px;
+}
+.gm-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ga-primary);
+  cursor: pointer;
+}
+.gm-card .ga-menu-wrap {
+  position: static;
+}
+.gm-card .ga-menu-wrap > button {
+  right: 6px;
+  font-size: 1.15rem;
+}
+/* As wide as its card, so it never leaves the screen on a 320px phone. */
+.gm-card .ga-pop {
+  top: 50px;
+  left: 4px;
+  right: 4px;
+  min-width: 0;
+}
+/* The layout opens a menu upwards near the bottom: end just above the dots. */
+.gm-card .ga-pop[data-up="true"] {
+  top: auto;
+  bottom: calc(100% - 4px);
+}
+.gm-card .ga-pop button {
+  padding: 0 8px;
+  font-size: 0.82rem;
+}
+
+.gm-body {
+  padding: 8px 8px 0;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--ga-muted);
+}
+.gm-body > p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gm-body .gm-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ga-text);
+}
+.gm-format {
+  text-transform: uppercase;
+}
+.gm-body .gm-missing {
+  color: #8a5a00;
+}
+.gm-body .gm-used {
+  font-weight: 600;
+  color: var(--ga-text);
+}
+.gm-body summary {
+  min-height: 40px;
+  line-height: 40px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ga-primary);
+}
+.gm-body dl {
+  margin: 0;
+  padding-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.gm-body dd {
+  margin: 0 0 4px;
+  color: var(--ga-text);
+}
+
+.gm-dock {
+  position: sticky;
+  bottom: 8px;
+  z-index: 15;
+  margin-top: 12px;
+}
+.gm-dock > * {
+  margin: 8px 0 0;
+  box-shadow: 0 8px 24px rgb(23 27 45 / 14%);
+}
+.gm-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.gm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--ga-primary);
+  border-radius: 12px;
+}
+.gm-bar strong {
+  flex: 1 1 130px;
+  font-size: 0.85rem;
+}
+
+.gm-filters .ga-input[type="search"] {
+  max-width: 260px;
+}
+.gm-root .ga-small {
+  min-height: 40px;
+}
+.gm-root .ga-dialog h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gm-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+}
+.gm-report h3 {
+  margin: 12px 0 4px;
+  font-weight: 700;
+}
+.gm-report ul {
+  max-height: 30vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.gm-report li {
+  padding-block: 3px;
+}
+.gm-report .ga-actions {
+  margin-top: 14px;
+}

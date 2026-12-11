@@ -21,7 +21,7 @@ import {
   Pin,
   Trophy,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
 import { logoutAdmin } from "@/admin/server/auth.functions";
 
@@ -72,19 +72,85 @@ const NAV = [
   ],
 ] as const;
 
+// Matches the CSS: from this width the menu is a column, below it a drawer.
+const DESKTOP = "(min-width: 960px)";
+
+/** Opens a row menu upwards when there is no room for it below, inside the content area. */
+function placeMenu(event: MouseEvent<HTMLElement>) {
+  const area = event.currentTarget;
+  const button = (event.target as Element).closest('[aria-haspopup="menu"]');
+  if (!button) return;
+  requestAnimationFrame(() => {
+    const pop = button.parentElement?.querySelector<HTMLElement>(".ga-pop");
+    if (!pop) return;
+    const bounds = area.getBoundingClientRect();
+    const box = pop.getBoundingClientRect();
+    const above = button.getBoundingClientRect().top - bounds.top;
+    if (box.bottom <= bounds.bottom) return;
+    if (above >= box.height + 4) pop.dataset["up"] = "true";
+    // No room either way (short screens): bring the whole menu into view.
+    else pop.scrollIntoView({ block: "nearest" });
+  });
+}
+
 export function AdminLayout({ name, children }: { name: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
+
+  // While the drawer is open: focus is inside it, Escape closes it, and a wider window ends it.
+  useEffect(() => {
+    if (!open) return;
+    const button = menuButton.current;
+    const links = nav.current;
+    (
+      links?.querySelector<HTMLElement>('a[data-status="active"]') ?? links?.querySelector("a")
+    )?.focus();
+    const desktop = window.matchMedia(DESKTOP);
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const widened = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    widened();
+    document.addEventListener("keydown", escape);
+    desktop.addEventListener("change", widened);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      desktop.removeEventListener("change", widened);
+      button?.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  // Back and forward restore the content position, but the menu stays where it is.
+  useEffect(() => {
+    let top: number | undefined;
+    const before = router.subscribe("onBeforeLoad", () => {
+      top = nav.current?.scrollTop;
+    });
+    // Runs after the router's own scroll restoration, which subscribed first.
+    const after = router.subscribe("onRendered", () => {
+      if (nav.current && top !== undefined) nav.current.scrollTop = top;
+    });
+    return () => {
+      before();
+      after();
+    };
+  }, [router]);
 
   return (
-    <div className="ga-root">
-      <header className="ga-top">
+    <div className="ga-root ga-app">
+      <header className="ga-top" inert={open}>
         <button
+          ref={menuButton}
           type="button"
           className="ga-btn ga-menu"
-          aria-label="Menu"
+          aria-label="Open menu"
+          aria-controls="ga-side"
           aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          onClick={() => setOpen(true)}
         >
           <Menu size={18} aria-hidden />
         </button>
@@ -108,7 +174,14 @@ export function AdminLayout({ name, children }: { name: string; children: ReactN
         </button>
       </header>
       <div className="ga-shell">
-        <nav className="ga-side" data-open={open} aria-label="Admin">
+        <nav
+          ref={nav}
+          id="ga-side"
+          className="ga-side"
+          data-open={open}
+          data-scroll-restoration-id="admin-nav"
+          aria-label="Admin"
+        >
           {NAV.map(([group, links]) => (
             <div key={group} role="group" aria-label={group}>
               <p aria-hidden>{group}</p>
@@ -125,7 +198,21 @@ export function AdminLayout({ name, children }: { name: string; children: ReactN
             </div>
           ))}
         </nav>
-        <main className="ga-main">{children}</main>
+        <button
+          type="button"
+          className="ga-backdrop"
+          data-open={open}
+          aria-label="Close menu"
+          onClick={() => setOpen(false)}
+        />
+        <main
+          className="ga-main"
+          data-scroll-restoration-id="admin-main"
+          inert={open}
+          onClick={placeMenu}
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

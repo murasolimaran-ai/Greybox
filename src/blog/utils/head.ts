@@ -1,4 +1,5 @@
 import blogCss from "@/blog/styles/blog.css?url";
+import type { Article, Language } from "@/blog/types";
 import { seoHead, SITE_URL } from "@/lib/seo";
 
 const FONTS =
@@ -19,11 +20,40 @@ export const PUBLIC_CACHE = {
   "cache-control": "public, max-age=0, s-maxage=60, stale-while-revalidate=60",
 };
 
+const HREFLANG: Record<Language, string> = { en: "en", tl: "ta-Latn" };
+
+/**
+ * hreflang links for an article that is published in both languages. None when
+ * either version is hidden from search, or the original lives somewhere else.
+ */
+export function languageAlternates(
+  article: Pick<Article, "language" | "slug" | "noindex" | "canonicalUrl" | "translations">,
+) {
+  const url = (page: { language: Language; slug: string }) =>
+    `${SITE_URL}/blog/${page.language}/${page.slug}`;
+  const other = article.translations.find(
+    (t) => t.language !== article.language && t.noindex === false,
+  );
+  const elsewhere = article.canonicalUrl && article.canonicalUrl !== url(article);
+  if (!other || article.noindex || elsewhere) return [];
+  const [english, tanglish] = article.language === "en" ? [article, other] : [other, article];
+  return [
+    { rel: "alternate", hrefLang: HREFLANG.en, href: url(english) },
+    { rel: "alternate", hrefLang: HREFLANG.tl, href: url(tanglish) },
+    { rel: "alternate", hrefLang: "x-default", href: url(english) },
+  ];
+}
+
 export function blogHead({
   noindex = false,
   canonical,
+  alternates = [],
   ...page
-}: Parameters<typeof seoHead>[0] & { noindex?: boolean; canonical?: string }) {
+}: Parameters<typeof seoHead>[0] & {
+  noindex?: boolean;
+  canonical?: string;
+  alternates?: ReturnType<typeof languageAlternates>;
+}) {
   const head = seoHead(page);
   return {
     meta: noindex
@@ -33,6 +63,7 @@ export function blogHead({
       : head.meta,
     links: [
       canonical ? { rel: "canonical", href: canonical } : head.links[0]!,
+      ...alternates,
       ...BLOG_STYLES,
       {
         rel: "alternate",

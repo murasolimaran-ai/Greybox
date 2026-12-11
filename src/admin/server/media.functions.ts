@@ -290,6 +290,57 @@ export const replaceAsset = createServerFn({ method: "POST" })
     if (old.length) await sessionClient().storage.from("blog-media").remove(old);
   });
 
+const idList = z.object({
+  ids: z.array(id).min(1).max(100, "Choose up to 100 files at a time."),
+});
+
+export type DeleteCheck = { id: string; filename: string; blocked: boolean; reason: string };
+
+/** Which of these files can be deleted. Files already gone are left out. */
+export const checkDelete = createServerFn({ method: "POST" })
+  .validator(idList)
+  .handler(({ data }) => rpc<DeleteCheck[]>("admin_delete_check", { p_ids: data.ids }));
+
+export type DeleteResult = { id: string; deleted: boolean; message?: string };
+
+/**
+ * Deletes one at a time, so one refusal does not stop the rest. The database
+ * refuses files in use and accepts a file that is already gone, so this is safe
+ * to repeat.
+ */
+export const deleteManyMedia = createServerFn({ method: "POST" })
+  .validator(idList)
+  .handler(async ({ data }): Promise<DeleteResult[]> => {
+    await requireAdmin();
+    const media = sessionClient().storage.from("blog-media");
+    const results: DeleteResult[] = [];
+    for (const assetId of new Set(data.ids)) {
+      let paths: string[];
+      try {
+        paths = await rpc<string[]>("admin_delete_asset", { p_id: assetId });
+      } catch (error) {
+        const inUse = error instanceof Error && error.message === "This file is still in use";
+        if (!inUse) console.error(`[admin] delete ${assetId}:`, error);
+        results.push({
+          id: assetId,
+          deleted: false,
+          message: inUse ? "This file is still in use" : "It could not be deleted. Try again.",
+        });
+        continue;
+      }
+      const result: DeleteResult = { id: assetId, deleted: true };
+      if (paths.length) {
+        const { error } = await media.remove(paths);
+        if (error) {
+          console.error(`[admin] delete ${assetId}: ${error.message}`);
+          result.message = "Removed from the library, but its stored copy could not be removed.";
+        }
+      }
+      results.push(result);
+    }
+    return results;
+  });
+
 /** At publishing, a shared picture with no library alt takes this article's. */
 export const syncAlts = createServerFn({ method: "POST" })
   .validator(z.object({ translationId: id, sourceHtml: z.string().max(1_500_000) }))

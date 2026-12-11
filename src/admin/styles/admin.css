@@ -7,7 +7,6 @@
   --ga-soft: #e9e8ff;
   --ga-surface: #f7f8fc;
   --ga-border: #e7e8ef;
-  min-height: 100vh;
   background: var(--ga-surface);
   color: var(--ga-text);
   font-family: Inter, system-ui, sans-serif;
@@ -28,17 +27,24 @@ body:has(.ga-root) {
   color: var(--ga-primary);
 }
 
-/* Shell */
+/* Shell: the top bar stays; the menu and the content each scroll on their own. */
+@media screen {
+  .ga-app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
 .ga-top {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
   background: #fff;
   border-bottom: 1px solid var(--ga-border);
-  position: sticky;
-  top: 0;
-  z-index: 30;
 }
 .ga-brand {
   white-space: nowrap;
@@ -52,14 +58,15 @@ body:has(.ga-root) {
   height: 32px;
   border-radius: 8px;
 }
-.ga-side {
-  display: none;
-  background: #fff;
-  border-right: 1px solid var(--ga-border);
-  padding: 12px;
+.ga-shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
 }
-.ga-side[data-open="true"] {
-  display: block;
+.ga-side {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
 }
 .ga-root .ga-side a {
   display: flex;
@@ -73,26 +80,76 @@ body:has(.ga-root) {
 .ga-root .ga-side a:hover {
   background: var(--ga-surface);
 }
-.ga-root .ga-side a[data-status="active"] {
-  background: var(--ga-soft);
-  color: var(--ga-primary-hover);
-  font-weight: 600;
-}
+/* Positioned so that hidden and floating children stay inside this scroll box. */
 .ga-main {
-  padding: 20px 16px 64px;
+  position: relative;
+  flex: 1;
   min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 16px 64px;
+}
+/* Phones and tablets: the menu is a drawer from the left. */
+@media not all and (min-width: 960px) {
+  .ga-side {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    width: min(280px, calc(100vw - 56px));
+    padding: calc(12px + env(safe-area-inset-top)) 12px calc(32px + env(safe-area-inset-bottom))
+      calc(12px + env(safe-area-inset-left));
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform 0.22s ease,
+      visibility 0s linear 0.22s;
+  }
+  .ga-side[data-open="true"] {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.22s ease;
+    box-shadow: 0 0 40px rgb(23 27 45 / 30%);
+  }
+  .ga-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    touch-action: none;
+    background: rgb(23 27 45 / 55%);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.22s ease,
+      visibility 0s linear 0.22s;
+  }
+  .ga-root .ga-backdrop:focus-visible {
+    outline-offset: -4px;
+  }
+  .ga-backdrop[data-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.22s ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ga-side,
+  .ga-side[data-open="true"],
+  .ga-backdrop,
+  .ga-backdrop[data-open="true"] {
+    transition: none;
+  }
 }
 @media (min-width: 960px) {
-  .ga-shell {
-    display: grid;
-    grid-template-columns: 232px minmax(0, 1fr);
-    min-height: calc(100vh - 57px);
+  .ga-side {
+    position: relative;
+    flex: 0 0 232px;
+    padding: 12px 12px 32px;
+    border-right: 1px solid var(--ga-border);
   }
-  .ga-side,
-  .ga-side[data-open="true"] {
-    display: block;
-  }
-  .ga-menu {
+  .ga-menu,
+  .ga-backdrop {
     display: none !important;
   }
   .ga-main {
@@ -341,6 +398,7 @@ textarea.ga-input {
   display: grid;
   place-items: center;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 20px;
 }
 .ga-auth .ga-card {
@@ -626,6 +684,10 @@ textarea.ga-input {
   border-radius: 12px;
   box-shadow: 0 12px 32px rgb(23 27 45 / 14%);
 }
+.ga-pop[data-up="true"] {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
 .ga-pop button {
   display: block;
   width: 100%;
@@ -682,10 +744,9 @@ textarea.ga-input {
 .ga-wide .ga-table th {
   padding: 10px 7px;
 }
-@media (min-width: 960px) {
-  .ga-wide:has(.ga-pop) {
-    overflow: visible;
-  }
+/* An open row menu must not be cut off by the card. */
+.ga-wide:has(.ga-pop) {
+  overflow: visible;
 }
 .ga-file-link {
   display: flex;
@@ -755,9 +816,6 @@ textarea.ga-input {
 }
 .ga-brand b {
   color: #b9b4ff;
-}
-.ga-side {
-  padding-bottom: 32px;
 }
 .ga-side [role="group"] + [role="group"] {
   margin-top: 14px;
@@ -1153,4 +1211,72 @@ textarea.ga-input {
 .ga-images h3,
 .ga-alts h3 {
   font-weight: 600;
+}
+
+/* Long article titles: two lines at most. Put the full title in a title attribute. */
+.ga-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 320px;
+}
+.ga-title-wrap {
+  display: block;
+  min-width: 0;
+}
+/* In real table columns the title has a fixed width; in cards it follows the card. */
+@media (min-width: 960px) {
+  :not(.ga-wide) > .ga-table td .ga-title {
+    width: 240px;
+  }
+}
+@media (min-width: 1280px) {
+  .ga-wide .ga-table td .ga-title {
+    width: 180px;
+  }
+}
+@media (min-width: 1536px) {
+  .ga-wide .ga-table td .ga-title {
+    width: 280px;
+  }
+}
+
+/* The eleven-column table has to fit a 1280px laptop without scrolling sideways. */
+.ga-row-actions {
+  flex-wrap: nowrap;
+}
+@media (min-width: 1280px) and (max-width: 1535px) {
+  .ga-wide .ga-table td,
+  .ga-wide .ga-table th {
+    padding: 10px 4px;
+    letter-spacing: 0;
+  }
+  .ga-wide .ga-thumb {
+    width: 48px;
+    height: 36px;
+  }
+  .ga-wide .ga-table td .ga-title {
+    width: 160px;
+  }
+  .ga-wide .ga-row-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+/* Small phones: keep the name clear of the Log out button. */
+@media (max-width: 360px) {
+  .ga-top {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .ga-brand {
+    gap: 6px;
+    font-size: 0.9rem;
+  }
 }

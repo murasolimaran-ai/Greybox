@@ -4,7 +4,7 @@ import { BlogLayout } from "@/blog/layouts/BlogLayout";
 import { BlogNotFound } from "@/blog/screens/ErrorScreens";
 import { getArticle } from "@/blog/server/public.functions";
 import { LANGUAGE_NAMES, type Article, type Language } from "@/blog/types";
-import { blogHead } from "@/blog/utils/head";
+import { blogHead, languageAlternates } from "@/blog/utils/head";
 import { mediaUrl } from "@/blog/utils/media";
 import { blogArticleSchema } from "@/blog/utils/schema";
 import { breadcrumbSchema, SITE_URL } from "@/lib/seo";
@@ -27,6 +27,7 @@ export function articleHead(article: Article) {
     path,
     type: "article",
     noindex: article.noindex,
+    alternates: languageAlternates(article),
     ...(article.canonicalUrl ? { canonical: article.canonicalUrl } : {}),
     ...(article.ogImage ? { image: mediaUrl(article.ogImage.path) } : {}),
     jsonLd: [

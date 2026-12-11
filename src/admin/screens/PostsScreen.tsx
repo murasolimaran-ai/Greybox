@@ -282,13 +282,16 @@ export function PostsScreen() {
                         </span>
                       </td>
                       <td data-label="Title">
-                        <span>
-                          <Link to="/admin/posts/$id/edit" params={{ id: row.id }}>
+                        <span className="ga-title-wrap">
+                          <Link
+                            to="/admin/posts/$id/edit"
+                            params={{ id: row.id }}
+                            className="ga-title"
+                            title={row.title || "Untitled"}
+                          >
                             <strong>{row.title || "Untitled"}</strong>
                           </Link>
-                          {row.hasChanges && (
-                            <span className="ga-muted"> · Unpublished changes</span>
-                          )}
+                          {row.hasChanges && <span className="ga-muted">Unpublished changes</span>}
                         </span>
                       </td>
                       <td data-label="Category">{row.category ?? "—"}</td>
@@ -302,7 +305,7 @@ export function PostsScreen() {
                       <td data-label="Published">{formatDate(row.publishedAt)}</td>
                       <td data-label="Updated">{formatDate(row.updatedAt)}</td>
                       <td data-label="Actions">
-                        <span className="ga-actions" style={{ flexWrap: "nowrap" }}>
+                        <span className="ga-actions ga-row-actions">
                           {row.visible && (
                             <Link
                               to="/admin/campaigns/new"

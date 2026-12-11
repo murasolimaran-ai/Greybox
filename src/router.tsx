@@ -9,6 +9,8 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // The admin content scrolls in its own box, so a new page there must also start at the top.
+    scrollToTopSelectors: ['[data-scroll-restoration-id="admin-main"]'],
     defaultPreloadStaleTime: 0,
   });
 
