@@ -1,0 +1,171 @@
+import { createHash, randomUUID } from "node:crypto";
+
+import { createServerFn } from "@tanstack/react-start";
+import {
+  getCookies,
+  getRequestHeader,
+  getRequestIP,
+  setCookie,
+} from "@tanstack/react-start/server";
+import { z } from "zod";
+
+import { isConfigured } from "@/blog/config/env";
+import type { Article, ArticleList, Category, Home, Language } from "@/blog/types";
+import { serverEnv } from "./env.server";
+import { publicClient, secretClient } from "./supabase.server";
+
+const language = z.enum(["en", "tl"]);
+
+/** Returns null when Supabase is missing or failing, so pages can fall back. */
+async function read<T>(fn: string, args: Record<string, unknown> = {}): Promise<T | null> {
+  if (!isConfigured) return null;
+  const { data, error } = await publicClient().rpc(fn, args);
+  if (error) {
+    console.error(`[blog] ${fn}: ${error.message}`);
+    return null;
+  }
+  return data as T;
+}
+
+export const getHome = createServerFn({ method: "GET" })
+  .validator(z.object({ lang: language }))
+  .handler(({ data }) => read<Home>("blog_home", { p_lang: data.lang }));
+
+export const getList = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      lang: language.nullable(),
+      q: z.string().max(100),
+      category: z.string().max(120).nullable(),
+      page: z.number().int().min(1).max(500),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const [list, categories] = await Promise.all([
+      read<ArticleList>("blog_list", {
+        p_lang: data.lang,
+        p_q: data.q,
+        p_category: data.category,
+        p_page: data.page,
+      }),
+      read<Category[]>("blog_categories", { p_lang: data.lang }),
+    ]);
+    return list && categories ? { ...list, categories } : null;
+  });
+
+export type ArticleResult =
+  | { kind: "article"; article: Article }
+  | { kind: "redirect"; to: string }
+  | { kind: "missing"; other: { language: Language; slug: string } | null }
+  | { kind: "unavailable" };
+
+export const getArticle = createServerFn({ method: "GET" })
+  .validator(z.object({ lang: language, slug: z.string().max(140) }))
+  .handler(async ({ data }): Promise<ArticleResult> => {
+    if (!isConfigured) return { kind: "unavailable" };
+    const client = publicClient();
+    const find = (lang: Language) =>
+      client.rpc("blog_article", { p_lang: lang, p_slug: data.slug });
+
+    const { data: article, error } = await find(data.lang);
+    if (error) return { kind: "unavailable" };
+    if (article) return { kind: "article", article: article as Article };
+
+    const { data: to } = await client.rpc("blog_redirect", {
+      p_path: `/blog/${data.lang}/${data.slug}`,
+    });
+    if (typeof to === "string") return { kind: "redirect", to };
+
+    // Same slug in the other language: offer it instead of guessing.
+    const otherLanguage: Language = data.lang === "en" ? "tl" : "en";
+    const { data: other } = await find(otherLanguage);
+    return {
+      kind: "missing",
+      other: other ? { language: otherLanguage, slug: data.slug } : null,
+    };
+  });
+
+const sha = (value: string) => createHash("sha256").update(value).digest("hex");
+
+/** Anonymous reader id: a random cookie, stored only as a salted hash. */
+function reader() {
+  const client = secretClient();
+  const salt = serverEnv("VISITOR_HASH_SALT");
+  if (!client || !salt) return null;
+  let id = getCookies()["gb_reader"];
+  if (!id || !/^[0-9a-f-]{36}$/.test(id)) {
+    id = randomUUID();
+    setCookie("gb_reader", id, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env["NODE_ENV"] === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+  }
+  const address = getRequestIP({ xForwardedFor: true }) ?? "unknown";
+  return { client, hash: sha(salt + id), ipHash: sha(salt + address).slice(0, 32) };
+}
+
+async function allowed(
+  client: NonNullable<ReturnType<typeof secretClient>>,
+  key: string,
+  max: number,
+  seconds: number,
+) {
+  const { data } = await client.rpc("hit_rate_limit", {
+    p_key: key,
+    p_max: max,
+    p_window_seconds: seconds,
+  });
+  return data === true;
+}
+
+export type LikeState = { count: number; liked: boolean } | null;
+
+/** Counts the view and returns this reader's like state. */
+export const openArticle = createServerFn({ method: "POST" })
+  .validator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data }): Promise<LikeState> => {
+    const who = reader();
+    if (!who || !(await allowed(who.client, `view:${who.ipHash}`, 120, 600))) return null;
+    const agent = getRequestHeader("user-agent") ?? "";
+    if (!/bot|crawl|spider|preview|headless/i.test(agent)) {
+      await who.client.rpc("record_view", { p_translation: data.id, p_hash: who.hash });
+    }
+    const { data: state } = await who.client.rpc("like_article", {
+      p_translation: data.id,
+      p_hash: who.hash,
+    });
+    return state as LikeState;
+  });
+
+export const setLike = createServerFn({ method: "POST" })
+  .validator(z.object({ id: z.string().uuid(), liked: z.boolean() }))
+  .handler(async ({ data }): Promise<LikeState> => {
+    const who = reader();
+    if (!who || !(await allowed(who.client, `like:${who.ipHash}`, 30, 600))) return null;
+    const { data: state } = await who.client.rpc("like_article", {
+      p_translation: data.id,
+      p_hash: who.hash,
+      p_like: data.liked,
+    });
+    return state as LikeState;
+  });
+
+export const subscribe = createServerFn({ method: "POST" })
+  .validator(z.object({ email: z.string().trim().email().max(200), lang: language }))
+  .handler(async ({ data }) => {
+    const who = reader();
+    if (!who) return { ok: false, message: "Subscriptions are not open yet." };
+    if (!(await allowed(who.client, `subscribe:${who.ipHash}`, 5, 3600))) {
+      return { ok: false, message: "Too many attempts. Please try again later." };
+    }
+    const { error } = await who.client.rpc("subscribe", {
+      p_email: data.email,
+      p_lang: data.lang,
+    });
+    return error
+      ? { ok: false, message: "Something went wrong. Please try again." }
+      : { ok: true, message: "Thank you. You are on the list." };
+  });

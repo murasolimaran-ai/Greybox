@@ -11,15 +11,41 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as BlogSitemapDotxmlRouteImport } from './routes/blog-sitemap[.]xml'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
 import { Route as WorkRouteImport } from './routes/work'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminPanelRouteImport } from './routes/admin._panel'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as AdminRegisterRouteImport } from './routes/admin.register'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as BlogAboutRouteImport } from './routes/blog.about'
+import { Route as BlogRssDotxmlRouteImport } from './routes/blog.rss[.]xml'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 import { Route as ServicesSlugRouteImport } from './routes/services_.$slug'
+import { Route as AdminPanelAnalyticsRouteImport } from './routes/admin._panel.analytics'
+import { Route as AdminPanelAuditRouteImport } from './routes/admin._panel.audit'
+import { Route as AdminPanelCalendarRouteImport } from './routes/admin._panel.calendar'
+import { Route as AdminPanelCategoriesRouteImport } from './routes/admin._panel.categories'
+import { Route as AdminPanelDashboardRouteImport } from './routes/admin._panel.dashboard'
+import { Route as AdminPanelLanguagesRouteImport } from './routes/admin._panel.languages'
+import { Route as AdminPanelMediaRouteImport } from './routes/admin._panel.media'
+import { Route as AdminPanelProfileRouteImport } from './routes/admin._panel.profile'
+import { Route as AdminPanelSeoRouteImport } from './routes/admin._panel.seo'
+import { Route as AdminPanelSettingsRouteImport } from './routes/admin._panel.settings'
+import { Route as AdminPanelTagsRouteImport } from './routes/admin._panel.tags'
+import { Route as BlogCategorySlugRouteImport } from './routes/blog.category.$slug'
+import { Route as BlogEnIndexRouteImport } from './routes/blog.en.index'
+import { Route as BlogEnSlugRouteImport } from './routes/blog.en.$slug'
+import { Route as BlogTlIndexRouteImport } from './routes/blog.tl.index'
+import { Route as BlogTlSlugRouteImport } from './routes/blog.tl.$slug'
+import { Route as AdminPanelPostsIndexRouteImport } from './routes/admin._panel.posts.index'
+import { Route as AdminPanelPostsCreateRouteImport } from './routes/admin._panel.posts.create'
+import { Route as AdminPanelPostsIdEditRouteImport } from './routes/admin._panel.posts.$id.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,6 +55,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSitemapDotxmlRoute = BlogSitemapDotxmlRouteImport.update({
+  id: '/blog-sitemap.xml',
+  path: '/blog-sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -56,6 +87,26 @@ const WorkRoute = WorkRouteImport.update({
   path: '/work',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPanelRoute = AdminPanelRouteImport.update({
+  id: '/admin/_panel',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRegisterRoute = AdminRegisterRouteImport.update({
+  id: '/admin/register',
+  path: '/admin/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -64,6 +115,16 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogAboutRoute = BlogAboutRouteImport.update({
+  id: '/blog/about',
+  path: '/blog/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRssDotxmlRoute = BlogRssDotxmlRouteImport.update({
+  id: '/blog/rss.xml',
+  path: '/blog/rss.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
@@ -76,101 +137,362 @@ const ServicesSlugRoute = ServicesSlugRouteImport.update({
   path: '/services/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminPanelAnalyticsRoute = AdminPanelAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelAuditRoute = AdminPanelAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelCalendarRoute = AdminPanelCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelCategoriesRoute = AdminPanelCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelDashboardRoute = AdminPanelDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelLanguagesRoute = AdminPanelLanguagesRouteImport.update({
+  id: '/languages',
+  path: '/languages',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelMediaRoute = AdminPanelMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelProfileRoute = AdminPanelProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelSeoRoute = AdminPanelSeoRouteImport.update({
+  id: '/seo',
+  path: '/seo',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelSettingsRoute = AdminPanelSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelTagsRoute = AdminPanelTagsRouteImport.update({
+  id: '/tags',
+  path: '/tags',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const BlogCategorySlugRoute = BlogCategorySlugRouteImport.update({
+  id: '/blog/category/$slug',
+  path: '/blog/category/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogEnIndexRoute = BlogEnIndexRouteImport.update({
+  id: '/blog/en/',
+  path: '/blog/en/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogEnSlugRoute = BlogEnSlugRouteImport.update({
+  id: '/blog/en/$slug',
+  path: '/blog/en/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogTlIndexRoute = BlogTlIndexRouteImport.update({
+  id: '/blog/tl/',
+  path: '/blog/tl/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogTlSlugRoute = BlogTlSlugRouteImport.update({
+  id: '/blog/tl/$slug',
+  path: '/blog/tl/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPanelPostsIndexRoute = AdminPanelPostsIndexRouteImport.update({
+  id: '/posts/',
+  path: '/posts/',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelPostsCreateRoute = AdminPanelPostsCreateRouteImport.update({
+  id: '/posts/create',
+  path: '/posts/create',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelPostsIdEditRoute = AdminPanelPostsIdEditRouteImport.update({
+  id: '/posts/$id/edit',
+  path: '/posts/$id/edit',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/blog-sitemap.xml': typeof BlogSitemapDotxmlRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/services': typeof ServicesRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/work': typeof WorkRoute
+  '/admin': typeof AdminPanelRouteWithChildren
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/register': typeof AdminRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/blog/about': typeof BlogAboutRoute
+  '/blog/rss.xml': typeof BlogRssDotxmlRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/admin/analytics': typeof AdminPanelAnalyticsRoute
+  '/admin/audit': typeof AdminPanelAuditRoute
+  '/admin/calendar': typeof AdminPanelCalendarRoute
+  '/admin/categories': typeof AdminPanelCategoriesRoute
+  '/admin/dashboard': typeof AdminPanelDashboardRoute
+  '/admin/languages': typeof AdminPanelLanguagesRoute
+  '/admin/media': typeof AdminPanelMediaRoute
+  '/admin/profile': typeof AdminPanelProfileRoute
+  '/admin/seo': typeof AdminPanelSeoRoute
+  '/admin/settings': typeof AdminPanelSettingsRoute
+  '/admin/tags': typeof AdminPanelTagsRoute
+  '/blog/category/$slug': typeof BlogCategorySlugRoute
+  '/blog/en/$slug': typeof BlogEnSlugRoute
+  '/blog/tl/$slug': typeof BlogTlSlugRoute
+  '/blog/en/': typeof BlogEnIndexRoute
+  '/blog/tl/': typeof BlogTlIndexRoute
+  '/admin/posts/create': typeof AdminPanelPostsCreateRoute
+  '/admin/posts/': typeof AdminPanelPostsIndexRoute
+  '/admin/posts/$id/edit': typeof AdminPanelPostsIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/blog-sitemap.xml': typeof BlogSitemapDotxmlRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/services': typeof ServicesRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/work': typeof WorkRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/register': typeof AdminRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/blog/about': typeof BlogAboutRoute
+  '/blog/rss.xml': typeof BlogRssDotxmlRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/blog': typeof BlogIndexRoute
+  '/admin/analytics': typeof AdminPanelAnalyticsRoute
+  '/admin/audit': typeof AdminPanelAuditRoute
+  '/admin/calendar': typeof AdminPanelCalendarRoute
+  '/admin/categories': typeof AdminPanelCategoriesRoute
+  '/admin/dashboard': typeof AdminPanelDashboardRoute
+  '/admin/languages': typeof AdminPanelLanguagesRoute
+  '/admin/media': typeof AdminPanelMediaRoute
+  '/admin/profile': typeof AdminPanelProfileRoute
+  '/admin/seo': typeof AdminPanelSeoRoute
+  '/admin/settings': typeof AdminPanelSettingsRoute
+  '/admin/tags': typeof AdminPanelTagsRoute
+  '/blog/category/$slug': typeof BlogCategorySlugRoute
+  '/blog/en/$slug': typeof BlogEnSlugRoute
+  '/blog/tl/$slug': typeof BlogTlSlugRoute
+  '/blog/en': typeof BlogEnIndexRoute
+  '/blog/tl': typeof BlogTlIndexRoute
+  '/admin/posts/create': typeof AdminPanelPostsCreateRoute
+  '/admin/posts': typeof AdminPanelPostsIndexRoute
+  '/admin/posts/$id/edit': typeof AdminPanelPostsIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/blog-sitemap.xml': typeof BlogSitemapDotxmlRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/services': typeof ServicesRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/work': typeof WorkRoute
+  '/admin/_panel': typeof AdminPanelRouteWithChildren
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/register': typeof AdminRegisterRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/blog/about': typeof BlogAboutRoute
+  '/blog/rss.xml': typeof BlogRssDotxmlRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services_/$slug': typeof ServicesSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/admin/_panel/analytics': typeof AdminPanelAnalyticsRoute
+  '/admin/_panel/audit': typeof AdminPanelAuditRoute
+  '/admin/_panel/calendar': typeof AdminPanelCalendarRoute
+  '/admin/_panel/categories': typeof AdminPanelCategoriesRoute
+  '/admin/_panel/dashboard': typeof AdminPanelDashboardRoute
+  '/admin/_panel/languages': typeof AdminPanelLanguagesRoute
+  '/admin/_panel/media': typeof AdminPanelMediaRoute
+  '/admin/_panel/profile': typeof AdminPanelProfileRoute
+  '/admin/_panel/seo': typeof AdminPanelSeoRoute
+  '/admin/_panel/settings': typeof AdminPanelSettingsRoute
+  '/admin/_panel/tags': typeof AdminPanelTagsRoute
+  '/blog/category/$slug': typeof BlogCategorySlugRoute
+  '/blog/en/$slug': typeof BlogEnSlugRoute
+  '/blog/tl/$slug': typeof BlogTlSlugRoute
+  '/blog/en/': typeof BlogEnIndexRoute
+  '/blog/tl/': typeof BlogTlIndexRoute
+  '/admin/_panel/posts/create': typeof AdminPanelPostsCreateRoute
+  '/admin/_panel/posts/': typeof AdminPanelPostsIndexRoute
+  '/admin/_panel/posts/$id/edit': typeof AdminPanelPostsIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
+    | '/blog-sitemap.xml'
     | '/contact'
     | '/privacy-policy'
     | '/services'
     | '/terms-and-conditions'
     | '/work'
+    | '/admin'
+    | '/admin/login'
+    | '/admin/register'
     | '/blog/$slug'
+    | '/blog/about'
+    | '/blog/rss.xml'
     | '/projects/$slug'
     | '/services/$slug'
+    | '/admin/'
     | '/blog/'
+    | '/admin/analytics'
+    | '/admin/audit'
+    | '/admin/calendar'
+    | '/admin/categories'
+    | '/admin/dashboard'
+    | '/admin/languages'
+    | '/admin/media'
+    | '/admin/profile'
+    | '/admin/seo'
+    | '/admin/settings'
+    | '/admin/tags'
+    | '/blog/category/$slug'
+    | '/blog/en/$slug'
+    | '/blog/tl/$slug'
+    | '/blog/en/'
+    | '/blog/tl/'
+    | '/admin/posts/create'
+    | '/admin/posts/'
+    | '/admin/posts/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/blog-sitemap.xml'
     | '/contact'
     | '/privacy-policy'
     | '/services'
     | '/terms-and-conditions'
     | '/work'
+    | '/admin'
+    | '/admin/login'
+    | '/admin/register'
     | '/blog/$slug'
+    | '/blog/about'
+    | '/blog/rss.xml'
     | '/projects/$slug'
     | '/services/$slug'
     | '/blog'
+    | '/admin/analytics'
+    | '/admin/audit'
+    | '/admin/calendar'
+    | '/admin/categories'
+    | '/admin/dashboard'
+    | '/admin/languages'
+    | '/admin/media'
+    | '/admin/profile'
+    | '/admin/seo'
+    | '/admin/settings'
+    | '/admin/tags'
+    | '/blog/category/$slug'
+    | '/blog/en/$slug'
+    | '/blog/tl/$slug'
+    | '/blog/en'
+    | '/blog/tl'
+    | '/admin/posts/create'
+    | '/admin/posts'
+    | '/admin/posts/$id/edit'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/blog-sitemap.xml'
     | '/contact'
     | '/privacy-policy'
     | '/services'
     | '/terms-and-conditions'
     | '/work'
+    | '/admin/_panel'
+    | '/admin/login'
+    | '/admin/register'
     | '/blog/$slug'
+    | '/blog/about'
+    | '/blog/rss.xml'
     | '/projects/$slug'
     | '/services_/$slug'
+    | '/admin/'
     | '/blog/'
+    | '/admin/_panel/analytics'
+    | '/admin/_panel/audit'
+    | '/admin/_panel/calendar'
+    | '/admin/_panel/categories'
+    | '/admin/_panel/dashboard'
+    | '/admin/_panel/languages'
+    | '/admin/_panel/media'
+    | '/admin/_panel/profile'
+    | '/admin/_panel/seo'
+    | '/admin/_panel/settings'
+    | '/admin/_panel/tags'
+    | '/blog/category/$slug'
+    | '/blog/en/$slug'
+    | '/blog/tl/$slug'
+    | '/blog/en/'
+    | '/blog/tl/'
+    | '/admin/_panel/posts/create'
+    | '/admin/_panel/posts/'
+    | '/admin/_panel/posts/$id/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  BlogSitemapDotxmlRoute: typeof BlogSitemapDotxmlRoute
   ContactRoute: typeof ContactRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ServicesRoute: typeof ServicesRoute
   TermsAndConditionsRoute: typeof TermsAndConditionsRoute
   WorkRoute: typeof WorkRoute
+  AdminPanelRoute: typeof AdminPanelRouteWithChildren
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminRegisterRoute: typeof AdminRegisterRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  BlogAboutRoute: typeof BlogAboutRoute
+  BlogRssDotxmlRoute: typeof BlogRssDotxmlRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  BlogCategorySlugRoute: typeof BlogCategorySlugRoute
+  BlogEnSlugRoute: typeof BlogEnSlugRoute
+  BlogTlSlugRoute: typeof BlogTlSlugRoute
+  BlogEnIndexRoute: typeof BlogEnIndexRoute
+  BlogTlIndexRoute: typeof BlogTlIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -187,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog-sitemap.xml': {
+      id: '/blog-sitemap.xml'
+      path: '/blog-sitemap.xml'
+      fullPath: '/blog-sitemap.xml'
+      preLoaderRoute: typeof BlogSitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -224,6 +553,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/_panel': {
+      id: '/admin/_panel'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminPanelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/register': {
+      id: '/admin/register'
+      path: '/admin/register'
+      fullPath: '/admin/register'
+      preLoaderRoute: typeof AdminRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -236,6 +593,20 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/about': {
+      id: '/blog/about'
+      path: '/blog/about'
+      fullPath: '/blog/about'
+      preLoaderRoute: typeof BlogAboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/rss.xml': {
+      id: '/blog/rss.xml'
+      path: '/blog/rss.xml'
+      fullPath: '/blog/rss.xml'
+      preLoaderRoute: typeof BlogRssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/$slug': {
@@ -252,21 +623,204 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/_panel/analytics': {
+      id: '/admin/_panel/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminPanelAnalyticsRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/audit': {
+      id: '/admin/_panel/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AdminPanelAuditRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/calendar': {
+      id: '/admin/_panel/calendar'
+      path: '/calendar'
+      fullPath: '/admin/calendar'
+      preLoaderRoute: typeof AdminPanelCalendarRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/categories': {
+      id: '/admin/_panel/categories'
+      path: '/categories'
+      fullPath: '/admin/categories'
+      preLoaderRoute: typeof AdminPanelCategoriesRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/dashboard': {
+      id: '/admin/_panel/dashboard'
+      path: '/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminPanelDashboardRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/languages': {
+      id: '/admin/_panel/languages'
+      path: '/languages'
+      fullPath: '/admin/languages'
+      preLoaderRoute: typeof AdminPanelLanguagesRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/media': {
+      id: '/admin/_panel/media'
+      path: '/media'
+      fullPath: '/admin/media'
+      preLoaderRoute: typeof AdminPanelMediaRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/profile': {
+      id: '/admin/_panel/profile'
+      path: '/profile'
+      fullPath: '/admin/profile'
+      preLoaderRoute: typeof AdminPanelProfileRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/seo': {
+      id: '/admin/_panel/seo'
+      path: '/seo'
+      fullPath: '/admin/seo'
+      preLoaderRoute: typeof AdminPanelSeoRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/settings': {
+      id: '/admin/_panel/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminPanelSettingsRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/tags': {
+      id: '/admin/_panel/tags'
+      path: '/tags'
+      fullPath: '/admin/tags'
+      preLoaderRoute: typeof AdminPanelTagsRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/blog/category/$slug': {
+      id: '/blog/category/$slug'
+      path: '/blog/category/$slug'
+      fullPath: '/blog/category/$slug'
+      preLoaderRoute: typeof BlogCategorySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/en/': {
+      id: '/blog/en/'
+      path: '/blog/en'
+      fullPath: '/blog/en/'
+      preLoaderRoute: typeof BlogEnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/en/$slug': {
+      id: '/blog/en/$slug'
+      path: '/blog/en/$slug'
+      fullPath: '/blog/en/$slug'
+      preLoaderRoute: typeof BlogEnSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/tl/': {
+      id: '/blog/tl/'
+      path: '/blog/tl'
+      fullPath: '/blog/tl/'
+      preLoaderRoute: typeof BlogTlIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/tl/$slug': {
+      id: '/blog/tl/$slug'
+      path: '/blog/tl/$slug'
+      fullPath: '/blog/tl/$slug'
+      preLoaderRoute: typeof BlogTlSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/_panel/posts/': {
+      id: '/admin/_panel/posts/'
+      path: '/posts'
+      fullPath: '/admin/posts/'
+      preLoaderRoute: typeof AdminPanelPostsIndexRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/posts/create': {
+      id: '/admin/_panel/posts/create'
+      path: '/posts/create'
+      fullPath: '/admin/posts/create'
+      preLoaderRoute: typeof AdminPanelPostsCreateRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
+    '/admin/_panel/posts/$id/edit': {
+      id: '/admin/_panel/posts/$id/edit'
+      path: '/posts/$id/edit'
+      fullPath: '/admin/posts/$id/edit'
+      preLoaderRoute: typeof AdminPanelPostsIdEditRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
   }
 }
+
+interface AdminPanelRouteChildren {
+  AdminPanelAnalyticsRoute: typeof AdminPanelAnalyticsRoute
+  AdminPanelAuditRoute: typeof AdminPanelAuditRoute
+  AdminPanelCalendarRoute: typeof AdminPanelCalendarRoute
+  AdminPanelCategoriesRoute: typeof AdminPanelCategoriesRoute
+  AdminPanelDashboardRoute: typeof AdminPanelDashboardRoute
+  AdminPanelLanguagesRoute: typeof AdminPanelLanguagesRoute
+  AdminPanelMediaRoute: typeof AdminPanelMediaRoute
+  AdminPanelProfileRoute: typeof AdminPanelProfileRoute
+  AdminPanelSeoRoute: typeof AdminPanelSeoRoute
+  AdminPanelSettingsRoute: typeof AdminPanelSettingsRoute
+  AdminPanelTagsRoute: typeof AdminPanelTagsRoute
+  AdminPanelPostsCreateRoute: typeof AdminPanelPostsCreateRoute
+  AdminPanelPostsIndexRoute: typeof AdminPanelPostsIndexRoute
+  AdminPanelPostsIdEditRoute: typeof AdminPanelPostsIdEditRoute
+}
+
+const AdminPanelRouteChildren: AdminPanelRouteChildren = {
+  AdminPanelAnalyticsRoute: AdminPanelAnalyticsRoute,
+  AdminPanelAuditRoute: AdminPanelAuditRoute,
+  AdminPanelCalendarRoute: AdminPanelCalendarRoute,
+  AdminPanelCategoriesRoute: AdminPanelCategoriesRoute,
+  AdminPanelDashboardRoute: AdminPanelDashboardRoute,
+  AdminPanelLanguagesRoute: AdminPanelLanguagesRoute,
+  AdminPanelMediaRoute: AdminPanelMediaRoute,
+  AdminPanelProfileRoute: AdminPanelProfileRoute,
+  AdminPanelSeoRoute: AdminPanelSeoRoute,
+  AdminPanelSettingsRoute: AdminPanelSettingsRoute,
+  AdminPanelTagsRoute: AdminPanelTagsRoute,
+  AdminPanelPostsCreateRoute: AdminPanelPostsCreateRoute,
+  AdminPanelPostsIndexRoute: AdminPanelPostsIndexRoute,
+  AdminPanelPostsIdEditRoute: AdminPanelPostsIdEditRoute,
+}
+
+const AdminPanelRouteWithChildren = AdminPanelRoute._addFileChildren(
+  AdminPanelRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  BlogSitemapDotxmlRoute: BlogSitemapDotxmlRoute,
   ContactRoute: ContactRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ServicesRoute: ServicesRoute,
   TermsAndConditionsRoute: TermsAndConditionsRoute,
   WorkRoute: WorkRoute,
+  AdminPanelRoute: AdminPanelRouteWithChildren,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminRegisterRoute: AdminRegisterRoute,
   BlogSlugRoute: BlogSlugRoute,
+  BlogAboutRoute: BlogAboutRoute,
+  BlogRssDotxmlRoute: BlogRssDotxmlRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   ServicesSlugRoute: ServicesSlugRoute,
+  AdminIndexRoute: AdminIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
+  BlogCategorySlugRoute: BlogCategorySlugRoute,
+  BlogEnSlugRoute: BlogEnSlugRoute,
+  BlogTlSlugRoute: BlogTlSlugRoute,
+  BlogEnIndexRoute: BlogEnIndexRoute,
+  BlogTlIndexRoute: BlogTlIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
