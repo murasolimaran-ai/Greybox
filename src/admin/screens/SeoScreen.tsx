@@ -120,8 +120,7 @@ export function SeoScreen() {
       <PageHead title="SEO manager" />
       <p className="ga-info">
         These checks help search engines understand your pages. They do not guarantee ranking or
-        indexing. Sitemaps: <a href="/sitemap.xml">/sitemap.xml</a> ·{" "}
-        <a href="/blog-sitemap.xml">/blog-sitemap.xml</a> (rebuilt automatically) · RSS:{" "}
+        indexing. Sitemaps: <a href="/sitemap.xml">/sitemap.xml</a> (rebuilt automatically) · RSS:{" "}
         <a href="/blog/rss.xml">/blog/rss.xml</a>
       </p>
       <Load query={query}>

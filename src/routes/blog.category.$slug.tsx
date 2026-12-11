@@ -26,6 +26,7 @@ export const Route = createFileRoute("/blog/category/$slug")({
     const data = await getCategory({ data: { slug: params.slug, ...deps } });
     if (data === "unavailable") throw redirect({ to: "/blog" });
     if (!data) throw notFound();
+    if ("to" in data) throw redirect({ href: data.to, statusCode: 301 });
     return { data, ...deps };
   },
   head: ({ loaderData }) => {

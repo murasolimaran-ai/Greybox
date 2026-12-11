@@ -90,14 +90,18 @@ export const getCategory = createServerFn({ method: "GET" })
       page: z.number().int().min(1).max(500),
     }),
   )
-  .handler(async ({ data }): Promise<CategoryPage | null | "unavailable"> => {
+  .handler(async ({ data }): Promise<CategoryPage | null | "unavailable" | { to: string }> => {
     if (!isConfigured) return "unavailable";
-    return load<CategoryPage>("blog_category", {
+    const category = await load<CategoryPage>("blog_category", {
       p_lang: data.lang,
       p_slug: data.slug,
       p_sort: data.sort,
       p_page: data.page,
     });
+    if (category) return category;
+    // A renamed category sends old links to its new address.
+    const to = await read<string>("blog_redirect", { p_path: `/blog/category/${data.slug}` });
+    return to ? { to } : null;
   });
 
 export type Suggestions = { tags: string[]; articles: Card[] };

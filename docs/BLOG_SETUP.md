@@ -84,7 +84,7 @@ delete from auth.mfa_factors where user_id = (select id from public.admin_profil
 2. Use a separate Supabase project for production if you want test data kept apart, and run the same
    migration files there. Register the admin on the live site straight after deploying.
 3. Commit and push. Do not force-push or rewrite history (the repository is connected to Lovable).
-4. After deploying, open `/blog`, `/blog-sitemap.xml` and `/admin`. Submit the new sitemap in Google
+4. After deploying, open `/blog`, `/sitemap.xml` and `/admin`. Submit the new sitemap in Google
    Search Console.
 5. Take backups: the Supabase free plan has no automatic backups you can restore from. Export the
    database from time to time, or move to a paid plan, and keep copies of your original uploads.
@@ -107,4 +107,5 @@ npm run build      # type check and production build
   removed; upload SVG or video files instead.
 - One admin only, so there are no author or editor roles.
 - The newsletter form stores email addresses; nothing is sent yet.
-- The old `public/sitemap.xml` still lists the three old article links; they redirect.
+- `/sitemap.xml` is built from the database and covers the portfolio and the blog. New portfolio pages
+  that are not services or projects must be added in `src/blog/server/feeds.ts`.

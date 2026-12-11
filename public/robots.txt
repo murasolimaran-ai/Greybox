@@ -14,4 +14,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.greybox.company/sitemap.xml
-Sitemap: https://www.greybox.company/blog-sitemap.xml

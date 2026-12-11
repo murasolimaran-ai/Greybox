@@ -37,7 +37,7 @@ export function blogHead({
       {
         rel: "alternate",
         type: "application/rss+xml",
-        title: "GreyBox Blog",
+        title: "GreyBox Blog RSS Feed",
         href: `${SITE_URL}/blog/rss.xml`,
       },
     ],
