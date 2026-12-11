@@ -47,10 +47,13 @@ function Toc({ items }: { items: TocItem[] }) {
     return () => window.removeEventListener("scroll", update);
   }, [items]);
 
+  // Headings the author numbered ("1. Setup") get no second number from the list.
+  const numbered = items.some((i) => i.level === 2 && /^\d{1,2}\s*[.):]\s/.test(i.text));
+
   return (
     <details className="gb-toc">
       <summary>Table of Contents</summary>
-      <ol>
+      <ol data-numbered={numbered || undefined}>
         {items.map((item) => (
           <li key={item.id} data-level={item.level}>
             <a href={`#${item.id}`} aria-current={active === item.id ? "location" : undefined}>

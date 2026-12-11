@@ -1347,6 +1347,9 @@ html:has(.gb-root) {
 .gb-toc li[data-level="2"] a::before {
   content: counter(toc) ". ";
 }
+.gb-toc [data-numbered] li[data-level="2"] a::before {
+  content: none;
+}
 .gb-toc li[data-level="3"] {
   padding-left: 22px;
 }
