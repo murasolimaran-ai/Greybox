@@ -2,17 +2,15 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { InlineLoader } from "@/blog/components/Loader";
-import { BlogLayout, langSearch } from "@/blog/layouts/BlogLayout";
+import { BlogLayout, homeSearch, langSearch } from "@/blog/layouts/BlogLayout";
 import type { Language } from "@/blog/types";
+import { addressLanguage } from "@/blog/utils/language";
 
 /** The language of the address, for pages that have no loaded data. */
 function useLang(): Language {
   return useRouterState({
     select: (s) =>
-      s.location.pathname.startsWith("/blog/tl") ||
-      (s.location.search as { lang?: string }).lang === "tl"
-        ? "tl"
-        : "en",
+      addressLanguage(s.location.pathname, (s.location.search as { lang?: string }).lang),
   });
 }
 
@@ -33,7 +31,7 @@ export function BlogNotFound() {
       <Message title="404">
         <p>The page you're looking for could not be found.</p>
         <p className="gb-error-actions">
-          <Link to="/blog" search={langSearch(lang)} className="gb-button gb-button-primary">
+          <Link to="/blog" search={homeSearch(lang)} className="gb-button gb-button-primary">
             Go to Homepage
           </Link>
           <Link to="/blog/categories" search={langSearch(lang)} className="gb-button">
@@ -79,7 +77,7 @@ export function BlogError({ error, reset }: { error: unknown; reset: () => void 
           <button type="button" className="gb-button gb-button-primary" onClick={retry}>
             {busy ? <InlineLoader label="Retrying" /> : "Retry"}
           </button>
-          <Link to="/blog" search={langSearch(lang)} className="gb-button">
+          <Link to="/blog" search={homeSearch(lang)} className="gb-button">
             Home
           </Link>
         </p>

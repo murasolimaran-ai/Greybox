@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Avatar, AuthorBox, Thumb } from "@/blog/components/ArticleCard";
 import { ShareDialog } from "@/blog/components/ShareDialog";
 import { SubscribeForm } from "@/blog/components/SubscribeForm";
-import { BlogLayout, langSearch } from "@/blog/layouts/BlogLayout";
+import { BlogLayout, homeSearch, langSearch } from "@/blog/layouts/BlogLayout";
 import { openArticle, setLike, type LikeState } from "@/blog/server/public.functions";
 import { ARTICLE_CSS } from "@/blog/styles/article-css";
 import type { Article, TocItem } from "@/blog/types";
@@ -143,7 +143,7 @@ export function ArticleScreen({ article, url }: { article: Article; url: string 
         </button>
 
         <nav className="gb-crumbs" aria-label="Breadcrumb">
-          <Link to="/blog" search={langSearch(lang)}>
+          <Link to="/blog" search={homeSearch(lang)}>
             Home
           </Link>
           <span aria-hidden>›</span>

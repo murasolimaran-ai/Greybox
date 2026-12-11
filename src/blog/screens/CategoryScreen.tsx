@@ -4,7 +4,7 @@ import { Bell } from "lucide-react";
 import { ArticleRow, CardGrid } from "@/blog/components/ArticleCard";
 import { CategoryIcon } from "@/blog/components/icons";
 import { SubscribeForm } from "@/blog/components/SubscribeForm";
-import { BlogLayout, langSearch } from "@/blog/layouts/BlogLayout";
+import { BlogLayout, homeSearch, langSearch } from "@/blog/layouts/BlogLayout";
 import type { CategoryPage, Language } from "@/blog/types";
 import { mediaUrl } from "@/blog/utils/media";
 
@@ -39,7 +39,7 @@ export function CategoryScreen({
   return (
     <BlogLayout lang={lang}>
       <nav className="gb-crumbs" aria-label="Breadcrumb">
-        <Link to="/blog" search={langSearch(lang)}>
+        <Link to="/blog" search={homeSearch(lang)}>
           Home
         </Link>
         <span aria-hidden>›</span>

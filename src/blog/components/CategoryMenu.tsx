@@ -87,7 +87,7 @@ export function CategoryMenu({
       <div id="gb-categories" hidden={!open}>
         <Link
           to="/blog"
-          search={search}
+          search={lang === "en" ? { lang: "en" as const } : {}}
           onClick={select}
           data-on={pathname === "/blog" || undefined}
         >

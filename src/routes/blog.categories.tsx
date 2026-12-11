@@ -16,7 +16,7 @@ export const Route = createFileRoute("/blog/categories")({
 });
 
 function Page() {
-  const lang = (Route.useSearch() as { lang?: "tl" }).lang ?? "en";
+  const lang = (Route.useSearch() as { lang?: "en" | "tl" }).lang ?? "en";
   const categories = useSite().categories;
   return (
     <BlogLayout lang={lang}>

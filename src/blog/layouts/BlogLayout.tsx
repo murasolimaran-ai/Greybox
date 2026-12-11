@@ -26,6 +26,9 @@ export function useSite(): Site {
 
 export const langSearch = (lang: Language) => (lang === "tl" ? { lang: "tl" as const } : {});
 
+/** For links to /blog itself, which opens in Tanglish unless English is asked for. */
+export const homeSearch = (lang: Language) => (lang === "en" ? { lang: "en" as const } : {});
+
 export function BlogLayout({
   lang,
   children,
@@ -59,7 +62,7 @@ export function BlogLayout({
       <TopBar brand={site.brand} />
       <header className="gb-header">
         <div className="gb-wrap gb-bar">
-          <Link to="/blog" search={langSearch(lang)} className="gb-brand" onClick={close}>
+          <Link to="/blog" search={homeSearch(lang)} className="gb-brand" onClick={close}>
             <strong>
               GreyBox <span>Blog</span>
             </strong>
@@ -75,7 +78,7 @@ export function BlogLayout({
             {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
           <nav className="gb-nav" data-open={open} aria-label="Blog">
-            <Link to="/blog" search={langSearch(lang)} data-on={home || undefined} onClick={close}>
+            <Link to="/blog" search={homeSearch(lang)} data-on={home || undefined} onClick={close}>
               <House size={16} aria-hidden /> Home
             </Link>
             <CategoryMenu lang={lang} categories={site.categories} onSelect={close} />
@@ -116,7 +119,7 @@ export function BlogLayout({
                   <Link
                     key={code}
                     to="/blog"
-                    search={langSearch(code)}
+                    search={homeSearch(code)}
                     title={LANGUAGE_NAMES[code]}
                   >
                     {label}
@@ -142,7 +145,7 @@ export function BlogLayout({
       <footer className="gb-footer">
         <div className="gb-wrap gb-foot">
           <div>
-            <Link to="/blog" search={langSearch(lang)} className="gb-foot-brand">
+            <Link to="/blog" search={homeSearch(lang)} className="gb-foot-brand">
               <img src={logoSrc(site.brand)} alt="" width="38" height="38" />
               <strong>
                 GreyBox <span>Blog</span>
@@ -155,13 +158,13 @@ export function BlogLayout({
           <nav aria-label="Explore">
             <h2>Explore</h2>
             <Link to={`/blog/${lang}`}>All Articles</Link>
-            <Link to="/blog" search={langSearch(lang)} hash="articles">
+            <Link to="/blog" search={homeSearch(lang)} hash="articles">
               Latest
             </Link>
-            <Link to="/blog" search={{ ...langSearch(lang), tab: "popular" }} hash="articles">
+            <Link to="/blog" search={{ ...homeSearch(lang), tab: "popular" }} hash="articles">
               Popular
             </Link>
-            <Link to="/blog" search={{ ...langSearch(lang), tab: "trending" }} hash="articles">
+            <Link to="/blog" search={{ ...homeSearch(lang), tab: "trending" }} hash="articles">
               Trending
             </Link>
             <Link to="/blog/categories" search={langSearch(lang)}>

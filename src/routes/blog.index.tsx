@@ -18,7 +18,7 @@ export const Route = createFileRoute("/blog/")({
     };
   },
   loaderDeps: ({ search }) => ({
-    lang: (search as { lang?: "tl" }).lang ?? ("en" as const),
+    lang: (search as { lang?: "en" | "tl" }).lang ?? ("tl" as const),
     page: search.page ?? 1,
   }),
   loader: async ({ deps }) => {
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/blog/")({
       ],
     };
     return loaderData?.home
-      ? blogHead({ ...page, noindex: loaderData.lang === "tl" || loaderData.page > 1 })
+      ? blogHead({ ...page, noindex: loaderData.lang === "en" || loaderData.page > 1 })
       : seoHead(page);
   },
   headers: cacheIfLoaded,

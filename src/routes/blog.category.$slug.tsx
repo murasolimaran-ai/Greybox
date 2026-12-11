@@ -18,7 +18,7 @@ export const Route = createFileRoute("/blog/category/$slug")({
     };
   },
   loaderDeps: ({ search }) => ({
-    lang: (search as { lang?: "tl" }).lang ?? ("en" as Language),
+    lang: (search as { lang?: "en" | "tl" }).lang ?? ("en" as Language),
     sort: search.sort ?? ("all" as CategorySort),
     page: search.page ?? 1,
   }),

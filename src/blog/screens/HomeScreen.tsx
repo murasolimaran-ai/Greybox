@@ -6,7 +6,7 @@ import { AboutCard } from "@/blog/components/AboutCard";
 import { Avatar, CardGrid, Meta, Thumb } from "@/blog/components/ArticleCard";
 import { CategoryIcon } from "@/blog/components/icons";
 import { SubscribeForm } from "@/blog/components/SubscribeForm";
-import { BlogLayout, langSearch, useSite } from "@/blog/layouts/BlogLayout";
+import { BlogLayout, homeSearch, langSearch, useSite } from "@/blog/layouts/BlogLayout";
 import type { ArticleList, Card, Home, Language } from "@/blog/types";
 import { latestSix } from "@/blog/utils/home";
 
@@ -192,7 +192,7 @@ export function HomeScreen({
     tab === "latest" ? latestSix(home.newest, home.pinned) : (home[tab] satisfies Card[]);
   const pages = Math.max(1, Math.ceil((all?.total ?? 0) / PAGE_SIZE));
   const search = (nextTab: HomeTab, nextPage: number) => ({
-    ...langSearch(lang),
+    ...homeSearch(lang),
     ...(nextTab === "latest" ? {} : { tab: nextTab }),
     ...(nextPage > 1 ? { page: nextPage } : {}),
   });
