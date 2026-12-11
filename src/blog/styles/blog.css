@@ -33,7 +33,8 @@ html:has(.gb-root) {
   border-color: var(--blog-border);
 }
 .gb-root ::selection {
-  background: var(--blog-highlight);
+  background: #1a66d9;
+  color: #fff;
 }
 .gb-root a {
   color: inherit;
@@ -149,8 +150,7 @@ html:has(.gb-root) {
   font-weight: 800;
   letter-spacing: -0.03em;
 }
-.gb-brand strong span,
-.gb-foot-brand span {
+.gb-brand strong span {
   color: var(--blog-primary);
 }
 .gb-brand small {
@@ -253,26 +253,107 @@ html:has(.gb-root) {
   display: grid;
   place-items: center;
 }
+/* The whole bar lights up, not a box inside it. */
+.gb-search:focus-within {
+  border-color: var(--blog-primary);
+  box-shadow: 0 0 0 3px rgb(99 91 219 / 22%);
+  background: #fff;
+}
+.gb-root .gb-search input:focus-visible {
+  outline: none;
+}
+.gb-search input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
 .gb-suggest {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   inset-inline: 0;
   z-index: 40;
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
   padding: 6px;
   background: #fff;
   border: 1px solid var(--blog-border);
-  border-radius: 12px;
-  box-shadow: 0 14px 34px rgb(23 27 45 / 14%);
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgb(23 27 45 / 18%);
+}
+.gb-suggest p {
+  padding: 8px 10px 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--blog-muted);
+}
+.gb-suggest p[role="status"] {
+  text-transform: none;
+  letter-spacing: 0;
 }
 .gb-suggest a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.gb-suggest a > svg {
+  flex: none;
+  color: var(--blog-primary);
+}
+.gb-suggest a .gb-thumb {
+  flex: none;
+  width: 60px;
+  border-radius: 7px;
+  font-size: 1rem;
+}
+.gb-suggest small {
   display: block;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 0.88rem;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--blog-muted);
+}
+.gb-suggest mark {
+  background: none;
+  color: var(--blog-primary);
+  font-weight: 800;
 }
 .gb-suggest a:hover,
-.gb-suggest a:focus-visible {
+.gb-suggest a[aria-selected="true"] {
   background: var(--blog-highlight);
+}
+/* "Search for …" stays visible while the list above it scrolls. */
+.gb-suggest [role="listbox"] > a {
+  scroll-margin-bottom: 52px;
+}
+.gb-suggest [role="listbox"] > a:last-child {
+  position: sticky;
+  bottom: -6px;
+  background: #fff;
+  border-top: 1px solid var(--blog-border);
+  border-radius: 0 0 9px 9px;
+}
+.gb-suggest [role="listbox"] > a:last-child:hover,
+.gb-suggest [role="listbox"] > a:last-child[aria-selected="true"] {
+  background: var(--blog-highlight);
+}
+.gb-suggest > .gb-inline-loader {
+  display: flex;
+  justify-content: center;
+  padding: 8px;
+}
+/* On narrow screens the list spans the whole row, not only the search bar. */
+@media (max-width: 959px) {
+  .gb-tools {
+    position: relative;
+  }
+  .gb-search {
+    position: static;
+  }
 }
 .gb-langs {
   display: flex;
@@ -907,86 +988,170 @@ html:has(.gb-root) {
 
 /* ---------------------------------------------------------------- footer */
 .gb-footer {
-  background: #171b2d;
-  color: #c3c6da;
-  padding-block: 36px 18px;
-  font-size: 0.85rem;
+  position: relative;
+  background: radial-gradient(120% 90% at 15% 0%, #23204f 0%, #171b2d 55%, #11142a 100%);
+  color: #b9bdd6;
+  padding-block: 48px 20px;
+  font-size: 0.86rem;
+}
+.gb-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #635bdb, #8b83f6 40%, #e0a649);
 }
 .gb-foot {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 20px;
+  gap: 32px 20px;
 }
 .gb-foot > div {
   grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
+  line-height: 1.65;
 }
 .gb-foot-brand {
-  font-size: 1.3rem;
-  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 11px;
   color: #fff;
+}
+.gb-foot-brand img {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+.gb-foot-brand strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.gb-foot-brand strong span {
+  color: var(--blog-secondary);
 }
 .gb-foot nav {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
-.gb-foot h2 {
+.gb-foot h2,
+.gb-follow {
   color: #fff;
+  font-size: 0.74rem;
   font-weight: 700;
-  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.gb-foot h2 {
+  line-height: 38px;
+  margin-bottom: 14px;
+  position: relative;
+}
+.gb-foot h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 26px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blog-secondary);
+}
+.gb-follow {
+  margin-top: 6px;
+}
+.gb-follow:has(+ .gb-socials:empty) {
+  display: none;
 }
 .gb-foot nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 34px;
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+.gb-foot nav a:hover {
+  transform: translateX(4px);
 }
 .gb-footer a:hover {
   color: #fff;
 }
 .gb-footer .gb-socials {
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
 }
 .gb-footer .gb-socials a {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 8%);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #d6d8ec;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 255 255 / 12%);
   transition:
     background 0.2s,
-    transform 0.2s;
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 .gb-footer .gb-socials a:hover {
-  background: var(--blog-primary);
   color: #fff;
-  transform: translateY(-2px);
+  background: var(--blog-primary);
+  border-color: transparent;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 35%);
 }
-.gb-foot-brand,
-.gb-foot h2 {
-  line-height: 28px;
+.gb-footer .gb-socials a[data-net="facebook"]:hover {
+  background: #1877f2;
+}
+.gb-footer .gb-socials a[data-net="instagram"]:hover {
+  background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888);
+}
+.gb-footer .gb-socials a[data-net="linkedin"]:hover {
+  background: #0a66c2;
+}
+.gb-footer .gb-socials a[data-net="x"]:hover {
+  background: #000;
+}
+.gb-footer .gb-socials a[data-net="reddit"]:hover {
+  background: #ff4500;
 }
 .gb-kural {
   position: relative;
-  margin: 28px 0 0;
-  padding: 18px 8px 14px;
-  border-radius: var(--gb-radius);
-  background: #fdf3e1;
+  margin: 40px 0 0;
+  padding: 22px 8px 18px;
+  border: 1px solid #e0a649;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf0, #fbeed3);
+  box-shadow:
+    inset 0 0 0 4px #fff7e8,
+    inset 0 0 0 5px rgb(224 166 73 / 45%),
+    0 14px 34px rgb(0 0 0 / 28%);
   color: #4a2608;
   text-align: center;
 }
-.gb-kural::before {
-  content: "\201C";
+.gb-kural::before,
+.gb-kural::after {
   position: absolute;
-  top: 2px;
-  left: 12px;
   font-family: var(--gb-serif);
-  font-size: 2.4rem;
+  font-size: 2.6rem;
   line-height: 1;
   color: #c9822f;
+}
+.gb-kural::before {
+  content: "\201C";
+  top: 8px;
+  left: 16px;
+}
+.gb-kural::after {
+  content: "\201D";
+  bottom: -6px;
+  right: 16px;
 }
 .gb-kural blockquote {
   margin: 0;
@@ -996,15 +1161,46 @@ html:has(.gb-root) {
   white-space: nowrap;
   font-family: "Noto Sans Tamil", "Nirmala UI", Latha, sans-serif;
   font-weight: 600;
-  font-size: clamp(0.76rem, 3.5vw, 1.15rem);
-  line-height: 1.9;
+  font-size: clamp(0.76rem, 3.5vw, 1.2rem);
+  line-height: 1.95;
 }
 .gb-foot-end {
-  margin-top: 20px;
-  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 16px;
   border-top: 1px solid rgb(255 255 255 / 12%);
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
+}
+.gb-foot-end button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gb-foot-end button:hover {
+  background: rgb(255 255 255 / 10%);
+}
+@media (min-width: 640px) {
+  .gb-foot-end {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gb-foot nav a:hover,
+  .gb-footer .gb-socials a:hover {
+    transform: none;
+  }
 }
 
 /* ---------------------------------------------------------------- category pages */

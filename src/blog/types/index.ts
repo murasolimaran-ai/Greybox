@@ -79,7 +79,10 @@ export type Brand = Partial<
     | "profile",
     string
   >
->;
+> & {
+  /** False when the admin switched the GreyBox profile icon off. */
+  showProfile?: boolean;
+};
 
 /** Header and footer data, loaded once for every blog page. */
 export type Site = {

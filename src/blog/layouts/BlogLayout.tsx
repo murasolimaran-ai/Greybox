@@ -1,11 +1,11 @@
 import { Link, useMatch, useRouterState } from "@tanstack/react-router";
-import { House, Menu, X } from "lucide-react";
+import { ArrowUp, House, Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { CategoryMenu } from "@/blog/components/CategoryMenu";
 import { HeaderSearch } from "@/blog/components/HeaderSearch";
 import { NavigationLoading } from "@/blog/components/NavigationLoading";
-import { FOOTER, SocialLinks, TopBar } from "@/blog/components/TopBar";
+import { FOOTER, logoSrc, SocialLinks, TopBar } from "@/blog/components/TopBar";
 import { LANGUAGES, LANGUAGE_NAMES, type Language, type Site } from "@/blog/types";
 
 type Translation = { language: Language; slug: string };
@@ -84,7 +84,7 @@ export function BlogLayout({
             </Link>
           </nav>
           <div className="gb-tools">
-            <HeaderSearch lang={lang} q={q} />
+            <HeaderSearch lang={lang} q={q} categories={site.categories} />
             <div className="gb-langs" role="group" aria-label="Language">
               {LANGUAGES.map((code) => {
                 const label = code.toUpperCase();
@@ -142,10 +142,14 @@ export function BlogLayout({
       <footer className="gb-footer">
         <div className="gb-wrap gb-foot">
           <div>
-            <p className="gb-foot-brand">
-              GreyBox <span>Blog</span>
-            </p>
+            <Link to="/blog" search={langSearch(lang)} className="gb-foot-brand">
+              <img src={logoSrc(site.brand)} alt="" width="38" height="38" />
+              <strong>
+                GreyBox <span>Blog</span>
+              </strong>
+            </Link>
             <p>A {company} initiative. Writing on web, software and technology.</p>
+            <p className="gb-follow">Follow us</p>
             <SocialLinks brand={site.brand} items={FOOTER} />
           </div>
           <nav aria-label="Explore">
@@ -201,9 +205,14 @@ export function BlogLayout({
               </p>
             </blockquote>
           </figure>
-          <p className="gb-foot-end">
-            © {new Date().getFullYear()} {company}. All rights reserved.
-          </p>
+          <div className="gb-foot-end">
+            <p>
+              © {new Date().getFullYear()} {company}. All rights reserved.
+            </p>
+            <button type="button" onClick={() => window.scrollTo({ top: 0 })}>
+              Back to top <ArrowUp size={14} aria-hidden />
+            </button>
+          </div>
         </div>
       </footer>
     </div>

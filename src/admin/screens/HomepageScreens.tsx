@@ -428,6 +428,13 @@ export function RankingScreen() {
 }
 
 type Brand = Record<string, string>;
+type StoredBrand = Brand & { enabled?: Record<string, boolean>; showProfile?: boolean };
+
+/** Adds the https:// that people leave out when typing an address. */
+const fullLink = (value: string) => {
+  const text = value.trim().replace(/^http:\/\//i, "https://");
+  return !text || text.startsWith("https://") ? text : `https://${text}`;
+};
 
 const LINKS = [
   ["websiteUrl", "Website URL"],
@@ -439,15 +446,21 @@ const LINKS = [
   ["linkedin", "LinkedIn URL"],
 ] as const;
 
-function CompanyForm({ initial }: { initial: Brand }) {
-  const [form, setForm] = useState<Brand>({ companyName: "GreyBox Technologies", ...initial });
+function CompanyForm({ initial }: { initial: StoredBrand }) {
+  const [form, setForm] = useState<Brand>(() => {
+    const { enabled: _enabled, showProfile: _show, ...text } = initial;
+    return { companyName: "GreyBox Technologies", ...(text as Brand) };
+  });
+  const [enabled, setEnabled] = useState<Record<string, boolean>>(initial.enabled ?? {});
   const [picking, setPicking] = useState(false);
   const { busy, submit, note } = useSubmit();
   const set = (key: string, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
   const onSubmit = (event: FormEvent) =>
     submit(async () => {
-      await callAdmin("admin_save_brand", { p: form });
+      const links = Object.fromEntries(LINKS.map(([key]) => [key, fullLink(form[key] ?? "")]));
+      setForm((f) => ({ ...f, ...links }));
+      await callAdmin("admin_save_brand", { p: { ...form, ...links, enabled } });
       return "Company details saved.";
     })(event);
 
@@ -493,21 +506,37 @@ function CompanyForm({ initial }: { initial: Brand }) {
       <section className="ga-card">
         <h2>Website and social links</h2>
         <p className="ga-muted" style={{ marginBottom: 12 }}>
-          Links start with https://. An empty field hides that icon on the blog.
+          Only links switched on here appear on the blog. A switched-off link is kept, and visitors
+          cannot see it. The top bar shows the profile, LinkedIn, X and Reddit; the footer shows
+          all.
         </p>
         <div className="ga-two">
           {LINKS.map(([key, label]) => (
-            <Field key={key} label={label}>
-              <input
-                className="ga-input"
-                type="url"
-                pattern="https://.*"
-                maxLength={300}
-                placeholder="https://"
-                value={form[key] ?? ""}
-                onChange={(e) => set(key, e.target.value)}
-              />
-            </Field>
+            <div key={key}>
+              <Field label={label}>
+                <input
+                  className="ga-input"
+                  inputMode="url"
+                  maxLength={300}
+                  placeholder="https://"
+                  value={form[key] ?? ""}
+                  onChange={(e) => set(key, e.target.value)}
+                  onBlur={(e) => set(key, fullLink(e.target.value))}
+                />
+              </Field>
+              {key !== "websiteUrl" && (
+                <label className="ga-switch">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={enabled[key] ?? true}
+                    onChange={(e) => setEnabled((on) => ({ ...on, [key]: e.target.checked }))}
+                  />
+                  Show on blog
+                  <span className="ga-hidden">: {label}</span>
+                </label>
+              )}
+            </div>
           ))}
         </div>
         <button className="ga-btn ga-primary" disabled={busy}>
@@ -533,7 +562,7 @@ function CompanyForm({ initial }: { initial: Brand }) {
 }
 
 export function CompanyScreen() {
-  const query = useAdmin<Brand>("admin_brand");
+  const query = useAdmin<StoredBrand>("admin_brand");
   return (
     <>
       <PageHead title="Company & Social" />

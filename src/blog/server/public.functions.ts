@@ -13,6 +13,7 @@ import { isConfigured } from "@/blog/config/env";
 import type {
   Article,
   ArticleList,
+  Card,
   Category,
   CategoryPage,
   Home,
@@ -99,16 +100,14 @@ export const getCategory = createServerFn({ method: "GET" })
     });
   });
 
-/** Titles offered while the reader types in the search box. */
+export type Suggestions = { tags: string[]; articles: Card[] };
+
+/** Tags and articles offered while the reader types in the search box. */
 export const getSuggestions = createServerFn({ method: "GET" })
   .validator(z.object({ lang: language, q: z.string().trim().min(2).max(100) }))
-  .handler(async ({ data }) => {
-    const found = await read<ArticleList>("blog_list", {
-      p_lang: data.lang,
-      p_q: data.q,
-      p_size: 5,
-    });
-    return (found?.items ?? []).map((a) => ({ slug: a.slug, title: a.title }));
+  .handler(async ({ data }): Promise<Suggestions> => {
+    const found = await read<Suggestions>("blog_suggest", { p_lang: data.lang, p_q: data.q });
+    return found ?? { tags: [], articles: [] };
   });
 
 export type ArticleResult =

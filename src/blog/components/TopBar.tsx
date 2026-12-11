@@ -52,9 +52,10 @@ export function SocialLinks({ brand, items = TOP }: { brand: Brand; items?: Item
     <div className="gb-socials">
       {items.map((name) => {
         if (name === "profile") {
-          return (
+          return brand.showProfile === false ? null : (
             <a
               key={name}
+              data-net={name}
               href={brand.profile || brand.websiteUrl || "/"}
               aria-label={`${company} profile`}
               {...(brand.profile ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -67,6 +68,7 @@ export function SocialLinks({ brand, items = TOP }: { brand: Brand; items?: Item
         return brand[name] ? (
           <a
             key={name}
+            data-net={name}
             href={brand[name]}
             target="_blank"
             rel="noopener noreferrer"
