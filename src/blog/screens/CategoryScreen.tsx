@@ -84,7 +84,12 @@ export function CategoryScreen({
       </nav>
 
       {category.count === 0 && (
-        <p className="gb-empty gb-section">No articles in this category yet.</p>
+        <div className="gb-empty gb-section">
+          <p>No articles are available in this category yet.</p>
+          <Link to="/blog/categories" search={langSearch(lang)} className="gb-button">
+            Browse All Categories
+          </Link>
+        </div>
       )}
 
       {sort === "all" && page === 1 && pinned.length > 0 && (

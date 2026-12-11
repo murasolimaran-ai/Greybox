@@ -1,6 +1,7 @@
 import { Link, notFound, redirect } from "@tanstack/react-router";
 
 import { BlogLayout } from "@/blog/layouts/BlogLayout";
+import { BlogNotFound } from "@/blog/screens/ErrorScreens";
 import { getArticle } from "@/blog/server/public.functions";
 import { LANGUAGE_NAMES, type Article, type Language } from "@/blog/types";
 import { blogHead } from "@/blog/utils/head";
@@ -46,21 +47,21 @@ export const articleUrl = (article: Article) =>
 
 export function ArticleMissing({ lang, data }: { lang: Language; data?: unknown }) {
   const other = (data as { data?: { other?: Other } } | undefined)?.data?.other;
+  // No other version either: the address is simply wrong.
+  if (!other) return <BlogNotFound />;
   return (
     <BlogLayout lang={lang}>
       <div className="gb-empty">
         <h1 className="gb-h2">This article is not available in {LANGUAGE_NAMES[lang]}</h1>
-        {other && (
-          <p>
-            <Link
-              to={`/blog/${other.language}/$slug`}
-              params={{ slug: other.slug }}
-              className="gb-link"
-            >
-              Read it in {LANGUAGE_NAMES[other.language]}
-            </Link>
-          </p>
-        )}
+        <p>
+          <Link
+            to={`/blog/${other.language}/$slug`}
+            params={{ slug: other.slug }}
+            className="gb-link"
+          >
+            Read it in {LANGUAGE_NAMES[other.language]}
+          </Link>
+        </p>
         <p style={{ marginTop: 12 }}>
           <Link to={`/blog/${lang}`} className="gb-link">
             Back to Articles

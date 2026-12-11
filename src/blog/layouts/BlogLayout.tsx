@@ -1,10 +1,11 @@
-import { Link, useMatch } from "@tanstack/react-router";
-import { ChevronDown, Menu, X } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { Link, useMatch, useRouterState } from "@tanstack/react-router";
+import { House, Menu, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
+import { CategoryMenu } from "@/blog/components/CategoryMenu";
 import { HeaderSearch } from "@/blog/components/HeaderSearch";
-import { CategoryIcon } from "@/blog/components/icons";
-import { SocialLinks, TopBar } from "@/blog/components/TopBar";
+import { NavigationLoading } from "@/blog/components/NavigationLoading";
+import { FOOTER, SocialLinks, TopBar } from "@/blog/components/TopBar";
 import { LANGUAGES, LANGUAGE_NAMES, type Language, type Site } from "@/blog/types";
 
 type Translation = { language: Language; slug: string };
@@ -39,7 +40,7 @@ export function BlogLayout({
 }) {
   const [open, setOpen] = useState(false);
   const [missing, setMissing] = useState<Language | null>(null);
-  const menu = useRef<HTMLDetailsElement>(null);
+  const home = useRouterState({ select: (s) => s.location.pathname === "/blog" });
   const site = useSite();
   const company = site.brand.companyName || "GreyBox Technologies";
   const withArticles = site.categories.filter((c) => c.count > 0);
@@ -48,10 +49,7 @@ export function BlogLayout({
     ? site.topCategories
     : [...withArticles].sort((a, b) => b.count - a.count).slice(0, 5);
 
-  const close = () => {
-    setOpen(false);
-    if (menu.current) menu.current.open = false;
-  };
+  const close = () => setOpen(false);
 
   return (
     <div className="gb-root">
@@ -77,27 +75,10 @@ export function BlogLayout({
             {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
           <nav className="gb-nav" data-open={open} aria-label="Blog">
-            <details className="gb-drop" ref={menu}>
-              <summary>
-                Categories <ChevronDown size={15} aria-hidden />
-              </summary>
-              <div>
-                {withArticles.map((c) => (
-                  <Link
-                    key={c.slug}
-                    to="/blog/category/$slug"
-                    params={{ slug: c.slug }}
-                    search={langSearch(lang)}
-                    onClick={close}
-                  >
-                    <CategoryIcon name={c.icon} size={16} /> {c.name}
-                  </Link>
-                ))}
-                <Link to="/blog/categories" search={langSearch(lang)} onClick={close}>
-                  View all categories
-                </Link>
-              </div>
-            </details>
+            <Link to="/blog" search={langSearch(lang)} data-on={home || undefined} onClick={close}>
+              <House size={16} aria-hidden /> Home
+            </Link>
+            <CategoryMenu lang={lang} categories={site.categories} onSelect={close} />
             <Link to="/blog/about" search={langSearch(lang)} onClick={close}>
               About
             </Link>
@@ -155,7 +136,7 @@ export function BlogLayout({
             <Link to={`/blog/${missing}`}>Browse {LANGUAGE_NAMES[missing]} articles</Link>
           </p>
         )}
-        {children}
+        <NavigationLoading>{children}</NavigationLoading>
       </main>
 
       <footer className="gb-footer">
@@ -165,7 +146,7 @@ export function BlogLayout({
               GreyBox <span>Blog</span>
             </p>
             <p>A {company} initiative. Writing on web, software and technology.</p>
-            <SocialLinks brand={site.brand} />
+            <SocialLinks brand={site.brand} items={FOOTER} />
           </div>
           <nav aria-label="Explore">
             <h2>Explore</h2>
@@ -210,14 +191,19 @@ export function BlogLayout({
             <a href="/terms-and-conditions">Terms</a>
           </nav>
         </div>
-        <div className="gb-wrap gb-foot-end">
-          <span>
+        <div className="gb-wrap">
+          {/* Thirukkural 619, exactly as supplied: do not edit the Tamil text. */}
+          <figure className="gb-kural" lang="ta">
+            <blockquote>
+              <p>
+                <span>தெய்வத்தான் ஆகா தெனினும் முயற்சிதன்</span>
+                <span>மெய்வருத்தக் கூலி தரும்.</span>
+              </p>
+            </blockquote>
+          </figure>
+          <p className="gb-foot-end">
             © {new Date().getFullYear()} {company}. All rights reserved.
-          </span>
-          <span>
-            <a href="/blog/rss.xml">RSS Feed</a>
-            <a href="/blog-sitemap.xml">Sitemap</a>
-          </span>
+          </p>
         </div>
       </footer>
     </div>

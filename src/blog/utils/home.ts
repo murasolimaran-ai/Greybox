@@ -16,6 +16,3 @@ export function latestSix(newest: Card[], pinned: Card[]): Card[] {
   }
   return [...top, ...second];
 }
-
-/** Published article count, rounded down to tens: 8 → "0+", 28 → "20+". */
-export const articleCountLabel = (count: number) => `${Math.floor(count / 10) * 10}+`;

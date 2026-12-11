@@ -36,9 +36,23 @@ async function read<T>(fn: string, args: Record<string, unknown> = {}): Promise<
   return data as T;
 }
 
+/**
+ * For pages: null only when Supabase is not set up (the old pages are shown then).
+ * A failing database is an error the reader is told about, without its details.
+ */
+async function load<T>(fn: string, args: Record<string, unknown>): Promise<T | null> {
+  if (!isConfigured) return null;
+  const { data, error } = await publicClient().rpc(fn, args);
+  if (error) {
+    console.error(`[blog] ${fn}: ${error.message}`);
+    throw new Error("unavailable");
+  }
+  return data as T;
+}
+
 export const getHome = createServerFn({ method: "GET" })
   .validator(z.object({ lang: language }))
-  .handler(({ data }) => read<Home>("blog_home", { p_lang: data.lang }));
+  .handler(({ data }) => load<Home>("blog_home", { p_lang: data.lang }));
 
 export const getList = createServerFn({ method: "GET" })
   .validator(
@@ -51,13 +65,13 @@ export const getList = createServerFn({ method: "GET" })
   )
   .handler(async ({ data }) => {
     const [list, categories] = await Promise.all([
-      read<ArticleList>("blog_list", {
+      load<ArticleList>("blog_list", {
         p_lang: data.lang,
         p_q: data.q,
         p_category: data.category,
         p_page: data.page,
       }),
-      read<Category[]>("blog_categories", { p_lang: data.lang }),
+      load<Category[]>("blog_categories", { p_lang: data.lang }),
     ]);
     return list && categories ? { ...list, categories } : null;
   });
@@ -77,13 +91,12 @@ export const getCategory = createServerFn({ method: "GET" })
   )
   .handler(async ({ data }): Promise<CategoryPage | null | "unavailable"> => {
     if (!isConfigured) return "unavailable";
-    const { data: page, error } = await publicClient().rpc("blog_category", {
+    return load<CategoryPage>("blog_category", {
       p_lang: data.lang,
       p_slug: data.slug,
       p_sort: data.sort,
       p_page: data.page,
     });
-    return error ? "unavailable" : (page as CategoryPage | null);
   });
 
 /** Titles offered while the reader types in the search box. */
@@ -113,7 +126,10 @@ export const getArticle = createServerFn({ method: "GET" })
       client.rpc("blog_article", { p_lang: lang, p_slug: data.slug });
 
     const { data: article, error } = await find(data.lang);
-    if (error) return { kind: "unavailable" };
+    if (error) {
+      console.error(`[blog] blog_article: ${error.message}`);
+      throw new Error("unavailable");
+    }
     if (article) return { kind: "article", article: article as Article };
 
     const { data: to } = await client.rpc("blog_redirect", {

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/blog/categories")({
 
 function Page() {
   const lang = (Route.useSearch() as { lang?: "tl" }).lang ?? "en";
-  const categories = useSite().categories.filter((c) => c.count > 0);
+  const categories = useSite().categories;
   return (
     <BlogLayout lang={lang}>
       <h1 className="gb-h1">Categories</h1>
@@ -44,7 +44,7 @@ function Page() {
           ))}
         </div>
       ) : (
-        <p className="gb-empty gb-section">Categories appear here once articles are published.</p>
+        <p className="gb-empty gb-section">There are no categories yet.</p>
       )}
     </BlogLayout>
   );

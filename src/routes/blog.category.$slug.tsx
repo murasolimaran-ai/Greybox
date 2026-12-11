@@ -3,7 +3,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { CategoryScreen, type CategorySort } from "@/blog/screens/CategoryScreen";
 import { getCategory } from "@/blog/server/public.functions";
 import type { Language } from "@/blog/types";
-import { blogHead, PUBLIC_CACHE } from "@/blog/utils/head";
+import { blogHead, cacheIfLoaded } from "@/blog/utils/head";
 import { breadcrumbSchema } from "@/lib/seo";
 
 type CategorySearch = { sort?: Exclude<CategorySort, "all">; page?: number };
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/blog/category/$slug")({
       ],
     });
   },
-  headers: () => PUBLIC_CACHE,
+  headers: cacheIfLoaded,
   component: Page,
 });
 

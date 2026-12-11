@@ -176,7 +176,7 @@ html:has(.gb-root) {
   display: flex;
 }
 .gb-nav > a,
-.gb-drop summary {
+.gb-drop > button {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -186,17 +186,31 @@ html:has(.gb-root) {
   cursor: pointer;
   list-style: none;
 }
-.gb-drop summary::-webkit-details-marker {
-  display: none;
-}
 .gb-nav > a:hover,
-.gb-drop summary:hover {
+.gb-drop > button:hover {
   color: var(--blog-primary);
 }
 .gb-drop > div {
   display: flex;
   flex-direction: column;
+  max-height: 55vh;
+  overflow-y: auto;
   padding-left: 12px;
+}
+.gb-drop > div[hidden] {
+  display: none;
+}
+.gb-drop > button {
+  width: 100%;
+}
+.gb-root .gb-nav > a[data-on],
+.gb-root .gb-drop > button[data-on] {
+  color: var(--blog-primary);
+}
+.gb-root .gb-drop > div a[data-on] {
+  background: var(--blog-highlight);
+  color: var(--blog-primary-hover);
+  font-weight: 600;
 }
 .gb-drop > div a {
   display: flex;
@@ -356,7 +370,7 @@ html:has(.gb-root) {
 .gb-meta .gb-likes {
   margin-left: auto;
   color: var(--blog-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 .gb-button {
   display: inline-flex;
@@ -411,7 +425,7 @@ html:has(.gb-root) {
   border: 1px solid var(--blog-border);
   border-radius: 11px;
   font-size: 0.84rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .gb-root .gb-chips a[data-on] {
   background: var(--blog-primary);
@@ -466,7 +480,7 @@ html:has(.gb-root) {
 }
 .gb-top h2 {
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--blog-muted);
   margin-bottom: 8px;
 }
@@ -488,7 +502,7 @@ html:has(.gb-root) {
   background: var(--blog-surface);
   border: 1px solid var(--blog-border);
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 .gb-pills a svg {
@@ -565,7 +579,7 @@ html:has(.gb-root) {
   align-items: center;
   gap: 10px;
   font-size: 0.86rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .gb-dots {
   display: flex;
@@ -652,7 +666,7 @@ html:has(.gb-root) {
   min-height: 48px;
   padding: 0 14px;
   white-space: nowrap;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.95rem;
   border-bottom: 3px solid transparent;
 }
@@ -719,7 +733,7 @@ html:has(.gb-root) {
 .gb-card h3 {
   font-size: 1.02rem;
   line-height: 1.35;
-  font-weight: 800;
+  font-weight: 700;
 }
 .gb-card p {
   color: var(--blog-muted);
@@ -933,22 +947,64 @@ html:has(.gb-root) {
 .gb-footer a:hover {
   color: #fff;
 }
+.gb-footer .gb-socials {
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .gb-footer .gb-socials a {
-  width: 34px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 8%);
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.gb-footer .gb-socials a:hover {
+  background: var(--blog-primary);
+  color: #fff;
+  transform: translateY(-2px);
+}
+.gb-foot-brand,
+.gb-foot h2 {
+  line-height: 28px;
+}
+.gb-kural {
+  position: relative;
+  margin: 28px 0 0;
+  padding: 18px 8px 14px;
+  border-radius: var(--gb-radius);
+  background: #fdf3e1;
+  color: #4a2608;
+  text-align: center;
+}
+.gb-kural::before {
+  content: "\201C";
+  position: absolute;
+  top: 2px;
+  left: 12px;
+  font-family: var(--gb-serif);
+  font-size: 2.4rem;
+  line-height: 1;
+  color: #c9822f;
+}
+.gb-kural blockquote {
+  margin: 0;
+}
+.gb-kural span {
+  display: block;
+  white-space: nowrap;
+  font-family: "Noto Sans Tamil", "Nirmala UI", Latha, sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.76rem, 3.5vw, 1.15rem);
+  line-height: 1.9;
 }
 .gb-foot-end {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 24px;
+  margin-top: 20px;
   padding-top: 14px;
   border-top: 1px solid rgb(255 255 255 / 12%);
+  text-align: center;
   font-size: 0.78rem;
-}
-.gb-foot-end > span:last-child {
-  display: flex;
-  gap: 18px;
 }
 
 /* ---------------------------------------------------------------- category pages */
@@ -1031,7 +1087,7 @@ html:has(.gb-root) {
   gap: 7px;
   min-height: 40px;
   font-size: 0.83rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--blog-muted);
   cursor: pointer;
 }
@@ -1080,7 +1136,7 @@ html:has(.gb-root) {
 }
 .gb-toc summary {
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 700;
   min-height: 32px;
 }
 .gb-toc ol {
@@ -1244,8 +1300,8 @@ html:has(.gb-root) {
   .gb-topbar {
     font-size: 0.7rem;
   }
-  .gb-socials a {
-    width: 22px;
+  .gb-topbar .gb-socials a {
+    width: 24px;
   }
   .gb-tabs nav a {
     gap: 5px;
@@ -1313,9 +1369,9 @@ html:has(.gb-root) {
   .gb-drop > div {
     position: absolute;
     left: 0;
-    top: calc(100% + 4px);
+    top: 100%;
     z-index: 40;
-    width: 260px;
+    width: 270px;
     max-height: 70vh;
     overflow-y: auto;
     padding: 6px;
@@ -1349,7 +1405,12 @@ html:has(.gb-root) {
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(90deg, #11123a 28%, rgb(17 18 58 / 80%) 52%, rgb(17 18 58 / 0%) 90%);
+    background: linear-gradient(
+      90deg,
+      #11123a 28%,
+      rgb(17 18 58 / 80%) 52%,
+      rgb(17 18 58 / 0%) 90%
+    );
   }
   .gb-feature-text {
     z-index: 2;
@@ -1379,4 +1440,170 @@ html:has(.gb-root) {
   .gb-card:hover .gb-thumb img {
     transform: none;
   }
+}
+
+/* ---------------------------------------------------------------- featured slider */
+.gb-feature h2,
+.gb-feature-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Fixed heights, so the page below does not jump when the card slides. */
+.gb-feature h2 {
+  -webkit-line-clamp: 3;
+  min-height: 3.6em;
+}
+.gb-feature-summary {
+  -webkit-line-clamp: 2;
+  min-height: 3.1em;
+}
+.gb-dots button.gb-pause {
+  color: #fff;
+}
+.gb-dots button.gb-pause::after {
+  content: none;
+}
+.gb-over {
+  box-shadow: 0 1px 6px rgb(23 27 45 / 25%);
+}
+@media (min-width: 960px) {
+  .gb-feature h2 {
+    -webkit-line-clamp: 2;
+    min-height: 2.4em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gb-feature > .gb-thumb {
+    animation: gb-fade 0.5s ease;
+  }
+}
+@keyframes gb-fade {
+  from {
+    opacity: 0.35;
+  }
+}
+
+/* ---------------------------------------------------------------- loading and errors */
+.gb-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #5149c6;
+}
+.gb-loader[data-variant="full"] {
+  min-height: 100vh;
+  background: #fff;
+}
+.gb-loader[data-variant="float"] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 45;
+  width: max-content;
+  transform: translate(-50%, -50%);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgb(23 27 45 / 18%);
+}
+.gb-spin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+.gb-ring {
+  position: absolute;
+  inset: 0;
+  border: 4px solid #e9e8ff;
+  border-top-color: #635bdb;
+  border-radius: 50%;
+  animation: gb-turn 0.8s linear infinite;
+}
+.gb-ring-small {
+  position: static;
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-width: 3px;
+  vertical-align: middle;
+}
+@keyframes gb-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.gb-skeleton .gb-bone {
+  display: block;
+  height: 14px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #eef0f7;
+  animation: gb-pulse 1.2s ease-in-out infinite alternate;
+}
+.gb-skeleton .gb-bone-short {
+  width: 55%;
+}
+.gb-skeleton .gb-bone-title {
+  height: 34px;
+}
+.gb-skeleton .gb-bone-image {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+@keyframes gb-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gb-ring {
+    animation-duration: 2.4s;
+  }
+  .gb-skeleton .gb-bone {
+    animation: none;
+  }
+}
+.gb-empty .gb-button {
+  margin-top: 14px;
+}
+.gb-stuck {
+  margin-bottom: 18px;
+}
+.gb-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 12px;
+  text-align: center;
+}
+.gb-error h1 {
+  font-size: 2rem;
+  font-weight: 800;
+}
+.gb-error p {
+  color: var(--blog-muted);
+  line-height: 1.6;
+}
+.gb-error p.gb-error-actions {
+  color: var(--blog-text);
+}
+.gb-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.gb-root .gb-error-actions .gb-button-primary {
+  color: #fff;
 }

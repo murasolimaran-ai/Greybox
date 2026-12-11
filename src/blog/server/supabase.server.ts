@@ -8,7 +8,15 @@ import { serverEnv } from "./env.server";
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } };
 
 /** Visitor client: publishable key, no cookies, limited by row level security. */
-export const publicClient = () => createClient(SUPABASE_URL, SUPABASE_KEY, noSession);
+export const publicClient = () =>
+  createClient(SUPABASE_URL, SUPABASE_KEY, {
+    ...noSession,
+    // A page never waits for ever on a database that does not answer.
+    global: {
+      fetch: (input, init) =>
+        fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(8000) }),
+    },
+  });
 
 /** Privileged client. Returns null until SUPABASE_SECRET_KEY is set. */
 export function secretClient() {

@@ -1,7 +1,6 @@
 import { FileText } from "lucide-react";
 
 import { useSite } from "@/blog/layouts/BlogLayout";
-import { articleCountLabel } from "@/blog/utils/home";
 import { Avatar } from "./ArticleCard";
 import { logoSrc } from "./TopBar";
 
@@ -27,8 +26,8 @@ export function AboutCard() {
       </div>
       <div className="gb-count">
         <FileText size={22} aria-hidden />
-        <strong>{articleCountLabel(articleCount)}</strong>
-        <span>Articles Published</span>
+        <strong>{articleCount}</strong>
+        <span>{articleCount === 1 ? "Article" : "Articles"} Published</span>
       </div>
     </section>
   );

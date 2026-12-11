@@ -2,18 +2,32 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { LegacyBlogIndex } from "@/blog/legacy/LegacyBlogIndex";
 import { HomeScreen, type HomeTab } from "@/blog/screens/HomeScreen";
-import { getHome } from "@/blog/server/public.functions";
-import { blogHead, PUBLIC_CACHE } from "@/blog/utils/head";
+import { getHome, getList } from "@/blog/server/public.functions";
+import { blogHead, cacheIfLoaded } from "@/blog/utils/head";
 import { breadcrumbSchema, seoHead } from "@/lib/seo";
 
+type HomeSearch = { tab?: Exclude<HomeTab, "latest">; page?: number };
+
 export const Route = createFileRoute("/blog/")({
-  validateSearch: (search: Record<string, unknown>): { tab?: Exclude<HomeTab, "latest"> } =>
-    search["tab"] === "popular" || search["tab"] === "trending" ? { tab: search["tab"] } : {},
-  loaderDeps: ({ search }) => ({ lang: (search as { lang?: "tl" }).lang ?? ("en" as const) }),
-  loader: async ({ deps }) => ({
-    lang: deps.lang,
-    home: await getHome({ data: { lang: deps.lang } }),
+  validateSearch: (search: Record<string, unknown>): HomeSearch => {
+    const tab = search["tab"];
+    const page = Math.floor(Number(search["page"]));
+    return {
+      ...(tab === "popular" || tab === "trending" ? { tab } : {}),
+      ...(page > 1 && page <= 500 ? { page } : {}),
+    };
+  },
+  loaderDeps: ({ search }) => ({
+    lang: (search as { lang?: "tl" }).lang ?? ("en" as const),
+    page: search.page ?? 1,
   }),
+  loader: async ({ deps }) => {
+    const [home, all] = await Promise.all([
+      getHome({ data: { lang: deps.lang } }),
+      getList({ data: { lang: deps.lang, q: "", category: null, page: deps.page } }),
+    ]);
+    return { ...deps, home, all };
+  },
   head: ({ loaderData }) => {
     const page = {
       title: "Web Design & Development Guides | Greybox Blog",
@@ -28,15 +42,19 @@ export const Route = createFileRoute("/blog/")({
       ],
     };
     return loaderData?.home
-      ? blogHead({ ...page, noindex: loaderData.lang === "tl" })
+      ? blogHead({ ...page, noindex: loaderData.lang === "tl" || loaderData.page > 1 })
       : seoHead(page);
   },
-  headers: () => PUBLIC_CACHE,
+  headers: cacheIfLoaded,
   component: BlogIndex,
 });
 
 function BlogIndex() {
-  const { home, lang } = Route.useLoaderData();
+  const { home, all, lang, page } = Route.useLoaderData();
   const { tab } = Route.useSearch();
-  return home ? <HomeScreen home={home} lang={lang} tab={tab ?? "latest"} /> : <LegacyBlogIndex />;
+  return home ? (
+    <HomeScreen home={home} all={all} page={page} lang={lang} tab={tab ?? "latest"} />
+  ) : (
+    <LegacyBlogIndex />
+  );
 }

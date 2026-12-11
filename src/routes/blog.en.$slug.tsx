@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { ArticleMissing, articleHead, articleUrl, loadArticle } from "@/blog/screens/article-route";
 import { ArticleScreen } from "@/blog/screens/ArticleScreen";
-import { blogHead, PUBLIC_CACHE } from "@/blog/utils/head";
+import { blogHead, cacheIfLoaded } from "@/blog/utils/head";
 
 export const Route = createFileRoute("/blog/en/$slug")({
   loader: ({ params }) => loadArticle("en", params.slug),
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/blog/en/$slug")({
           path: "/blog",
           noindex: true,
         }),
-  headers: () => PUBLIC_CACHE,
+  headers: cacheIfLoaded,
   component: Page,
   notFoundComponent: (props) => <ArticleMissing lang="en" data={props} />,
 });

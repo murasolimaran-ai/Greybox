@@ -41,22 +41,30 @@ function Clockface() {
 export const logoSrc = (brand: Brand) =>
   brand.logoPath ? mediaUrl(brand.logoPath) : "/greybox-logo.png";
 
-const NETWORKS = ["facebook", "instagram", "reddit", "x", "linkedin"] as const;
+type Item = "profile" | "facebook" | "instagram" | "linkedin" | "x" | "reddit";
 
-export function SocialLinks({ brand }: { brand: Brand }) {
+const TOP: Item[] = ["profile", "linkedin", "x", "reddit"];
+export const FOOTER: Item[] = ["facebook", "instagram", "linkedin", "x", "reddit", "profile"];
+
+export function SocialLinks({ brand, items = TOP }: { brand: Brand; items?: Item[] }) {
   const company = brand.companyName || "GreyBox Technologies";
   return (
     <div className="gb-socials">
-      <a
-        href={brand.profile || brand.websiteUrl || "/"}
-        aria-label={`${company} profile`}
-        {...(brand.profile ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      >
-        <img src={logoSrc(brand)} alt="" width="20" height="20" />
-      </a>
-      {/* A network without a link is not shown. */}
-      {NETWORKS.map((name) =>
-        brand[name] ? (
+      {items.map((name) => {
+        if (name === "profile") {
+          return (
+            <a
+              key={name}
+              href={brand.profile || brand.websiteUrl || "/"}
+              aria-label={`${company} profile`}
+              {...(brand.profile ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
+              <img src={logoSrc(brand)} alt="" width="20" height="20" />
+            </a>
+          );
+        }
+        // A network without a link is not shown.
+        return brand[name] ? (
           <a
             key={name}
             href={brand[name]}
@@ -66,8 +74,8 @@ export function SocialLinks({ brand }: { brand: Brand }) {
           >
             <SocialIcon name={name} />
           </a>
-        ) : null,
-      )}
+        ) : null;
+      })}
     </div>
   );
 }

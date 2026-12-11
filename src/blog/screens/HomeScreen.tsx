@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Flame, Star, TrendingUp } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Flame, Pause, Play, Star, TrendingUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { AboutCard } from "@/blog/components/AboutCard";
 import { Avatar, CardGrid, Meta, Thumb } from "@/blog/components/ArticleCard";
 import { CategoryIcon } from "@/blog/components/icons";
 import { SubscribeForm } from "@/blog/components/SubscribeForm";
 import { BlogLayout, langSearch, useSite } from "@/blog/layouts/BlogLayout";
-import type { Card, Home, Language } from "@/blog/types";
+import type { ArticleList, Card, Home, Language } from "@/blog/types";
 import { latestSix } from "@/blog/utils/home";
 
 export type HomeTab = "latest" | "popular" | "trending";
@@ -39,16 +39,56 @@ function TopCategories({ lang }: { lang: Language }) {
   );
 }
 
-/** The large card. The dots move between the featured and supporting articles. */
+const SLIDE_MS = 6000;
+const PAGE_SIZE = 9;
+
+/**
+ * The large card moves through the featured and supporting articles by itself. It
+ * waits while the mouse or keyboard is on it, and never moves for readers who
+ * asked their device for less motion.
+ */
 function Featured({ featured, supporting }: { featured: Card; supporting: Card[] }) {
   const [index, setIndex] = useState(0);
   const { author } = useSite();
   const slides = [featured, ...supporting];
   const card = slides[index] ?? featured;
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [still, setStill] = useState(true);
+  const touch = useRef<number | null>(null);
+  const count = slides.length;
+  const move = (step: number) => setIndex((i) => (i + step + count) % count);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setStill(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (paused || held || still || count < 2) return;
+    const timer = setTimeout(() => setIndex((i) => (i + 1) % count), SLIDE_MS);
+    return () => clearTimeout(timer);
+  }, [index, paused, held, still, count]);
 
   return (
     <div className="gb-spot">
-      <article className="gb-feature">
+      <article
+        className="gb-feature"
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
+        onFocus={(e) => e.target.matches(":focus-visible") && setHeld(true)}
+        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHeld(false)}
+        onTouchStart={(e) => (touch.current = e.touches[0]?.clientX ?? null)}
+        onTouchEnd={(e) => {
+          const end = e.changedTouches[0]?.clientX;
+          if (touch.current === null || end === undefined || count < 2) return;
+          if (Math.abs(end - touch.current) > 50) move(end < touch.current ? 1 : -1);
+          touch.current = null;
+        }}
+      >
         <Thumb key={card.id} card={card} priority sizes="(min-width: 920px) 760px, 100vw" />
         <div className="gb-feature-text">
           <p>
@@ -86,6 +126,16 @@ function Featured({ featured, supporting }: { featured: Card; supporting: Card[]
                   onClick={() => setIndex(i)}
                 />
               ))}
+              {!still && (
+                <button
+                  type="button"
+                  className="gb-pause"
+                  aria-label={paused ? "Play slides" : "Pause slides"}
+                  onClick={() => setPaused(!paused)}
+                >
+                  {paused ? <Play size={12} aria-hidden /> : <Pause size={12} aria-hidden />}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -125,9 +175,27 @@ const EMPTY_TAB = {
   trending: "Nothing is trending yet. This fills up from recent reading activity.",
 };
 
-export function HomeScreen({ home, lang, tab }: { home: Home; lang: Language; tab: HomeTab }) {
+export function HomeScreen({
+  home,
+  all,
+  page,
+  lang,
+  tab,
+}: {
+  home: Home;
+  all: ArticleList | null;
+  page: number;
+  lang: Language;
+  tab: HomeTab;
+}) {
   const cards =
     tab === "latest" ? latestSix(home.newest, home.pinned) : (home[tab] satisfies Card[]);
+  const pages = Math.max(1, Math.ceil((all?.total ?? 0) / PAGE_SIZE));
+  const search = (nextTab: HomeTab, nextPage: number) => ({
+    ...langSearch(lang),
+    ...(nextTab === "latest" ? {} : { tab: nextTab }),
+    ...(nextPage > 1 ? { page: nextPage } : {}),
+  });
 
   return (
     <BlogLayout lang={lang}>
@@ -148,7 +216,7 @@ export function HomeScreen({ home, lang, tab }: { home: Home; lang: Language; ta
               <Link
                 key={key}
                 to="/blog"
-                search={{ ...langSearch(lang), ...(key === "latest" ? {} : { tab: key }) }}
+                search={search(key, page)}
                 resetScroll={false}
                 replace
                 data-on={tab === key || undefined}
@@ -164,6 +232,46 @@ export function HomeScreen({ home, lang, tab }: { home: Home; lang: Language; ta
         </div>
         {cards.length ? <CardGrid cards={cards} /> : <p className="gb-empty">{EMPTY_TAB[tab]}</p>}
       </section>
+
+      {all && all.total > 0 && (
+        <section className="gb-section" id="all-articles" aria-labelledby="all-articles-title">
+          <h2 className="gb-h2" id="all-articles-title">
+            All Articles
+          </h2>
+          {all.items.length ? (
+            <CardGrid cards={all.items} />
+          ) : (
+            <p className="gb-empty">There are no articles on this page.</p>
+          )}
+          {pages > 1 && (
+            <nav className="gb-pager" aria-label="All articles pages">
+              {page > 1 && (
+                <Link
+                  to="/blog"
+                  search={search(tab, page - 1)}
+                  hash="all-articles"
+                  className="gb-button"
+                >
+                  Newer
+                </Link>
+              )}
+              <span className="gb-small">
+                Page {page} of {pages}
+              </span>
+              {page < pages && (
+                <Link
+                  to="/blog"
+                  search={search(tab, page + 1)}
+                  hash="all-articles"
+                  className="gb-button"
+                >
+                  Older
+                </Link>
+              )}
+            </nav>
+          )}
+        </section>
+      )}
 
       <AboutCard />
       <SubscribeForm key={lang} lang={lang} source={{ type: "home" }} />
