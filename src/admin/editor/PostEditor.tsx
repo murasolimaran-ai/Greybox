@@ -9,6 +9,7 @@ import { AssetDetails, assetThumb, MediaPicker } from "@/admin/media/MediaPicker
 import { is16x9 } from "@/blog/utils/ratio";
 import type { Taxonomy } from "@/admin/screens/TaxonomyScreens";
 import { autosavePost, type PostInput } from "@/admin/server/admin.functions";
+import { syncAlts } from "@/admin/server/media.functions";
 import { LANGUAGE_NAMES, type Asset, type Language } from "@/blog/types";
 import { formatDateTime } from "@/blog/utils/date";
 import { mediaUrl } from "@/blog/utils/media";
@@ -16,6 +17,7 @@ import { slugify, SLUG_PATTERN } from "@/blog/utils/slug";
 import { MAX_TAGS } from "@/blog/utils/tags";
 import { SITE_URL } from "@/lib/seo";
 import { CodeEditor } from "./CodeEditor";
+import { ArticleImages } from "./ArticleImages";
 import { Preview } from "./Preview";
 import { TagInput } from "./TagInput";
 import { UploadStep } from "./UploadStep";
@@ -315,6 +317,9 @@ export function PostEditor({
     work(async () => {
       // Everything typed is stored first, so exactly this draft is published.
       await flush();
+      if (action === "publish" || action === "schedule") {
+        await syncAlts({ data: { translationId: id, sourceHtml: form.sourceHtml } });
+      }
       await callAdmin("admin_publish", {
         p_id: id,
         p_action: action,
@@ -828,6 +833,15 @@ export function PostEditor({
           )}
           {mode === "preview" && (
             <Preview title={form.title} sourceHtml={form.sourceHtml} sourceCss={form.sourceCss} />
+          )}
+          {mode !== "preview" && (
+            <ArticleImages
+              html={form.sourceHtml}
+              onChange={(sourceHtml) => {
+                set({ sourceHtml });
+                setEditorKey((k) => k + 1);
+              }}
+            />
           )}
         </div>
       )}

@@ -3,13 +3,11 @@ import { createBrowserClient } from "@supabase/ssr";
 
 import { callAdmin } from "@/admin/components/api";
 import { extension, LIMITS, MIME_TYPES } from "@/admin/editor/package-assets";
+import { processImage, replaceAsset, type Uploaded } from "@/admin/server/media.functions";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/blog/config/env";
 import type { Asset } from "@/blog/types";
 
 export const browserClient = () => createBrowserClient(SUPABASE_URL, SUPABASE_KEY);
-
-const WIDTHS = [480, 960, 1600];
-const RASTER = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const safeName = (name: string) => {
   const ext = extension(name);
@@ -29,31 +27,57 @@ async function put(bucket: string, path: string, body: Blob, type: string) {
   if (error) throw new Error(`Upload failed: ${error.message}`);
 }
 
-/** WebP copies at smaller widths, so phones do not download the original. */
-async function resize(file: Blob, folder: string) {
-  const bitmap = await createImageBitmap(file);
-  const size = { width: bitmap.width, height: bitmap.height };
-  const widths = [...new Set(WIDTHS.map((w) => Math.min(w, bitmap.width)))];
-  const variants: { w: number; path: string }[] = [];
-  for (const w of widths) {
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = Math.round((bitmap.height * w) / bitmap.width);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/webp", 0.82));
-    if (blob?.type !== "image/webp") break;
-    const path = `${folder}/w${w}.webp`;
-    await put("blog-media", path, blob, "image/webp");
-    variants.push({ w, path });
-  }
-  bitmap.close();
-  return { ...size, variants };
+const size = (bytes: number) =>
+  bytes < 1_048_576 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1_048_576).toFixed(1)} MB`;
+
+/** "photo.png: 2.1 MB → 340 KB (84% smaller)", or "" when nothing was converted. */
+export function savingText(name: string, asset: Uploaded) {
+  const { originalBytes: from, bytes: to } = asset;
+  if (!from || !to) return "";
+  const percent = Math.round((1 - to / from) * 100);
+  const result = percent > 0 ? `${percent}% smaller` : "it was already small";
+  return `${name}: ${size(from)} → ${size(to)} (${result})`;
 }
 
-export async function uploadMedia(file: Blob, name: string, postId: string | null = null) {
+/** The server's image library cannot read BMP, so the browser makes it a PNG. */
+async function fromBitmap(file: Blob) {
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  const png = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
+  if (!png) throw new Error("This BMP file could not be read.");
+  return png;
+}
+
+/** Pictures go to a private waiting area, and the server turns them into WebP. */
+async function uploadPicture(file: Blob, name: string, postId: string | null) {
+  let ext = extension(name);
+  let body = file;
+  if (ext === "bmp") {
+    body = await fromBitmap(file);
+    ext = "png";
+  }
+  if (body.size > LIMITS.fileBytes) throw new Error(`${name} is larger than 10 MB`);
+  const holding = `incoming/${crypto.randomUUID()}.${ext}`;
+  await put("blog-assets", holding, body, MIME_TYPES[ext]!);
+  return processImage({ data: { holding, name, postId } });
+}
+
+export async function uploadMedia(
+  file: Blob,
+  name: string,
+  postId: string | null = null,
+): Promise<Uploaded> {
+  if (/^hei[cf]$/.test(extension(name))) {
+    throw new Error(`${name}: HEIC (iPhone) photos are not supported. Save it as JPG first.`);
+  }
   const type = MIME_TYPES[extension(name)];
   if (!type) throw new Error(`${name}: this file type is not supported`);
   if (file.size > LIMITS.fileBytes) throw new Error(`${name} is larger than 10 MB`);
+  if (type.startsWith("image/")) return uploadPicture(file, name, postId);
 
   // The same file again returns the stored copy instead of a second upload.
   const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
@@ -67,11 +91,8 @@ export async function uploadMedia(file: Blob, name: string, postId: string | nul
   const path = `${folder}/${safeName(name)}`;
   await put("blog-media", path, file, type);
 
-  let image: { width?: number; height?: number; variants?: { w: number; path: string }[] } = {};
-  if (RASTER.has(type)) image = await resize(file, folder);
-
   return callAdmin<Asset>("admin_save_asset", {
-    p: { postId, path, mime: type, sizeBytes: file.size, filename: name, contentHash, ...image },
+    p: { postId, path, mime: type, sizeBytes: file.size, filename: name, contentHash },
   });
 }
 
@@ -88,8 +109,7 @@ export async function keepOriginal(file: File) {
 export async function replaceMedia(id: string, file: File) {
   const asset = await uploadMedia(file, file.name);
   if (asset.id === id) throw new Error("That is the same file.");
-  const paths = await callAdmin<string[]>("admin_replace_asset", { p_old: id, p_new: asset.id });
-  if (paths.length) await browserClient().storage.from("blog-media").remove(paths);
+  await replaceAsset({ data: { oldId: id, newId: asset.id } });
 }
 
 export async function deleteMedia(id: string) {

@@ -23,6 +23,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminPanelRouteImport } from './routes/admin._panel'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminRegisterRouteImport } from './routes/admin.register'
+import { Route as ApiImageHealthRouteImport } from './routes/api.image-health'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as BlogAboutRouteImport } from './routes/blog.about'
@@ -132,6 +133,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
 const AdminRegisterRoute = AdminRegisterRouteImport.update({
   id: '/admin/register',
   path: '/admin/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiImageHealthRoute = ApiImageHealthRouteImport.update({
+  id: '/api/image-health',
+  path: '/api/image-health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -352,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminPanelRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/admin/register': typeof AdminRegisterRoute
+  '/api/image-health': typeof ApiImageHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/about': typeof BlogAboutRoute
   '/blog/categories': typeof BlogCategoriesRoute
@@ -407,6 +414,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/register': typeof AdminRegisterRoute
+  '/api/image-health': typeof ApiImageHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/about': typeof BlogAboutRoute
   '/blog/categories': typeof BlogCategoriesRoute
@@ -463,6 +471,7 @@ export interface FileRoutesById {
   '/admin/_panel': typeof AdminPanelRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/admin/register': typeof AdminRegisterRoute
+  '/api/image-health': typeof ApiImageHealthRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/about': typeof BlogAboutRoute
   '/blog/categories': typeof BlogCategoriesRoute
@@ -521,6 +530,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/login'
     | '/admin/register'
+    | '/api/image-health'
     | '/blog/$slug'
     | '/blog/about'
     | '/blog/categories'
@@ -576,6 +586,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/login'
     | '/admin/register'
+    | '/api/image-health'
     | '/blog/$slug'
     | '/blog/about'
     | '/blog/categories'
@@ -631,6 +642,7 @@ export interface FileRouteTypes {
     | '/admin/_panel'
     | '/admin/login'
     | '/admin/register'
+    | '/api/image-health'
     | '/blog/$slug'
     | '/blog/about'
     | '/blog/categories'
@@ -688,6 +700,7 @@ export interface RootRouteChildren {
   AdminPanelRoute: typeof AdminPanelRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
   AdminRegisterRoute: typeof AdminRegisterRoute
+  ApiImageHealthRoute: typeof ApiImageHealthRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -794,6 +807,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/register'
       fullPath: '/admin/register'
       preLoaderRoute: typeof AdminRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/image-health': {
+      id: '/api/image-health'
+      path: '/api/image-health'
+      fullPath: '/api/image-health'
+      preLoaderRoute: typeof ApiImageHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -1181,6 +1201,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminPanelRoute: AdminPanelRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
   AdminRegisterRoute: AdminRegisterRoute,
+  ApiImageHealthRoute: ApiImageHealthRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   AdminIndexRoute: AdminIndexRoute,

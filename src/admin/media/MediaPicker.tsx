@@ -5,12 +5,15 @@ import { errorText, useAdmin } from "@/admin/components/api";
 import { Dialog, ErrorBox, Field, Load } from "@/admin/components/ui";
 import type { Asset } from "@/blog/types";
 import { mediaUrl } from "@/blog/utils/media";
-import { uploadMedia } from "./storage";
+import { saveAssetDetails } from "@/admin/server/media.functions";
+import { savingText, uploadMedia } from "./storage";
 
 export type LibraryAsset = Asset & {
   mime: string;
   sizeBytes: number;
   filename: string;
+  originalMime: string | null;
+  originalBytes: number | null;
   createdAt: string;
   usage: { kind: string; id: string | null; title: string }[];
 };
@@ -29,6 +32,7 @@ export function MediaGrid({
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
   const client = useQueryClient();
   const query = useAdmin<{ total: number; items: LibraryAsset[] }>("admin_media", {
     p: { q, page },
@@ -37,8 +41,13 @@ export function MediaGrid({
   const upload = async (files: FileList | null) => {
     setBusy(true);
     setError("");
+    setNote("");
     try {
-      for (const file of files ?? []) await uploadMedia(file, file.name, postId);
+      const savings: string[] = [];
+      for (const file of files ?? []) {
+        savings.push(savingText(file.name, await uploadMedia(file, file.name, postId)));
+      }
+      setNote(savings.filter(Boolean).join(" · "));
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -63,13 +72,13 @@ export function MediaGrid({
           }}
         />
         <label className="ga-btn ga-primary">
-          {busy ? "Uploading…" : "Upload files"}
+          {busy ? "Uploading and converting…" : "Upload files"}
           <input
             type="file"
             multiple
             hidden
             disabled={busy}
-            accept="image/*,video/mp4,video/webm,audio/mpeg,.pdf,.woff,.woff2,.ttf,.otf"
+            accept="image/*,.heic,.heif,video/mp4,video/webm,audio/mpeg,.pdf,.woff,.woff2,.ttf,.otf"
             onChange={(e) => {
               void upload(e.target.files);
               e.target.value = "";
@@ -78,6 +87,11 @@ export function MediaGrid({
         </label>
       </div>
       <ErrorBox error={error} />
+      {note && (
+        <p className="ga-info" role="status">
+          {note}
+        </p>
+      )}
       <Load query={query}>
         {({ items, total }) => (
           <>
@@ -129,19 +143,27 @@ export function MediaGrid({
 export function AssetDetails({
   asset,
   onSaved,
+  warning = "",
 }: {
   asset: Asset;
   onSaved: (asset: Asset) => void;
+  /** Asked before an alt text change that visitors see at once. */
+  warning?: string;
 }) {
+  const [savedAlt, setSavedAlt] = useState(asset.alt);
   const [form, setForm] = useState(asset);
   const [message, setMessage] = useState("");
   const client = useQueryClient();
   const set = (patch: Partial<Asset>) => setForm({ ...form, ...patch });
 
   const save = async () => {
+    if (warning && form.alt !== savedAlt && !confirm(warning)) return;
     try {
-      const { callAdmin } = await import("@/admin/components/api");
-      const saved = await callAdmin<Asset>("admin_save_asset", { p: form });
+      const { id, alt, caption, credit, focalX, focalY } = form;
+      const saved = await saveAssetDetails({
+        data: { id, alt, caption, credit, focalX: Number(focalX), focalY: Number(focalY) },
+      });
+      setSavedAlt(saved.alt);
       onSaved(saved);
       setMessage("Saved");
       void client.invalidateQueries({ queryKey: ["admin", "admin_media"] });

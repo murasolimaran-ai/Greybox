@@ -4,8 +4,9 @@ import { useState } from "react";
 
 import { errorText, useAdmin } from "@/admin/components/api";
 import { Dialog, ErrorBox, Load, PageHead, Pager } from "@/admin/components/ui";
+import { ArticleAlts, QualitySetting, RenameFile } from "@/admin/media/LibraryTools";
 import { AssetDetails, assetThumb, type LibraryAsset } from "@/admin/media/MediaPicker";
-import { deleteMedia, replaceMedia, uploadMedia } from "@/admin/media/storage";
+import { deleteMedia, replaceMedia, savingText, uploadMedia } from "@/admin/media/storage";
 import { formatDate } from "@/blog/utils/date";
 import { mediaUrl } from "@/blog/utils/media";
 
@@ -18,7 +19,7 @@ const ROLES: Record<string, string> = {
   category: "Category image",
 };
 
-const ACCEPT = "image/*,video/mp4,video/webm,audio/mpeg,.pdf,.woff,.woff2,.ttf,.otf";
+const ACCEPT = "image/*,.heic,.heif,video/mp4,video/webm,audio/mpeg,.pdf,.woff,.woff2,.ttf,.otf";
 
 const size = (bytes: number) =>
   bytes < 1_048_576 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1_048_576).toFixed(1)} MB`;
@@ -67,6 +68,8 @@ export function MediaScreen() {
   const [asset, setAsset] = useState<LibraryAsset | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
+  const [published, setPublished] = useState(false);
   const client = useQueryClient();
   const query = useAdmin<{ total: number; items: LibraryAsset[] }>("admin_media", { p: filters });
   const filter = (patch: Partial<typeof filters>) => setFilters({ ...filters, page: 1, ...patch });
@@ -74,6 +77,7 @@ export function MediaScreen() {
   const work = async (task: () => Promise<void>) => {
     setBusy(true);
     setError("");
+    setNote("");
     try {
       await task();
     } catch (e) {
@@ -107,7 +111,11 @@ export function MediaScreen() {
       <PageHead title="Media library">
         {filePicker("Upload files", true, (files) =>
           work(async () => {
-            for (const file of files) await uploadMedia(file, file.name);
+            const savings: string[] = [];
+            for (const file of files) {
+              savings.push(savingText(file.name, await uploadMedia(file, file.name)));
+            }
+            setNote(savings.filter(Boolean).join(" · "));
           }),
         )}
       </PageHead>
@@ -148,6 +156,12 @@ export function MediaScreen() {
         </select>
       </div>
 
+      <QualitySetting />
+      {note && (
+        <p className="ga-info" role="status">
+          {note}
+        </p>
+      )}
       {!asset && <ErrorBox error={error} />}
       <Load query={query}>
         {({ items, total }) =>
@@ -175,6 +189,7 @@ export function MediaScreen() {
                           className="ga-file-link"
                           onClick={() => {
                             setError("");
+                            setPublished(false);
                             setAsset(a);
                           }}
                         >
@@ -216,7 +231,33 @@ export function MediaScreen() {
         <Dialog title={asset.filename} onClose={() => setAsset(null)}>
           <ErrorBox error={error} />
           <Preview asset={asset} />
-          <AssetDetails asset={asset} onSaved={() => {}} />
+          {asset.originalBytes ? (
+            <p className="ga-muted">
+              Converted from {asset.originalMime?.split("/")[1]}: {size(asset.originalBytes)} →{" "}
+              {size(asset.sizeBytes)}
+            </p>
+          ) : null}
+          <RenameFile
+            key={`name-${asset.id}-${asset.path}`}
+            asset={asset}
+            onRenamed={() => {
+              setAsset(null);
+              void client.invalidateQueries({ queryKey: ["admin"] });
+            }}
+          />
+          <AssetDetails
+            key={asset.id}
+            asset={asset}
+            onSaved={() => void client.invalidateQueries({ queryKey: ["admin", "asset-articles"] })}
+            warning={
+              published
+                ? "Published articles without their own alt text change at once. Continue?"
+                : ""
+            }
+          />
+          {asset.mime.startsWith("image/") && (
+            <ArticleAlts key={`alts-${asset.id}`} asset={asset} onPublished={setPublished} />
+          )}
           <p className="ga-muted" style={{ marginTop: 10 }}>
             {roles(asset)} · <UsedBy asset={asset} />
           </p>

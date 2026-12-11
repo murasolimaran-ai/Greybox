@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { processArticle } from "@/blog/server/sanitize";
+import { fillAlts, listImages, mediaPath, typedAlts } from "@/blog/utils/images";
 import { runAdmin as run } from "./run.server";
 
 // Only these database functions can be reached through adminCall. Each one also
@@ -60,6 +61,9 @@ const FUNCTIONS = [
   "admin_save_brand",
   "admin_category_icons",
   "admin_set_category_icon",
+  "admin_image_settings",
+  "admin_save_image_settings",
+  "admin_asset_alts",
 ] as const;
 
 export type AdminFunction = (typeof FUNCTIONS)[number];
@@ -114,9 +118,22 @@ export const autosavePost = createServerFn({ method: "POST" })
   .validator(saveSchema)
   .handler(async ({ data }) => {
     const { html, css, toc, readingMinutes } = processArticle(data.sourceHtml, data.sourceCss);
+
+    // Pictures without alt text show the one from the Media Library.
+    const paths = listImages(html).flatMap((image) => mediaPath(image.src) ?? []);
+    const contentHtml = paths.length
+      ? fillAlts(html, JSON.parse(await run("admin_asset_alts", { p_paths: paths })))
+      : html;
     const saved = await run("admin_autosave_post", {
-      p: { ...data, contentHtml: html, contentCss: css, toc, readingMinutes },
+      p: { ...data, contentHtml, contentCss: css, toc, readingMinutes },
     });
+    const typed = typedAlts(data.sourceHtml);
+    if (Object.keys(typed).length) {
+      // The draft is saved; a problem here must not report a failed save.
+      await run("admin_sync_alts", { p_translation: data.id, p_alts: typed, p_final: false }).catch(
+        () => {},
+      );
+    }
     return JSON.parse(saved) as Saved;
   });
 

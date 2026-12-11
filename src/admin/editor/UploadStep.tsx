@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { errorText } from "@/admin/components/api";
 import { ErrorBox, Field } from "@/admin/components/ui";
-import { keepOriginal, uploadMedia } from "@/admin/media/storage";
+import { keepOriginal, savingText, uploadMedia } from "@/admin/media/storage";
 import { mediaUrl } from "@/blog/utils/media";
 import {
   analyzePackage,
@@ -124,9 +124,10 @@ export function UploadStep({
     const urls = new Map<string, string>();
     const uploaded = new Map<string, string>();
     const wanted = Object.entries(pack.mapping).filter(([, file]) => file);
+    const savings: string[] = [];
     let done = 0;
     for (const [ref, file] of wanted) {
-      setStatus(`Uploading ${++done} of ${wanted.length}…`);
+      setStatus(`Uploading and converting ${++done} of ${wanted.length}…`);
       if (!uploaded.has(file)) {
         const type = MIME_TYPES[extension(file)];
         if (!type) continue;
@@ -136,6 +137,7 @@ export function UploadStep({
           postId,
         );
         uploaded.set(file, mediaUrl(asset.path));
+        savings.push(savingText(baseName(file), asset));
       }
       urls.set(ref, uploaded.get(file)!);
     }
@@ -148,7 +150,9 @@ export function UploadStep({
     );
     onChange({ sourceHtml: result.html, sourceCss: result.css });
     setPack(null);
-    setStatus("Package imported. It is saved with the draft.");
+    setStatus(
+      ["Package imported. It is saved with the draft.", ...savings.filter(Boolean)].join(" · "),
+    );
   };
 
   const missing = pack ? pack.analysis.references.filter((r) => !pack.mapping[r.path]) : [];
@@ -179,14 +183,17 @@ export function UploadStep({
           "Upload images and media",
           async (files) => {
             let text = html;
+            const savings: string[] = [];
             for (const [i, file] of files.entries()) {
-              setStatus(`Uploading ${i + 1} of ${files.length}…`);
-              const url = mediaUrl((await uploadMedia(file, file.name, postId)).path);
+              setStatus(`Uploading and converting ${i + 1} of ${files.length}…`);
+              const asset = await uploadMedia(file, file.name, postId);
+              savings.push(savingText(file.name, asset));
+              const url = mediaUrl(asset.path);
               // Fill any reference to this file name that has no path of its own.
               text = text.split(`src="${file.name}"`).join(`src="${url}"`);
             }
             onChange({ sourceHtml: text });
-            setStatus("Uploaded to the media library.");
+            setStatus(["Uploaded to the media library.", ...savings.filter(Boolean)].join(" · "));
           },
           true,
         )}
