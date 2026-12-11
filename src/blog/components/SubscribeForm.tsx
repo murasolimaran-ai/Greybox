@@ -1,3 +1,4 @@
+import { Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { CONSENT } from "@/blog/config/consent";
@@ -9,9 +10,27 @@ type Source =
   | { type: "article"; translationId: string }
   | { type: "category"; categorySlug: string };
 
+const TEXT = {
+  en: {
+    title: "Stay Updated with GreyBox Blog",
+    lead: "Get the latest articles on AI, development and tutorials directly in your inbox.",
+    name: "Name (optional)",
+    email: "Enter your email address",
+    send: "Subscribe",
+  },
+  tl: {
+    title: "GreyBox Blog updates-a miss pannaadheenga",
+    lead: "Pudhu AI, development, tutorial articles-a direct-a unga inbox-la vaangunga.",
+    name: "Peyar (optional)",
+    email: "Unga email address",
+    send: "Subscribe",
+  },
+};
+
 export function SubscribeForm({ lang, source }: { lang: Language; source: Source }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const text = TEXT[lang];
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -41,36 +60,38 @@ export function SubscribeForm({ lang, source }: { lang: Language; source: Source
   };
 
   return (
-    <section className="gb-section gb-panel" aria-label="Subscribe">
-      <h2 className="gb-h2">Get new articles</h2>
+    <section className="gb-news gb-section" id="subscribe" aria-label="Subscribe">
+      <span className="gb-news-icon">
+        <Mail size={22} aria-hidden />
+      </span>
+      <div className="gb-news-text">
+        <h2>{text.title}</h2>
+        <p>{text.lead}</p>
+      </div>
       <form onSubmit={submit} className="gb-subscribe">
         <input
-          className="gb-input"
           name="name"
           maxLength={80}
           autoComplete="name"
-          placeholder="Name (optional)"
-          aria-label="Name (optional)"
+          placeholder={text.name}
+          aria-label={text.name}
         />
         <input
-          className="gb-input"
           type="email"
           name="email"
           required
           maxLength={200}
           autoComplete="email"
-          placeholder="you@example.com"
-          aria-label="Email address"
+          placeholder={text.email}
+          aria-label={text.email}
         />
         <input className="gb-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden />
         <button className="gb-button gb-button-primary" disabled={busy}>
-          {busy ? "Sending…" : "Subscribe"}
+          {busy ? "Sending…" : text.send}
         </button>
       </form>
-      <p className="gb-meta" style={{ marginTop: 10 }}>
-        {CONSENT.text}
-      </p>
-      <p role="status" style={{ marginTop: 8, fontWeight: 600 }}>
+      <p className="gb-news-small">{CONSENT.text}</p>
+      <p role="status" className="gb-news-status">
         {message}
       </p>
     </section>

@@ -15,6 +15,7 @@ type Profile = {
   userId: string;
   mobile: string;
   bio: string;
+  title: string;
   photoPath: string | null;
 };
 
@@ -69,6 +70,14 @@ function ProfileForm({ initial }: { initial: Profile }) {
           />
         </Field>
       </div>
+      <Field label="Professional title" hint="For example “Founder, GreyBox Technologies”">
+        <input
+          className="ga-input"
+          maxLength={100}
+          value={form.title}
+          onChange={(e) => set({ title: e.target.value })}
+        />
+      </Field>
       <Field label="Short bio" hint="Shown on the blog">
         <textarea
           className="ga-input"
@@ -148,7 +157,6 @@ export function ProfileScreen() {
 type Settings = {
   general: { featuredPostId?: string; about?: string };
   ads: { config: AdConfig } | null;
-  featuredOptions: { groupId: string; title: string }[];
 };
 
 type AdConfig = {
@@ -192,20 +200,6 @@ function SettingsForm({ initial }: { initial: Settings }) {
       {note}
       <section className="ga-card">
         <h2>Blog</h2>
-        <Field label="Featured article" hint="Leave on “Latest” to feature the newest article">
-          <select
-            className="ga-input"
-            value={general.featuredPostId ?? ""}
-            onChange={(e) => setGeneral({ ...general, featuredPostId: e.target.value })}
-          >
-            <option value="">Latest</option>
-            {initial.featuredOptions.map((o) => (
-              <option key={o.groupId} value={o.groupId}>
-                {o.title}
-              </option>
-            ))}
-          </select>
-        </Field>
         <Field label="About page text">
           <textarea
             className="ga-input"

@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 
 import { callAdmin, errorText, useAdmin } from "@/admin/components/api";
 import { Dialog, ErrorBox, Field, Load, PageHead, Status } from "@/admin/components/ui";
+import { CropDialog } from "@/admin/media/CropDialog";
 import { AssetDetails, assetThumb, MediaPicker } from "@/admin/media/MediaPicker";
+import { is16x9 } from "@/blog/utils/ratio";
 import type { Taxonomy } from "@/admin/screens/TaxonomyScreens";
 import { savePost, type PostInput } from "@/admin/server/admin.functions";
 import { LANGUAGE_NAMES, type Asset, type Language } from "@/blog/types";
@@ -106,6 +108,7 @@ export function PostEditor({
   const [mode, setMode] = useState<"code" | "visual" | "preview">("code");
   const [picking, setPicking] = useState<Role | "inline" | null>(null);
   const [align, setAlign] = useState("");
+  const [cropping, setCropping] = useState<"featured" | "thumbnail" | null>(null);
   const [confirming, setConfirming] = useState<"publish" | "schedule" | null>(null);
   const [when, setWhen] = useState("");
   const [editorKey, setEditorKey] = useState(0);
@@ -217,6 +220,11 @@ export function PostEditor({
     [`Language: ${LANGUAGE_NAMES[form.language]}`, true, true],
     ["Content", Boolean(form.sourceHtml.trim()), true],
     ["Featured image", Boolean(form.featuredAssetId), false],
+    [
+      "Featured and thumbnail images are 16:9",
+      [form.featured, form.thumbnail].every((a) => !a || is16x9(a.width, a.height)),
+      true,
+    ],
     ["Featured image alt text", !form.featured || Boolean(form.featured.alt), false],
     ["No missing files", !/<img[^>]+src="(?!https?:|\/)[^"]/i.test(form.sourceHtml), false],
     ["Short description", Boolean(form.summary.trim()), false],
@@ -251,6 +259,14 @@ export function PostEditor({
             style={{ maxHeight: 140, marginBottom: 10 }}
           />
         </>
+      )}
+      {role !== "og" && form[role] && !is16x9(form[role].width, form[role].height) && (
+        <p className="ga-alert ga-warn">
+          This image is not 16:9, so the article cannot be published with it.{" "}
+          <button type="button" className="ga-btn ga-small" onClick={() => setCropping(role)}>
+            Crop to 16:9
+          </button>
+        </p>
       )}
       <div className="ga-actions">
         <button type="button" className="ga-btn" onClick={() => setPicking(role)}>
@@ -881,7 +897,24 @@ export function PostEditor({
           onPick={(asset) => {
             if (picking === "inline") insertImage(asset);
             else set({ [picking]: asset, [`${picking}AssetId`]: asset.id });
+            if (
+              (picking === "featured" || picking === "thumbnail") &&
+              !is16x9(asset.width, asset.height)
+            ) {
+              setCropping(picking);
+            }
             setPicking(null);
+          }}
+        />
+      )}
+      {cropping && form[cropping] && (
+        <CropDialog
+          asset={form[cropping]}
+          postId={form.groupId}
+          onClose={() => setCropping(null)}
+          onDone={(asset) => {
+            set({ [cropping]: asset, [`${cropping}AssetId`]: asset.id });
+            setCropping(null);
           }}
         />
       )}

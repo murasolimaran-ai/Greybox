@@ -1,9 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
 import { callAdmin, errorText, useAdmin } from "@/admin/components/api";
 import { Dialog, ErrorBox, Field, Load, PageHead } from "@/admin/components/ui";
 import { MediaPicker } from "@/admin/media/MediaPicker";
+import { CATEGORY_ICONS, CategoryIcon } from "@/blog/components/icons";
 import { mediaUrl } from "@/blog/utils/media";
 import { slugify } from "@/blog/utils/slug";
 
@@ -57,6 +59,8 @@ function useAction() {
 
 export function CategoriesScreen() {
   const query = useAdmin<Taxonomy>("admin_taxonomy");
+  const icons = useAdmin<Record<string, string>>("admin_category_icons");
+  const [icon, setIcon] = useState("");
   const [form, setForm] = useState<typeof EMPTY | null>(null);
   const [removing, setRemoving] = useState<CategoryRow | null>(null);
   const [reassign, setReassign] = useState("");
@@ -66,7 +70,11 @@ export function CategoriesScreen() {
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    if (await run(() => callAdmin("admin_save_category", { p: form }))) setForm(null);
+    const saved = await run(async () => {
+      const id = await callAdmin<string>("admin_save_category", { p: form });
+      await callAdmin("admin_set_category_icon", { p_id: id, p_icon: icon });
+    });
+    if (saved) setForm(null);
   };
 
   const text = (key: "name" | "slug" | "shortCode" | "seoTitle", label: string, max: number) => (
@@ -90,7 +98,14 @@ export function CategoriesScreen() {
   return (
     <>
       <PageHead title="Categories">
-        <button type="button" className="ga-btn ga-primary" onClick={() => setForm(EMPTY)}>
+        <button
+          type="button"
+          className="ga-btn ga-primary"
+          onClick={() => {
+            setIcon("folder");
+            setForm(EMPTY);
+          }}
+        >
           New category
         </button>
       </PageHead>
@@ -115,7 +130,9 @@ export function CategoriesScreen() {
                     <td data-label="Order">{c.displayOrder}</td>
                     <td data-label="Name">
                       <div>
-                        <strong>{c.name}</strong>
+                        <strong className="ga-with-icon">
+                          <CategoryIcon name={icons.data?.[c.id] ?? ""} size={16} /> {c.name}
+                        </strong>
                         <div className="ga-muted">
                           /blog/category/{c.slug}
                           {c.parentId &&
@@ -131,10 +148,20 @@ export function CategoriesScreen() {
                         <button
                           type="button"
                           className="ga-btn ga-small"
-                          onClick={() => setForm(c)}
+                          onClick={() => {
+                            setIcon(icons.data?.[c.id] || "folder");
+                            setForm(c);
+                          }}
                         >
                           Edit
                         </button>
+                        <Link
+                          to="/admin/pins"
+                          search={{ category: c.id }}
+                          className="ga-btn ga-small"
+                        >
+                          Pins
+                        </Link>
                         <button
                           type="button"
                           className="ga-btn ga-small ga-danger"
@@ -179,6 +206,21 @@ export function CategoriesScreen() {
                     ))}
                 </select>
               </Field>
+            </div>
+            <p className="ga-label">Icon</p>
+            <div className="ga-icons" role="group" aria-label="Icon">
+              {Object.keys(CATEGORY_ICONS).map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  className="ga-icon-btn"
+                  aria-label={name}
+                  aria-pressed={icon === name}
+                  onClick={() => setIcon(name)}
+                >
+                  <CategoryIcon name={name} />
+                </button>
+              ))}
             </div>
             <Field label="Description">
               <textarea

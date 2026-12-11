@@ -10,7 +10,15 @@ import {
 import { z } from "zod";
 
 import { isConfigured } from "@/blog/config/env";
-import type { Article, ArticleList, Category, Home, Language } from "@/blog/types";
+import type {
+  Article,
+  ArticleList,
+  Category,
+  CategoryPage,
+  Home,
+  Language,
+  Site,
+} from "@/blog/types";
 import { CONSENT } from "@/blog/config/consent";
 import { serverEnv } from "./env.server";
 import { publicClient, secretClient } from "./supabase.server";
@@ -52,6 +60,42 @@ export const getList = createServerFn({ method: "GET" })
       read<Category[]>("blog_categories", { p_lang: data.lang }),
     ]);
     return list && categories ? { ...list, categories } : null;
+  });
+
+export const getSite = createServerFn({ method: "GET" })
+  .validator(z.object({ lang: language }))
+  .handler(({ data }) => read<Site>("blog_site", { p_lang: data.lang }));
+
+export const getCategory = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      lang: language,
+      slug: z.string().max(120),
+      sort: z.enum(["all", "latest", "popular"]),
+      page: z.number().int().min(1).max(500),
+    }),
+  )
+  .handler(async ({ data }): Promise<CategoryPage | null | "unavailable"> => {
+    if (!isConfigured) return "unavailable";
+    const { data: page, error } = await publicClient().rpc("blog_category", {
+      p_lang: data.lang,
+      p_slug: data.slug,
+      p_sort: data.sort,
+      p_page: data.page,
+    });
+    return error ? "unavailable" : (page as CategoryPage | null);
+  });
+
+/** Titles offered while the reader types in the search box. */
+export const getSuggestions = createServerFn({ method: "GET" })
+  .validator(z.object({ lang: language, q: z.string().trim().min(2).max(100) }))
+  .handler(async ({ data }) => {
+    const found = await read<ArticleList>("blog_list", {
+      p_lang: data.lang,
+      p_q: data.q,
+      p_size: 5,
+    });
+    return (found?.items ?? []).map((a) => ({ slug: a.slug, title: a.title }));
   });
 
 export type ArticleResult =
@@ -131,7 +175,11 @@ export const openArticle = createServerFn({ method: "POST" })
     const who = reader();
     if (!who || !(await allowed(who.client, `view:${who.ipHash}`, 120, 600))) return null;
     const agent = getRequestHeader("user-agent") ?? "";
-    if (!/bot|crawl|spider|preview|headless/i.test(agent)) {
+    if (
+      !/bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|curl|wget|python-requests/i.test(
+        agent,
+      )
+    ) {
       await who.client.rpc("record_view", { p_translation: data.id, p_hash: who.hash });
     }
     const { data: state } = await who.client.rpc("like_article", {

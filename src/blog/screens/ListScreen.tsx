@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { CardGrid } from "@/blog/components/ArticleCard";
 import { SubscribeForm } from "@/blog/components/SubscribeForm";
-import { BlogLayout } from "@/blog/layouts/BlogLayout";
+import { BlogLayout, langSearch } from "@/blog/layouts/BlogLayout";
 import { LANGUAGE_NAMES, type ArticleList, type Category, type Language } from "@/blog/types";
 
 export type ListSearch = { q?: string; page?: number };
@@ -19,12 +19,10 @@ export function ListScreen({
   data,
   lang,
   search,
-  category,
 }: {
   data: ArticleList & { categories: Category[] };
   lang: Language;
   search: ListSearch;
-  category?: Category | undefined;
 }) {
   const page = search.page ?? 1;
   const pages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
@@ -35,26 +33,24 @@ export function ListScreen({
 
   return (
     <BlogLayout lang={lang} q={search.q ?? ""}>
-      <h1 className="gb-h1">{category ? category.name : `${LANGUAGE_NAMES[lang]} articles`}</h1>
+      <h1 className="gb-h1">{`${LANGUAGE_NAMES[lang]} articles`}</h1>
       <p className="gb-lead">
-        {category?.description ? `${category.description} ` : ""}
         {data.total} {data.total === 1 ? "article" : "articles"}
         {search.q ? ` matching “${search.q}”` : ""}
       </p>
 
       <nav className="gb-chips" aria-label="Filter by category" style={{ marginBlock: 24 }}>
-        <Link to={`/blog/${lang}`} aria-current={!category}>
+        <Link to={`/blog/${lang}`} data-on>
           All
         </Link>
         {data.categories
-          .filter((c) => c.count > 0 || c.slug === category?.slug)
+          .filter((c) => c.count > 0)
           .map((c) => (
             <Link
               key={c.slug}
               to="/blog/category/$slug"
               params={{ slug: c.slug }}
-              search={lang === "en" ? {} : { lang }}
-              aria-current={c.slug === category?.slug}
+              search={langSearch(lang)}
             >
               {c.name}
             </Link>
@@ -79,7 +75,7 @@ export function ListScreen({
               Newer
             </Link>
           )}
-          <span className="gb-meta">
+          <span className="gb-small">
             Page {page} of {pages}
           </span>
           {page < pages && (
@@ -90,11 +86,7 @@ export function ListScreen({
         </nav>
       )}
 
-      <SubscribeForm
-        key={`${lang}-${category?.slug ?? ""}`}
-        lang={lang}
-        source={category ? { type: "category", categorySlug: category.slug } : { type: "language" }}
-      />
+      <SubscribeForm key={lang} lang={lang} source={{ type: "language" }} />
     </BlogLayout>
   );
 }

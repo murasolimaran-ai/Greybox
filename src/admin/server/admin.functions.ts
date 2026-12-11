@@ -49,6 +49,17 @@ const FUNCTIONS = [
   "admin_audience_count",
   "admin_campaigns",
   "admin_campaign",
+  "admin_homepage",
+  "admin_save_homepage",
+  "admin_category_pins",
+  "admin_save_category_pins",
+  "admin_ranking",
+  "admin_save_ranking",
+  "admin_refresh_rankings",
+  "admin_brand",
+  "admin_save_brand",
+  "admin_category_icons",
+  "admin_set_category_icon",
 ] as const;
 
 export type AdminFunction = (typeof FUNCTIONS)[number];

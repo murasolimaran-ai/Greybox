@@ -1,10 +1,29 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { Link, useMatch } from "@tanstack/react-router";
+import { ChevronDown, Menu, X } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 
-import { LANGUAGES, LANGUAGE_NAMES, type Language } from "@/blog/types";
+import { HeaderSearch } from "@/blog/components/HeaderSearch";
+import { CategoryIcon } from "@/blog/components/icons";
+import { SocialLinks, TopBar } from "@/blog/components/TopBar";
+import { LANGUAGES, LANGUAGE_NAMES, type Language, type Site } from "@/blog/types";
 
 type Translation = { language: Language; slug: string };
+
+const EMPTY: Site = {
+  brand: {},
+  about: null,
+  author: null,
+  articleCount: 0,
+  topCategories: [],
+  categories: [],
+};
+
+export function useSite(): Site {
+  const match = useMatch({ from: "/blog", shouldThrow: false });
+  return match?.loaderData?.site ?? EMPTY;
+}
+
+export const langSearch = (lang: Language) => (lang === "tl" ? { lang: "tl" as const } : {});
 
 export function BlogLayout({
   lang,
@@ -20,12 +39,18 @@ export function BlogLayout({
 }) {
   const [open, setOpen] = useState(false);
   const [missing, setMissing] = useState<Language | null>(null);
-  const navigate = useNavigate();
+  const menu = useRef<HTMLDetailsElement>(null);
+  const site = useSite();
+  const company = site.brand.companyName || "GreyBox Technologies";
+  const withArticles = site.categories.filter((c) => c.count > 0);
+  // The admin's choice, or else the categories with the most articles.
+  const footerCategories = site.topCategories.length
+    ? site.topCategories
+    : [...withArticles].sort((a, b) => b.count - a.count).slice(0, 5);
 
-  const search = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const value = String(new FormData(event.currentTarget).get("q") ?? "").trim();
-    void navigate({ to: `/blog/${lang}`, search: value ? { q: value } : {} });
+  const close = () => {
+    setOpen(false);
+    if (menu.current) menu.current.open = false;
   };
 
   return (
@@ -33,13 +58,14 @@ export function BlogLayout({
       <a href="#gb-content" className="gb-skip">
         Skip to content
       </a>
+      <TopBar brand={site.brand} />
       <header className="gb-header">
         <div className="gb-wrap gb-bar">
-          <Link to="/blog" className="gb-brand">
-            <img src="/greybox-logo.png" alt="" width="34" height="34" />
-            <span>
+          <Link to="/blog" search={langSearch(lang)} className="gb-brand" onClick={close}>
+            <strong>
               GreyBox <span>Blog</span>
-            </span>
+            </strong>
+            <small>Tech • AI • Development • Insights</small>
           </Link>
           <button
             type="button"
@@ -51,29 +77,33 @@ export function BlogLayout({
             {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
           <nav className="gb-nav" data-open={open} aria-label="Blog">
-            <Link to={`/blog/${lang}`} onClick={() => setOpen(false)}>
-              Articles
-            </Link>
-            <Link to="/blog" hash="categories" onClick={() => setOpen(false)}>
-              Categories
-            </Link>
-            <Link to="/blog/about" onClick={() => setOpen(false)}>
+            <details className="gb-drop" ref={menu}>
+              <summary>
+                Categories <ChevronDown size={15} aria-hidden />
+              </summary>
+              <div>
+                {withArticles.map((c) => (
+                  <Link
+                    key={c.slug}
+                    to="/blog/category/$slug"
+                    params={{ slug: c.slug }}
+                    search={langSearch(lang)}
+                    onClick={close}
+                  >
+                    <CategoryIcon name={c.icon} size={16} /> {c.name}
+                  </Link>
+                ))}
+                <Link to="/blog/categories" search={langSearch(lang)} onClick={close}>
+                  View all categories
+                </Link>
+              </div>
+            </details>
+            <Link to="/blog/about" search={langSearch(lang)} onClick={close}>
               About
             </Link>
           </nav>
           <div className="gb-tools">
-            <form role="search" className="gb-search" onSubmit={search}>
-              <input
-                key={q}
-                className="gb-input"
-                type="search"
-                name="q"
-                defaultValue={q}
-                placeholder="Search articles"
-                aria-label="Search articles"
-                maxLength={100}
-              />
-            </form>
+            <HeaderSearch lang={lang} q={q} />
             <div className="gb-langs" role="group" aria-label="Language">
               {LANGUAGES.map((code) => {
                 const label = code.toUpperCase();
@@ -102,7 +132,12 @@ export function BlogLayout({
                     {label}
                   </Link>
                 ) : (
-                  <Link key={code} to={`/blog/${code}`} title={LANGUAGE_NAMES[code]}>
+                  <Link
+                    key={code}
+                    to="/blog"
+                    search={langSearch(code)}
+                    title={LANGUAGE_NAMES[code]}
+                  >
                     {label}
                   </Link>
                 );
@@ -124,15 +159,65 @@ export function BlogLayout({
       </main>
 
       <footer className="gb-footer">
-        <div className="gb-wrap">
-          <p>© GreyBox. Writing on web, software and technology.</p>
-          <nav aria-label="Blog footer">
-            <Link to="/blog/en">English</Link>
-            <Link to="/blog/tl">Tanglish</Link>
-            <Link to="/blog/about">About</Link>
-            <a href="/blog/rss.xml">RSS</a>
-            <a href="/">greybox.company</a>
+        <div className="gb-wrap gb-foot">
+          <div>
+            <p className="gb-foot-brand">
+              GreyBox <span>Blog</span>
+            </p>
+            <p>A {company} initiative. Writing on web, software and technology.</p>
+            <SocialLinks brand={site.brand} />
+          </div>
+          <nav aria-label="Explore">
+            <h2>Explore</h2>
+            <Link to={`/blog/${lang}`}>All Articles</Link>
+            <Link to="/blog" search={langSearch(lang)} hash="articles">
+              Latest
+            </Link>
+            <Link to="/blog" search={{ ...langSearch(lang), tab: "popular" }} hash="articles">
+              Popular
+            </Link>
+            <Link to="/blog" search={{ ...langSearch(lang), tab: "trending" }} hash="articles">
+              Trending
+            </Link>
+            <Link to="/blog/categories" search={langSearch(lang)}>
+              Categories
+            </Link>
           </nav>
+          {footerCategories.length > 0 && (
+            <nav aria-label="Categories">
+              <h2>Categories</h2>
+              {footerCategories.map((c) => (
+                <Link
+                  key={c.slug}
+                  to="/blog/category/$slug"
+                  params={{ slug: c.slug }}
+                  search={langSearch(lang)}
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </nav>
+          )}
+          <nav aria-label="Company">
+            <h2>Company</h2>
+            <a href={site.brand.websiteUrl || "/"}>{company}</a>
+            <Link to="/blog/about" search={langSearch(lang)}>
+              About GreyBox
+            </Link>
+            <a href="/services">Our Services</a>
+            <a href="/contact">Contact</a>
+            <a href="/privacy-policy">Privacy Policy</a>
+            <a href="/terms-and-conditions">Terms</a>
+          </nav>
+        </div>
+        <div className="gb-wrap gb-foot-end">
+          <span>
+            © {new Date().getFullYear()} {company}. All rights reserved.
+          </span>
+          <span>
+            <a href="/blog/rss.xml">RSS Feed</a>
+            <a href="/blog-sitemap.xml">Sitemap</a>
+          </span>
         </div>
       </footer>
     </div>

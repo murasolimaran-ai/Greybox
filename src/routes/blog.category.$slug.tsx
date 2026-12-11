@@ -1,36 +1,44 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 
-import { loadList } from "@/blog/screens/list-route";
-import { ListScreen, parseListSearch, type ListSearch } from "@/blog/screens/ListScreen";
+import { CategoryScreen, type CategorySort } from "@/blog/screens/CategoryScreen";
+import { getCategory } from "@/blog/server/public.functions";
 import type { Language } from "@/blog/types";
 import { blogHead, PUBLIC_CACHE } from "@/blog/utils/head";
 import { breadcrumbSchema } from "@/lib/seo";
 
-type CategorySearch = ListSearch & { lang?: Language };
+type CategorySearch = { sort?: Exclude<CategorySort, "all">; page?: number };
 
 export const Route = createFileRoute("/blog/category/$slug")({
-  validateSearch: (search: Record<string, unknown>): CategorySearch => ({
-    ...parseListSearch(search),
-    ...(search["lang"] === "tl" ? { lang: "tl" as const } : {}),
+  validateSearch: (search: Record<string, unknown>): CategorySearch => {
+    const sort = search["sort"];
+    const page = Math.floor(Number(search["page"]));
+    return {
+      ...(sort === "latest" || sort === "popular" ? { sort } : {}),
+      ...(page > 1 && page <= 500 ? { page } : {}),
+    };
+  },
+  loaderDeps: ({ search }) => ({
+    lang: (search as { lang?: "tl" }).lang ?? ("en" as Language),
+    sort: search.sort ?? ("all" as CategorySort),
+    page: search.page ?? 1,
   }),
-  loaderDeps: ({ search }) => search,
   loader: async ({ params, deps }) => {
-    const lang: Language = deps.lang ?? "en";
-    const data = await loadList(lang, deps, params.slug);
-    const category = data.categories.find((c) => c.slug === params.slug);
-    if (!category) throw notFound();
-    return { data, category, lang };
+    const data = await getCategory({ data: { slug: params.slug, ...deps } });
+    if (data === "unavailable") throw redirect({ to: "/blog" });
+    if (!data) throw notFound();
+    return { data, ...deps };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
-    const { category, lang } = loaderData;
+    const { data, lang, sort, page } = loaderData;
+    const { category } = data;
     const path = `/blog/category/${category.slug}`;
     return blogHead({
       title: category.seoTitle || `${category.name} | GreyBox Blog`,
       description:
         category.seoDescription || category.description || `GreyBox articles on ${category.name}.`,
       path,
-      noindex: lang !== "en" || category.count === 0,
+      noindex: lang !== "en" || sort !== "all" || page > 1 || category.count === 0,
       jsonLd: [
         breadcrumbSchema([
           { name: "Blog", path: "/blog" },
@@ -44,6 +52,6 @@ export const Route = createFileRoute("/blog/category/$slug")({
 });
 
 function Page() {
-  const { data, category, lang } = Route.useLoaderData();
-  return <ListScreen data={data} lang={lang} search={Route.useSearch()} category={category} />;
+  const { data, lang, sort, page } = Route.useLoaderData();
+  return <CategoryScreen data={data} lang={lang} sort={sort} page={page} />;
 }

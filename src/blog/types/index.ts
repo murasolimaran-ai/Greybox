@@ -30,7 +30,7 @@ export type Card = {
   image: Asset | null;
 };
 
-export type Author = { name: string; bio: string; photoPath: string | null };
+export type Author = { name: string; title: string; bio: string; photoPath: string | null };
 export type TocItem = { id: string; text: string; level: number };
 
 export type Article = Card & {
@@ -56,13 +56,53 @@ export type Category = {
   name: string;
   slug: string;
   description: string;
+  icon: string;
+  imagePath: string | null;
   seoTitle: string;
   seoDescription: string;
   count: number;
 };
 
+export type TopCategory = Pick<Category, "name" | "slug" | "icon" | "count">;
+
+export type Brand = Partial<
+  Record<
+    | "companyName"
+    | "companyDescription"
+    | "logoPath"
+    | "websiteUrl"
+    | "facebook"
+    | "instagram"
+    | "reddit"
+    | "x"
+    | "linkedin"
+    | "profile",
+    string
+  >
+>;
+
+/** Header and footer data, loaded once for every blog page. */
+export type Site = {
+  brand: Brand;
+  about: string | null;
+  author: Author | null;
+  articleCount: number;
+  topCategories: TopCategory[];
+  categories: Category[];
+};
+
+export type CategoryPage = {
+  category: Category;
+  pinned: Card[];
+  total: number;
+  items: Card[];
+};
+
 export type Home = {
   featured: Card | null;
+  supporting: Card[];
+  newest: Card[];
+  pinned: Card[];
   latest: Card[];
   popular: Card[];
   trending: Card[];

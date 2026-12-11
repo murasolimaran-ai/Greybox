@@ -1,16 +1,10 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { AuthorBox } from "@/blog/components/ArticleCard";
-import { BlogLayout } from "@/blog/layouts/BlogLayout";
-import { getHome } from "@/blog/server/public.functions";
+import { AboutCard } from "@/blog/components/AboutCard";
+import { BlogLayout, useSite } from "@/blog/layouts/BlogLayout";
 import { blogHead, PUBLIC_CACHE } from "@/blog/utils/head";
 
 export const Route = createFileRoute("/blog/about")({
-  loader: async () => {
-    const home = await getHome({ data: { lang: "en" } });
-    if (!home) throw redirect({ to: "/blog" });
-    return { about: home.about, author: home.author };
-  },
   head: () =>
     blogHead({
       title: "About the GreyBox Blog",
@@ -22,20 +16,17 @@ export const Route = createFileRoute("/blog/about")({
 });
 
 function Page() {
-  const { about, author } = Route.useLoaderData();
+  const lang = (Route.useSearch() as { lang?: "tl" }).lang ?? "en";
+  const { about } = useSite();
   return (
-    <BlogLayout lang="en">
+    <BlogLayout lang={lang}>
       <div className="gb-reading">
         <h1 className="gb-h1">About this blog</h1>
         <p className="gb-lead" style={{ whiteSpace: "pre-line" }}>
           {about ||
             "The GreyBox blog shares practical writing on websites, software and technology, in English and Tanglish."}
         </p>
-        {author && (
-          <section className="gb-section gb-panel">
-            <AuthorBox author={author} />
-          </section>
-        )}
+        <AboutCard />
       </div>
     </BlogLayout>
   );

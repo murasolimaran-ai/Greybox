@@ -733,3 +733,244 @@ textarea.ga-input {
     font-size: 0.78rem;
   }
 }
+
+/* ============================ Redesign: deep indigo headers, grouped menu */
+.ga-root {
+  --ga-deep: linear-gradient(100deg, #171b4b 0%, #2c1b7a 55%, #4b2ea8 100%);
+  --ga-shadow: 0 2px 12px rgb(23 27 45 / 6%);
+}
+.ga-top {
+  background: var(--ga-deep);
+  border: 0;
+  color: #fff;
+}
+.ga-root .ga-top > a {
+  color: #fff;
+  font-weight: 600;
+}
+.ga-top .ga-btn {
+  background: rgb(255 255 255 / 12%);
+  border-color: rgb(255 255 255 / 28%);
+  color: #fff;
+}
+.ga-brand b {
+  color: #b9b4ff;
+}
+.ga-side {
+  padding-bottom: 32px;
+}
+.ga-side [role="group"] + [role="group"] {
+  margin-top: 14px;
+}
+.ga-side p {
+  padding: 4px 12px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ga-muted);
+}
+.ga-root .ga-side a[data-status="active"] {
+  background: var(--ga-primary);
+  color: #fff;
+}
+.ga-head {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--ga-deep);
+  color: #fff;
+}
+.ga-head h1 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.ga-head .ga-btn,
+.ga-root .ga-head a.ga-btn {
+  background: #fff;
+  border-color: #fff;
+  color: #2c1b7a;
+}
+.ga-head .ga-primary,
+.ga-root .ga-head a.ga-primary {
+  background: var(--ga-primary);
+  border-color: #a8a2ff;
+  color: #fff;
+}
+.ga-head .ga-input {
+  color: #171b2d;
+}
+.ga-head .ga-muted {
+  color: #d9d6f7;
+}
+.ga-dialog .ga-head {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ga-text);
+}
+.ga-dialog .ga-head .ga-btn {
+  background: var(--ga-surface);
+  border-color: var(--ga-border);
+  color: var(--ga-text);
+}
+.ga-card {
+  border-radius: 16px;
+  box-shadow: var(--ga-shadow);
+}
+.ga-card h2 {
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+.ga-btn {
+  border-radius: 11px;
+}
+.ga-input {
+  border-radius: 11px;
+}
+.ga-input:focus {
+  border-color: var(--ga-primary);
+}
+.ga-stat,
+.ga-metric {
+  border-radius: 16px;
+  box-shadow: var(--ga-shadow);
+}
+.ga-stat strong {
+  font-weight: 800;
+  color: #2c1b7a;
+}
+.ga-table th {
+  background: var(--ga-surface);
+}
+.ga-table tbody tr:hover {
+  background: #fbfbff;
+}
+.ga-steps button,
+.ga-tabs button {
+  border-radius: 11px;
+}
+.ga-auth {
+  background: var(--ga-deep);
+}
+.ga-auth .ga-card {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 28%);
+}
+
+.ga-sub {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin: 6px 0 10px;
+}
+.ga-label {
+  font-weight: 600;
+  font-size: 0.84rem;
+  margin-bottom: 6px;
+}
+.ga-three,
+.ga-four {
+  display: grid;
+  gap: 0 16px;
+}
+@media (min-width: 720px) {
+  .ga-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ga-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.ga-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.ga-with-icon svg {
+  color: var(--ga-primary);
+}
+.ga-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.ga-icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ga-border);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.ga-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ga-icon-btn[aria-pressed="true"] {
+  background: var(--ga-primary);
+  border-color: var(--ga-primary);
+  color: #fff;
+}
+
+/* Ordered picks: pins, supporting articles, top categories */
+.ga-picks {
+  border: 1px solid var(--ga-border);
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+.ga-picks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px;
+}
+.ga-picks li + li {
+  border-top: 1px solid var(--ga-border);
+}
+.ga-grip {
+  cursor: grab;
+  color: var(--ga-muted);
+  flex: none;
+}
+.ga-pick-image {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--ga-soft);
+  color: var(--ga-primary-hover);
+  font-weight: 700;
+}
+.ga-pick-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 150px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ga-pick-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ga-crop {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto 14px;
+  border-radius: 12px;
+  background: var(--ga-surface);
+  cursor: grab;
+  touch-action: none;
+}
