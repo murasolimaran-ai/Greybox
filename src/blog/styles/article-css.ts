@@ -11,6 +11,8 @@ export const ARTICLE_CSS = `
 .gb-article ul{list-style:disc;padding-left:1.4em}.gb-article ol{list-style:decimal;padding-left:1.4em}
 .gb-article li+li{margin-top:.4em}
 .gb-article img,.gb-article video{max-width:100%;height:auto;border-radius:12px;display:block;margin-inline:auto}
+:where(.gb-article svg){display:inline-block;vertical-align:middle;max-width:100%}
+:where(.gb-article svg[viewBox][width]){height:auto}
 .gb-article figcaption{font:.85rem/1.5 Inter,system-ui,sans-serif;color:#686D80;text-align:center;margin-top:.5em}
 .gb-article blockquote{border-left:4px solid #635BDB;background:#F7F8FC;padding:.8em 1.2em;border-radius:0 10px 10px 0;font-style:italic}
 .gb-article pre{background:#171B2D;color:#F7F8FC;padding:1em 1.2em;border-radius:12px;overflow:auto;font:.9rem/1.6 ui-monospace,Consolas,monospace}

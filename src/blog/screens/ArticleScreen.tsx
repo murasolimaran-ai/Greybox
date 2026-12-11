@@ -48,7 +48,7 @@ function Toc({ items }: { items: TocItem[] }) {
   }, [items]);
 
   return (
-    <details className="gb-toc" open>
+    <details className="gb-toc">
       <summary>Table of Contents</summary>
       <ol>
         {items.map((item) => (

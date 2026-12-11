@@ -22,7 +22,7 @@ const HEIC_MESSAGE =
   "HEIC (iPhone) photos are not supported. Save the photo as JPG first, or set the iPhone camera to 'Most Compatible'.";
 
 // Drawing elements only: no scripts, no embedded web pages, no animation of links.
-const SVG_TAGS = new Set(
+export const SVG_TAGS = new Set(
   (
     "svg g path rect circle ellipse line polyline polygon text tspan textPath defs " +
     "linearGradient radialGradient stop clipPath mask pattern symbol use title desc marker " +
@@ -33,7 +33,7 @@ const SVG_TAGS = new Set(
   ).split(" "),
 );
 
-const unsafeCss = (css: string) =>
+export const unsafeCss = (css: string) =>
   /@import|expression|javascript:|url\(\s*(?!['"]?#)|\\/i.test(css);
 
 type Node = ReturnType<typeof parseDocument>["children"][number];

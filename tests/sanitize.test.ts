@@ -11,9 +11,7 @@ describe("processArticle", () => {
        <img src="x" onerror="alert(1)">`,
       "",
     );
-    expect(html).not.toMatch(
-      /script|onclick|onerror|onload|javascript:|<iframe|<form|<input|<svg/i,
-    );
+    expect(html).not.toMatch(/script|onclick|onerror|onload|javascript:|<iframe|<form|<input/i);
     expect(warnings.length).toBeGreaterThan(3);
   });
 

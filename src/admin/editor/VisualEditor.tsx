@@ -27,7 +27,7 @@ const Spacing = Extension.create({
 
 /** True when visual editing would drop markup this editor does not understand. */
 export const isComplexHtml = (html: string) =>
-  /<(div|section|article|aside|figure|picture|video|audio|details|style|span|header|footer)\b|\sclass=/i.test(
+  /<(div|section|article|aside|figure|picture|video|audio|details|style|span|header|footer|svg)\b|\sclass=/i.test(
     html,
   );
 

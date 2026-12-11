@@ -2,6 +2,7 @@ import sanitizeHtml from "sanitize-html";
 
 import type { TocItem } from "@/blog/types";
 import { slugify } from "@/blog/utils/slug";
+import { DRAWING_TOKEN, takeOutSvg } from "./inline-svg";
 import { scopeCss } from "./scope-css";
 
 const TAGS = [
@@ -206,7 +207,7 @@ function addHeadingIds(html: string) {
   const out = html.replace(
     /<h([23])([^>]*)>([\s\S]*?)<\/h\1>/g,
     (match, level: string, attrs: string, inner: string) => {
-      const text = decode(inner.replace(/<[^>]*>/g, "")).trim();
+      const text = decode(inner.replace(/<[^>]*>/g, "").replace(DRAWING_TOKEN, "")).trim();
       if (!text) return match;
       const existing = /\sid="([^"]*)"/.exec(attrs)?.[1];
       const base = slugify(existing || text) || "section";
@@ -226,7 +227,6 @@ const BLOCKED: [RegExp, string][] = [
   [/javascript:/i, "javascript: links were removed"],
   [/<(iframe|object|embed)\b/i, "Embedded frames were removed"],
   [/<(form|input|button|select)\b/i, "Form controls were removed"],
-  [/<svg\b/i, "Inline SVG was removed. Upload it as an image instead"],
 ];
 
 export type Processed = {
@@ -239,18 +239,33 @@ export type Processed = {
 
 /** Turns uploaded HTML and CSS into the safe version that visitors receive. */
 export function processArticle(sourceHtml: string, sourceCss: string): Processed {
-  const inlineCss = [...sourceHtml.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
+  const inlineCss = [...sourceHtml.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) =>
+    // Drawing programs wrap SVG styles in CDATA, which is not CSS.
+    m[1]!.replace(/<!\[CDATA\[|\]\]>/g, ""),
+  );
   const { css, error } = scopeCss([...inlineCss, sourceCss].join("\n"));
-  const { html, toc } = addHeadingIds(sanitizeHtml(sourceHtml, options).trim());
+  const drawings = takeOutSvg(sourceHtml);
+  const { html, toc } = addHeadingIds(sanitizeHtml(drawings.html, options).trim());
 
   const words = html
     .replace(/<[^>]*>/g, " ")
     .split(/\s+/)
     .filter(Boolean).length;
   const warnings = BLOCKED.filter(([pattern]) => pattern.test(sourceHtml)).map(([, text]) => text);
+  if (drawings.removed) {
+    warnings.push(
+      "Parts of an SVG drawing were removed (scripts, links, web content or outside files)",
+    );
+  }
   if (error) warnings.push("The CSS has a syntax error and was left out");
   const missing = html.match(/data-missing=/g)?.length ?? 0;
   if (missing) warnings.push(`${missing} image(s) point to files that were not uploaded`);
 
-  return { html, css, toc, readingMinutes: Math.max(1, Math.round(words / 200)), warnings };
+  return {
+    html: drawings.putBack(html),
+    css,
+    toc,
+    readingMinutes: Math.max(1, Math.round(words / 200)),
+    warnings,
+  };
 }

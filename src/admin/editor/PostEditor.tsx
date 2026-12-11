@@ -954,8 +954,8 @@ export function PostEditor({
             <>
               {isComplexHtml(form.sourceHtml) && (
                 <p className="ga-info ga-warn">
-                  This HTML has custom layout or classes. Editing it here will simplify it. Use the
-                  code editor to keep it exactly.
+                  This HTML has custom layout, classes or SVG drawings. Editing it here will
+                  simplify it and delete the drawings. Use the code editor to keep it exactly.
                 </p>
               )}
               <VisualEditor
