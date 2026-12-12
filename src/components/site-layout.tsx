@@ -58,7 +58,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               aria-label="Greybox home"
             >
               <img
-                src="/greybox-logo.png"
+                src="/greybox-logo-192.png"
                 alt="Greybox logo"
                 width="40"
                 height="40"

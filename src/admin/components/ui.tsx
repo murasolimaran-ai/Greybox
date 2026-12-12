@@ -1,23 +1,88 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { errorText } from "./api";
 
+export const Required = () => (
+  <span className="ga-req" aria-hidden="true">
+    {" *"}
+  </span>
+);
+
+export const RequiredNote = () => (
+  <p className="ga-muted ga-required-note">
+    <span className="ga-req">*</span> Required fields must be completed before continuing.
+  </p>
+);
+
+/**
+ * A labelled control. With `name` the first child is the control: it gets the
+ * label, hint and message for screen readers, and can be focused by that name.
+ */
 export function Field({
   label,
   hint,
   children,
+  name,
+  required = false,
+  error,
+  warning,
 }: {
   label: string;
   hint?: ReactNode;
   children: ReactNode;
+  name?: string;
+  required?: boolean;
+  error?: string | undefined;
+  warning?: string | undefined;
 }) {
+  const id = useId();
+  const note = error || warning;
+  const [control, ...rest] = Children.toArray(children);
+  const described = [hint && `${id}-hint`, note && `${id}-note`].filter(Boolean).join(" ");
   return (
-    <label className="ga-field">
-      <span>{label}</span>
-      {children}
-      {hint && <small>{hint}</small>}
+    <label className="ga-field" data-field={name}>
+      <span id={`${id}-label`}>
+        {label}
+        {required && <Required />}
+      </span>
+      {name && isValidElement<Record<string, unknown>>(control)
+        ? cloneElement(control, {
+            "aria-labelledby": `${id}-label`,
+            "aria-describedby": described || undefined,
+            "aria-required": required || undefined,
+            "aria-invalid": Boolean(error),
+          })
+        : control}
+      {rest}
+      {hint && <small id={`${id}-hint`}>{hint}</small>}
+      {note && (
+        <small id={`${id}-note`} className={error ? "ga-error" : "ga-caution"}>
+          {note}
+        </small>
+      )}
     </label>
   );
+}
+
+/** Puts the cursor in the first of these fields that is on screen. */
+export function focusField(names: string[]) {
+  for (const name of names) {
+    const field = document.querySelector<HTMLElement>(`[data-field="${name}"]`);
+    if (!field) continue;
+    const control = field.querySelector<HTMLElement>("input, select, textarea, button, a");
+    (control ?? field).focus();
+    field.scrollIntoView({ block: "center" });
+    return;
+  }
 }
 
 export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
@@ -38,17 +103,41 @@ export function ErrorBox({ error }: { error: unknown }) {
   );
 }
 
+/** Grey blocks in the shape of a page, so the frame never looks empty while data arrives. */
+export function Skeleton() {
+  return (
+    <div className="ga-skel" role="status">
+      <span className="ga-sr">Loading…</span>
+      <i style={{ width: "38%", height: 28 }} />
+      <i />
+      <i />
+      <i style={{ width: "72%" }} />
+    </div>
+  );
+}
+
 /** Loading and error states for a query; renders children once data exists. */
 export function Load<T>({
   query,
   children,
 }: {
-  query: { data: T | undefined; error: unknown; isPending: boolean };
+  query: { data: T | undefined; error: unknown; isPending: boolean; refetch?: () => unknown };
   children: (data: T) => ReactNode;
 }) {
-  if (query.error) return <ErrorBox error={query.error} />;
-  if (query.isPending || query.data === undefined) return <p className="ga-muted">Loading…</p>;
-  return <>{children(query.data)}</>;
+  if (query.data !== undefined && !query.error) return <>{children(query.data)}</>;
+  if (query.error) {
+    return (
+      <>
+        <ErrorBox error={query.error} />
+        {query.refetch && (
+          <button type="button" className="ga-btn" onClick={() => void query.refetch?.()}>
+            Try again
+          </button>
+        )}
+      </>
+    );
+  }
+  return <Skeleton />;
 }
 
 export const Status = ({ status }: { status: string }) => (

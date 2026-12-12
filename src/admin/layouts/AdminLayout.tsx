@@ -24,6 +24,7 @@ import {
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
 import { logoutAdmin } from "@/admin/server/auth.functions";
+import { forgetAdmin } from "@/admin/session";
 
 const NAV = [
   [
@@ -155,7 +156,7 @@ export function AdminLayout({ name, children }: { name: string; children: ReactN
           <Menu size={18} aria-hidden />
         </button>
         <span className="ga-brand">
-          <img src="/greybox-logo.png" alt="" width="32" height="32" /> GreyBox <b>Admin</b>
+          <img src="/greybox-logo-192.png" alt="" width="32" height="32" /> GreyBox <b>Admin</b>
         </span>
         <span style={{ flex: 1 }} />
         <a href="/blog" target="_blank" rel="noopener">
@@ -167,6 +168,7 @@ export function AdminLayout({ name, children }: { name: string; children: ReactN
           title={name}
           onClick={async () => {
             await logoutAdmin({ data: { everywhere: false } });
+            forgetAdmin();
             await router.navigate({ to: "/admin/login" });
           }}
         >

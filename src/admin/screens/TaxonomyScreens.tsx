@@ -3,10 +3,19 @@ import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
 import { callAdmin, errorText, useAdmin } from "@/admin/components/api";
-import { Dialog, ErrorBox, Field, Load, PageHead } from "@/admin/components/ui";
+import {
+  Dialog,
+  ErrorBox,
+  Field,
+  focusField,
+  Load,
+  PageHead,
+  RequiredNote,
+} from "@/admin/components/ui";
 import { MediaPicker } from "@/admin/media/MediaPicker";
 import { CATEGORY_ICONS, CategoryIcon } from "@/blog/components/icons";
 import { mediaUrl } from "@/blog/utils/media";
+import { categoryIssues, countWords, LIMITS, missing } from "@/blog/utils/rules";
 import { slugify } from "@/blog/utils/slug";
 
 export type CategoryRow = {
@@ -68,8 +77,35 @@ export function CategoriesScreen() {
   const { error, run } = useAction();
   const set = (patch: Partial<typeof EMPTY>) => setForm((f) => (f ? { ...f, ...patch } : f));
 
+  const [touched, setTouched] = useState<string[]>([]);
+  const [tried, setTried] = useState(false);
+  const issues = form ? categoryIssues(form, query.data?.categories ?? []) : [];
+  const errors = issues.filter((i) => i.level === "error");
+  const messages = (field: string) => ({
+    name: field,
+    error: issues.find(
+      (i) => i.field === field && i.level === "error" && (tried || touched.includes(field)),
+    )?.text,
+    warning: issues.find((i) => i.field === field && i.level === "warning")?.text,
+  });
+  const edit = (field: string, patch: Partial<typeof EMPTY>) => {
+    setTouched((all) => [...all, field]);
+    set(patch);
+  };
+  const open = (value: typeof EMPTY, chosen: string) => {
+    setTouched([]);
+    setTried(false);
+    setIcon(chosen);
+    setForm(value);
+  };
+
   const save = async (event: FormEvent) => {
     event.preventDefault();
+    if (errors.length) {
+      setTried(true);
+      focusField(errors.map((i) => i.field));
+      return;
+    }
     const saved = await run(async () => {
       const id = await callAdmin<string>("admin_save_category", { p: form });
       await callAdmin("admin_set_category_icon", { p_id: id, p_icon: icon });
@@ -77,15 +113,20 @@ export function CategoriesScreen() {
     if (saved) setForm(null);
   };
 
-  const text = (key: "name" | "slug" | "shortCode" | "seoTitle", label: string, max: number) => (
-    <Field label={label}>
+  const text = (
+    key: "name" | "slug" | "shortCode" | "seoTitle",
+    label: string,
+    max: number,
+    hint?: string,
+  ) => (
+    <Field label={label} hint={hint} required={key !== "shortCode"} {...messages(key)}>
       <input
         className="ga-input"
         maxLength={max}
-        required={key === "name" || key === "slug"}
         value={form![key]}
         onChange={(e) =>
-          set(
+          edit(
+            key,
             key === "name" && !form!.id
               ? { name: e.target.value, slug: slugify(e.target.value) }
               : { [key]: e.target.value },
@@ -94,18 +135,13 @@ export function CategoriesScreen() {
       />
     </Field>
   );
+  const words = (value: string, min: number, max: number) =>
+    `${countWords(value)} words (${min} to ${max})`;
 
   return (
     <>
       <PageHead title="Categories">
-        <button
-          type="button"
-          className="ga-btn ga-primary"
-          onClick={() => {
-            setIcon("folder");
-            setForm(EMPTY);
-          }}
-        >
+        <button type="button" className="ga-btn ga-primary" onClick={() => open(EMPTY, "folder")}>
           New category
         </button>
       </PageHead>
@@ -148,10 +184,7 @@ export function CategoriesScreen() {
                         <button
                           type="button"
                           className="ga-btn ga-small"
-                          onClick={() => {
-                            setIcon(icons.data?.[c.id] || "folder");
-                            setForm(c);
-                          }}
+                          onClick={() => open(c, icons.data?.[c.id] || "folder")}
                         >
                           Edit
                         </button>
@@ -184,11 +217,17 @@ export function CategoriesScreen() {
 
       {form && (
         <Dialog title={form.id ? "Edit category" : "New category"} onClose={() => setForm(null)}>
-          <form onSubmit={save}>
+          <form onSubmit={save} noValidate>
             <ErrorBox error={error} />
+            <RequiredNote />
             <div className="ga-two">
-              {text("name", "Name", 80)}
-              {text("slug", "Slug", 100)}
+              {text(
+                "name",
+                "Name",
+                80,
+                `${LIMITS.CATEGORY_NAME_MIN} to ${LIMITS.CATEGORY_NAME_MAX} characters`,
+              )}
+              {text("slug", "Slug", 100, `/blog/category/${form.slug}`)}
               {text("shortCode", "Short code", 10)}
               <Field label="Parent category">
                 <select
@@ -222,16 +261,25 @@ export function CategoriesScreen() {
                 </button>
               ))}
             </div>
-            <Field label="Description">
+            <Field
+              label="Description"
+              required
+              hint={words(
+                form.description,
+                LIMITS.CATEGORY_DESCRIPTION_MIN_WORDS,
+                LIMITS.CATEGORY_DESCRIPTION_MAX_WORDS,
+              )}
+              {...messages("description")}
+            >
               <textarea
                 className="ga-input"
                 maxLength={400}
                 value={form.description}
-                onChange={(e) => set({ description: e.target.value })}
+                onChange={(e) => edit("description", { description: e.target.value })}
               />
             </Field>
             <div className="ga-two">
-              {text("seoTitle", "SEO title", 70)}
+              {text("seoTitle", "SEO title", 70, `${form.seoTitle.length} characters`)}
               <Field label="Display order">
                 <input
                   className="ga-input"
@@ -241,13 +289,32 @@ export function CategoriesScreen() {
                 />
               </Field>
             </div>
-            <Field label="SEO description">
+            <Field
+              label="SEO description"
+              required
+              hint={words(
+                form.seoDescription,
+                LIMITS.CATEGORY_META_MIN_WORDS,
+                LIMITS.CATEGORY_META_MAX_WORDS,
+              )}
+              {...messages("seoDescription")}
+            >
               <textarea
                 className="ga-input"
-                maxLength={200}
+                maxLength={320}
                 value={form.seoDescription}
-                onChange={(e) => set({ seoDescription: e.target.value })}
+                onChange={(e) => edit("seoDescription", { seoDescription: e.target.value })}
               />
+            </Field>
+            <Field label="Status" name="status" required>
+              <select
+                className="ga-input"
+                value={form.active ? "active" : "inactive"}
+                onChange={(e) => set({ active: e.target.value === "active" })}
+              >
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
             </Field>
             <div className="ga-actions" style={{ marginBottom: 12 }}>
               {form.imagePath && (
@@ -256,18 +323,15 @@ export function CategoriesScreen() {
               <button type="button" className="ga-btn" onClick={() => setPicking(true)}>
                 {form.imagePath ? "Change image" : "Choose image"}
               </button>
-              <label className="ga-check">
-                <input
-                  type="checkbox"
-                  checked={form.active}
-                  onChange={(e) => set({ active: e.target.checked })}
-                />
-                Active
-              </label>
             </div>
             <p className="ga-muted" style={{ marginBottom: 12 }}>
               Changing a category never changes article URLs.
             </p>
+            {tried && errors.length > 0 && (
+              <p className="ga-alert" role="alert">
+                {missing(errors.length, "saving")}
+              </p>
+            )}
             <button className="ga-btn ga-primary">Save category</button>
           </form>
           {picking && (

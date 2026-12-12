@@ -19,6 +19,7 @@ const FUNCTIONS = [
   "admin_get_post",
   "admin_ensure_tags",
   "admin_slug_available",
+  "admin_description_taken",
   "admin_publish",
   "admin_delete_post",
   "admin_duplicate_post",

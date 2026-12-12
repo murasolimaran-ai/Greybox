@@ -47,7 +47,7 @@ None of these may start with `VITE_`.
 
 Resend → **Webhooks** → **Add webhook**:
 
-- Endpoint: `https://www.greybox.company/api/newsletter/webhook`
+- Endpoint: `https://greybox.company/api/newsletter/webhook`
 - Events: `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained`,
   `email.failed`, `email.suppressed`
 
@@ -61,7 +61,7 @@ The database calls the site every minute while something is due. In the Supabase
 run this once, replacing the second value with your `NEWSLETTER_CRON_SECRET`:
 
 ```sql
-select vault.create_secret('https://www.greybox.company/api/newsletter/run', 'newsletter_url');
+select vault.create_secret('https://greybox.company/api/newsletter/run', 'newsletter_url');
 select vault.create_secret('PASTE-YOUR-NEWSLETTER_CRON_SECRET', 'newsletter_secret');
 ```
 

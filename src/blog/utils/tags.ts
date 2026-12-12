@@ -1,6 +1,7 @@
+import { LIMITS } from "./rules";
 import { slugify } from "./slug";
 
-export const MAX_TAGS = 30;
+export const MAX_TAGS = LIMITS.TAG_MAX;
 
 /** "C++" and "C#" must not both become "c". */
 export const tagSlug = (name: string) =>

@@ -1,6 +1,8 @@
-import { useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 
 import { callAdmin, errorText } from "@/admin/components/api";
+import { Required } from "@/admin/components/ui";
+import { LIMITS } from "@/blog/utils/rules";
 import { MAX_TAGS, parseTags, tagKey, tagSlug } from "@/blog/utils/tags";
 
 type Tag = { id: string; name: string; slug: string };
@@ -13,12 +15,14 @@ export function TagInput({
   onAdd,
   onRemove,
   hold,
+  error,
 }: {
   value: string[];
   tags: Tag[];
   onAdd: (ids: string[]) => void;
   onRemove: (id: string) => void;
   hold: <T>(work: Promise<T>) => Promise<T>;
+  error?: string | undefined;
 }) {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
@@ -27,6 +31,8 @@ export function TagInput({
   const [note, setNote] = useState("");
   const [failed, setFailed] = useState<string[]>([]);
   const [made, setMade] = useState<Ensured[]>([]);
+  // Tags still being saved also take up room.
+  const adding = useRef(0);
 
   const known = new Map([...tags, ...made].map((t) => [t.id, t]));
   const isNew = new Set(made.filter((t) => t.created).map((t) => t.id));
@@ -45,13 +51,16 @@ export function TagInput({
     setFailed([]);
     const have = new Set(chosen.map((t) => tagKey(t.name)));
     let wanted = names.filter((name) => !have.has(tagKey(name)));
-    const room = MAX_TAGS - value.length;
+    const room = MAX_TAGS - value.length - adding.current;
     if (wanted.length > room) {
-      setNote(`An article can have ${MAX_TAGS} tags. ${wanted.length - room} were left out.`);
+      const over = wanted.length - Math.max(room, 0);
+      setNote(`An article can have ${MAX_TAGS} tags. Left out: ${over}.`);
       wanted = wanted.slice(0, Math.max(room, 0));
     }
     if (!wanted.length) return;
     setBusy((n) => n + 1);
+    const sent = wanted.length;
+    adding.current += sent;
     const work = callAdmin<Ensured[]>("admin_ensure_tags", {
       p_tags: wanted.map((name) => ({ name, slug: tagSlug(name) })),
     })
@@ -63,7 +72,10 @@ export function TagInput({
         setFailed(wanted);
         setNote(`Tags were not added. ${errorText(e)}`);
       })
-      .finally(() => setBusy((n) => n - 1));
+      .finally(() => {
+        adding.current -= sent;
+        setBusy((n) => n - 1);
+      });
     void hold(work);
   };
 
@@ -107,8 +119,11 @@ export function TagInput({
   };
 
   return (
-    <div className="ga-field">
-      <span id="ga-tags-label">Tags</span>
+    <div className="ga-field" data-field="tags">
+      <span id="ga-tags-label">
+        Tags
+        <Required />
+      </span>
       <div className="ga-tags">
         {chosen.map((tag) => (
           <span key={tag.id} className="ga-chip">
@@ -126,6 +141,8 @@ export function TagInput({
         <input
           role="combobox"
           aria-labelledby="ga-tags-label"
+          aria-required="true"
+          aria-invalid={Boolean(error)}
           aria-expanded={show}
           aria-controls="ga-tag-list"
           aria-autocomplete="list"
@@ -175,13 +192,14 @@ export function TagInput({
         {busy > 0
           ? "Adding tags…"
           : note ||
-            "Separate with commas, semicolons or new lines. Enter adds a tag. Maximum 30."}{" "}
+            `${value.length}/${LIMITS.TAG_MAX} tags, at least ${LIMITS.TAG_MIN}. Separate with commas, semicolons or new lines.`}{" "}
         {failed.length > 0 && (
           <button type="button" className="ga-btn ga-small" onClick={() => add(failed)}>
             Retry
           </button>
         )}
       </small>
+      {error && <small className="ga-error">{error}</small>}
     </div>
   );
 }

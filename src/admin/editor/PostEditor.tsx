@@ -1,9 +1,17 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { callAdmin, errorText, useAdmin } from "@/admin/components/api";
-import { Dialog, ErrorBox, Field, PageHead, Status } from "@/admin/components/ui";
+import {
+  Dialog,
+  ErrorBox,
+  Field,
+  focusField,
+  PageHead,
+  RequiredNote,
+  Status,
+} from "@/admin/components/ui";
 import { CropDialog } from "@/admin/media/CropDialog";
 import { AssetDetails, assetThumb, MediaPicker } from "@/admin/media/MediaPicker";
 import { is16x9 } from "@/blog/utils/ratio";
@@ -13,6 +21,16 @@ import { syncAlts } from "@/admin/server/media.functions";
 import { LANGUAGES, LANGUAGE_NAMES, type Asset, type Language } from "@/blog/types";
 import { formatDateTime } from "@/blog/utils/date";
 import { mediaUrl } from "@/blog/utils/media";
+import {
+  articleIssues,
+  countWords,
+  keywordList,
+  length,
+  LIMITS,
+  missing,
+  readContent,
+  type Issue,
+} from "@/blog/utils/rules";
 import { slugify, SLUG_PATTERN } from "@/blog/utils/slug";
 import { MAX_TAGS } from "@/blog/utils/tags";
 import { SITE_URL } from "@/lib/seo";
@@ -20,6 +38,7 @@ import { CodeEditor } from "./CodeEditor";
 import { ArticleImages } from "./ArticleImages";
 import { Preview } from "./Preview";
 import { TagInput } from "./TagInput";
+import { SeoSuggestions } from "./SeoSuggestions";
 import {
   copiedBody,
   copiedFields,
@@ -98,8 +117,6 @@ const worthSaving = (f: Form) =>
   ].some((v) => v.trim()) ||
   Boolean(f.featuredAssetId || f.thumbnailAssetId || f.ogAssetId || f.noindex) ||
   (!f.groupId && Boolean(f.categoryId || f.tagIds.length));
-
-const CANONICAL = /^https:\/\/\S+\.\S+$/;
 
 const clock = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
@@ -216,6 +233,14 @@ export function PostEditor({
   const client = useQueryClient();
   const navigate = useNavigate();
   const taxonomy = useAdmin<Taxonomy>("admin_taxonomy");
+  const profile = useAdmin<{ name: string } | null>("admin_me");
+  // Where messages are shown: fields typed in, steps tried with Next, or everything.
+  const [touched, setTouched] = useState<string[]>([]);
+  const [tried, setTried] = useState<number[]>([]);
+  const [showAll, setShowAll] = useState(false);
+  const [blocked, setBlocked] = useState<number | null>(null);
+  const [focus, setFocus] = useState<{ step: number; fields: string[] } | null>(null);
+  const [takenText, setTakenText] = useState("");
   const groups = useAdmin<Groups>("admin_languages");
 
   const {
@@ -283,6 +308,30 @@ export function PostEditor({
     return () => clearTimeout(timer);
   }, [form.slug, form.language, id]);
 
+  // The same meta description on another article, checked while typing.
+  const description = form.metaDescription.trim() || form.summary.trim();
+  useEffect(() => {
+    if (countWords(description) < LIMITS.META_MIN_WORDS) return;
+    const timer = setTimeout(() => {
+      callAdmin<boolean>("admin_description_taken", { p_text: description, p_id: id })
+        .then((taken) => setTakenText(taken ? description : ""))
+        .catch(() => {});
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [description, id]);
+
+  const content = useMemo(
+    () => readContent(form.sourceHtml, form.title),
+    [form.sourceHtml, form.title],
+  );
+
+  // Waits until the wanted step is on screen.
+  useEffect(() => {
+    if (focus?.step !== step) return;
+    focusField(focus.fields);
+    setFocus(null);
+  }, [focus, step]);
+
   const refresh = () => client.invalidateQueries({ queryKey: ["admin"] });
 
   const work = async (task: () => Promise<string>) => {
@@ -307,9 +356,12 @@ export function PostEditor({
       // A translation that was only filled in still has to be sent.
       if (!post && worthSaving(form)) set({});
       await flush();
-      return worthSaving(form)
-        ? "Draft saved. Visitors do not see it until you publish."
-        : "Nothing to save yet. Start with a title.";
+      if (!worthSaving(form)) return "Nothing to save yet. Start with a title.";
+      setShowAll(true);
+      const left = errors.length
+        ? ` ${errors.length} required item${errors.length === 1 ? " is" : "s are"} still missing.`
+        : "";
+      return `Draft saved. Visitors do not see it until you publish.${left}`;
     });
 
   const act = (action: "publish" | "schedule" | "unpublish" | "archive" | "restore") =>
@@ -406,63 +458,74 @@ export function PostEditor({
 
   const categories = taxonomy.data?.categories ?? [];
   const siblings = groups.data?.filter((g) => g.groupId !== (post?.groupId ?? ownGroup)) ?? [];
-  const slugProblem = !form.slug
-    ? "Enter a URL slug"
-    : !SLUG_PATTERN.test(form.slug)
-      ? "Use a-z, 0-9 and single dashes"
-      : !slugFree
-        ? "Already used by another article in this language"
-        : "";
+  const chosen = categories.find((c) => c.id === form.categoryId);
+  const issues = articleIssues({
+    ...form,
+    slugTaken: !slugFree,
+    category: !chosen ? "none" : chosen.active ? "active" : "inactive",
+    tagCount: form.tagIds.length,
+    authorName: profile.data === undefined ? undefined : (profile.data?.name ?? ""),
+    translationProblem: takenId
+      ? `This article already has a ${LANGUAGE_NAMES[form.language]} version`
+      : originalGone
+        ? "The original article was deleted"
+        : "",
+    content,
+    imagesFit: [form.featured, form.thumbnail].every((a) => !a || is16x9(a.width, a.height)),
+    hasFeatured: Boolean(form.featuredAssetId),
+    featuredHasAlt: Boolean(form.featured?.alt),
+    hasSocialImage: Boolean(form.ogAssetId || form.featuredAssetId),
+    descriptionTaken: Boolean(takenText) && takenText === description,
+    siteUrl: SITE_URL,
+  });
+  if (untranslatedBody || copied.length) {
+    issues.push({
+      step: 2,
+      field: "translation",
+      level: "warning",
+      text: `Some text is still as copied from ${LANGUAGE_NAMES[originalLanguage]}`,
+    });
+  }
+  const errors = issues.filter((i) => i.level === "error");
+  const ready = !errors.length && Boolean(taxonomy.data);
 
-  const checks: [string, boolean, boolean][] = [
-    // label, passed, required
-    ["Title", Boolean(form.title.trim()), true],
-    ["URL slug is valid and unique", !slugProblem, true],
-    ["Category", Boolean(form.categoryId), true],
-    [`Language: ${LANGUAGE_NAMES[form.language]}`, true, true],
-    ["Content", Boolean(form.sourceHtml.trim()), true],
-    [
-      "Canonical URL starts with https://",
-      !form.canonicalUrl || CANONICAL.test(form.canonicalUrl),
-      true,
-    ],
-    ["Featured image", Boolean(form.featuredAssetId), false],
-    [
-      "Featured and thumbnail images are 16:9",
-      [form.featured, form.thumbnail].every((a) => !a || is16x9(a.width, a.height)),
-      true,
-    ],
-    ["Featured image alt text", !form.featured || Boolean(form.featured.alt), false],
-    ["No missing files", !/<img[^>]+src="(?!https?:|\/)[^"]/i.test(form.sourceHtml), false],
-    ...(source
-      ? [
-          [
-            `Nothing left as copied from ${LANGUAGE_NAMES[originalLanguage]}`,
-            !copied.length && !untranslatedBody,
-            false,
-          ] as [string, boolean, boolean],
-        ]
-      : []),
-    ["Short description", Boolean(form.summary.trim()), false],
-    [
-      "Meta description (up to 160)",
-      form.metaDescription.length > 0 && form.metaDescription.length <= 160,
-      false,
-    ],
-    ["SEO title up to 60", (form.seoTitle || form.title).length <= 60, false],
-    [
-      "Focus keyword in title or description",
-      !form.focusKeyword ||
-        `${form.seoTitle || form.title} ${form.metaDescription}`
-          .toLowerCase()
-          .includes(form.focusKeyword.toLowerCase()),
-      false,
-    ],
-  ];
-  const ready = checks.every(([, ok, required]) => ok || !required);
+  const shown = (i: Issue) => showAll || tried.includes(i.step) || touched.includes(i.field);
+  const messages = (field: string) => {
+    const mine = issues.filter((i) => i.field === field);
+    return {
+      name: field,
+      error: mine.find((i) => i.level === "error" && shown(i))?.text,
+      warning: mine.find((i) => i.level === "warning")?.text,
+    };
+  };
+  const touch = (field: string) =>
+    setTouched((all) => (all.includes(field) ? all : [...all, field]));
+  const slugProblem = issues.find((i) => i.field === "slug" && i.level === "error")?.text;
+
+  const goTo = (target: number, fields: string[]) => {
+    setTried((all) => (all.includes(target) ? all : [...all, target]));
+    onStep(target);
+    // The heading count is shown with the word count.
+    setFocus({ step: target, fields: fields.map((x) => (x === "headings" ? "content" : x)) });
+  };
+
+  /** Next stays on the step while one of its required fields is not complete. */
+  const next = () => {
+    const here = errors.filter((i) => i.step === step);
+    if (!here.length) {
+      setBlocked(null);
+      return onStep(step + 1);
+    }
+    setBlocked(step);
+    goTo(
+      step,
+      here.map((i) => i.field),
+    );
+  };
+  const blocking = blocked === step ? errors.filter((i) => i.step === step) : [];
 
   const imageRole = (role: Role, label: string, hint: string) => (
-    <div className="ga-card">
+    <div className="ga-card" data-field={role}>
       <h2>{label}</h2>
       <p className="ga-muted" style={{ marginBottom: 10 }}>
         {hint}
@@ -518,31 +581,38 @@ export function PostEditor({
     hint?: string,
     placeholder?: string,
   ) => (
-    <Field label={label} hint={hint}>
+    <Field label={label} hint={hint} required={key !== "canonicalUrl"} {...messages(key)}>
       <input
         className="ga-input"
         placeholder={placeholder}
         maxLength={max}
         value={form[key]}
-        onChange={(e) =>
+        onChange={(e) => {
+          touch(key);
+          if (key === "title" && !slugEdited) touch("slug");
           set({
             [key]: e.target.value,
             ...(key === "title" && !slugEdited ? { slug: slugify(e.target.value) } : {}),
-          })
-        }
+          });
+        }}
       />
     </Field>
   );
 
   const slugField = (
-    <Field label="URL slug" hint={slugProblem || `${SITE_URL}/blog/${form.language}/${form.slug}`}>
+    <Field
+      label="URL slug"
+      required
+      hint={`${SITE_URL}/blog/${form.language}/${form.slug}`}
+      {...messages("slug")}
+    >
       <input
         className="ga-input"
-        maxLength={120}
+        maxLength={LIMITS.SLUG_MAX}
         value={form.slug}
-        aria-invalid={Boolean(slugProblem)}
         onChange={(e) => {
           setSlugEdited(true);
+          touch("slug");
           set({ slug: e.target.value.toLowerCase().replace(/\s+/g, "-") });
         }}
       />
@@ -605,12 +675,15 @@ export function PostEditor({
         </button>
       </PageHead>
 
+      <RequiredNote />
+
       <nav className="ga-steps" aria-label="Steps">
         {STEPS.map((label, i) => (
           <button
             type="button"
             key={label}
             aria-current={step === i + 1 ? "step" : undefined}
+            data-missing={errors.some((e) => e.step === i + 1 && shown(e)) || undefined}
             onClick={() => onStep(i + 1)}
           >
             {i + 1}. {label}
@@ -734,10 +807,15 @@ export function PostEditor({
 
       {step === 1 && (
         <div className="ga-card">
-          {text("title", "Article title", 200)}
+          {text(
+            "title",
+            "Article title",
+            200,
+            `${length(form.title)} characters · ${LIMITS.TITLE_MIN} to ${LIMITS.TITLE_MAX}`,
+          )}
           {slugField}
           <div className="ga-two">
-            <Field label="Content type">
+            <Field label="Content type" name="contentType" required>
               <select
                 className="ga-input"
                 value={form.contentType}
@@ -750,19 +828,35 @@ export function PostEditor({
                 ))}
               </select>
             </Field>
-            <Field label="Category" hint={<Link to="/admin/categories">Manage categories</Link>}>
+            <Field
+              label="Category"
+              required
+              hint={
+                <Link to="/admin/categories">
+                  {taxonomy.data && !categories.some((c) => c.active)
+                    ? "No active category yet. Create one"
+                    : "Manage categories"}
+                </Link>
+              }
+              {...messages("category")}
+            >
               <select
                 className="ga-input"
                 value={form.categoryId ?? ""}
-                onChange={(e) => set({ categoryId: e.target.value || null })}
+                onChange={(e) => {
+                  touch("category");
+                  set({ categoryId: e.target.value || null });
+                }}
               >
                 <option value="">Choose…</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                    {c.active ? "" : " (inactive)"}
-                  </option>
-                ))}
+                {categories
+                  .filter((c) => c.active || c.id === form.categoryId)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                      {c.active ? "" : " (inactive)"}
+                    </option>
+                  ))}
               </select>
             </Field>
           </div>
@@ -770,25 +864,45 @@ export function PostEditor({
             value={form.tagIds}
             tags={taxonomy.data?.tags ?? []}
             hold={hold}
-            onAdd={(ids) =>
-              set((f) => ({ tagIds: [...new Set([...f.tagIds, ...ids])].slice(0, MAX_TAGS) }))
-            }
-            onRemove={(tagId) => set((f) => ({ tagIds: f.tagIds.filter((x) => x !== tagId) }))}
+            error={messages("tags").error}
+            onAdd={(ids) => {
+              touch("tags");
+              // An older article may have more tags than allowed now; never cut those.
+              set((f) => ({
+                tagIds: [...new Set([...f.tagIds, ...ids])].slice(
+                  0,
+                  Math.max(MAX_TAGS, f.tagIds.length),
+                ),
+              }));
+            }}
+            onRemove={(tagId) => {
+              touch("tags");
+              set((f) => ({ tagIds: f.tagIds.filter((x) => x !== tagId) }));
+            }}
           />
           <p className="ga-muted" style={{ marginBottom: 14 }}>
             <Link to="/admin/tags">Manage tags</Link>
           </p>
           <Field
             label="Short description"
-            hint={`${form.summary.length}/500 · shown on article cards`}
+            required
+            hint={`${countWords(form.summary)} words (${LIMITS.DESCRIPTION_MIN_WORDS} to ${LIMITS.DESCRIPTION_MAX_WORDS}) · ${form.summary.length}/500 characters · shown on article cards`}
+            {...messages("summary")}
           >
             <textarea
               className="ga-input"
               maxLength={500}
               value={form.summary}
-              onChange={(e) => set({ summary: e.target.value })}
+              onChange={(e) => {
+                touch("summary");
+                set({ summary: e.target.value });
+              }}
             />
           </Field>
+          <p className="ga-muted" data-field="author" style={{ marginBottom: 14 }}>
+            Author: <strong>{profile.data?.name ?? "…"}</strong> (from your{" "}
+            <Link to="/admin/profile">profile</Link>)
+          </p>
           {imageRole("featured", "Featured image", "Large image at the top of the article")}
         </div>
       )}
@@ -797,6 +911,8 @@ export function PostEditor({
         <div className="ga-card">
           <Field
             label="Language"
+            required
+            {...messages("translation")}
             hint={
               locked
                 ? "A published article keeps its language. Create a translation for the other one."
@@ -918,6 +1034,22 @@ export function PostEditor({
 
       {step === 4 && (
         <div className="ga-card">
+          <div data-field="content" tabIndex={-1} aria-live="polite">
+            <p className="ga-muted">
+              {content.words} words (at least {LIMITS.CONTENT_MIN_WORDS}) · {content.h2} H2 headings
+              (at least {LIMITS.MIN_H2})
+              <span className="ga-req" aria-hidden="true">
+                {" *"}
+              </span>
+            </p>
+            {issues
+              .filter((i) => i.step === 4 && (i.level === "warning" || shown(i)))
+              .map((i) => (
+                <p key={i.text} className={i.level === "error" ? "ga-alert" : "ga-info ga-warn"}>
+                  {i.text}
+                </p>
+              ))}
+          </div>
           <div className="ga-tabs" role="group" aria-label="Editor mode">
             {(["code", "visual", "preview"] as const).map((m) => (
               <button type="button" key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>
@@ -948,7 +1080,13 @@ export function PostEditor({
             </div>
           )}
           {mode === "code" && (
-            <CodeEditor value={form.sourceHtml} onChange={(sourceHtml) => set({ sourceHtml })} />
+            <CodeEditor
+              value={form.sourceHtml}
+              onChange={(sourceHtml) => {
+                touch("content");
+                set({ sourceHtml });
+              }}
+            />
           )}
           {mode === "visual" && (
             <>
@@ -983,6 +1121,7 @@ export function PostEditor({
 
       {step === 5 && (
         <>
+          <div data-field="images" tabIndex={-1} />
           {imageRole("featured", "Featured image", "Top of the article")}
           {imageRole("thumbnail", "Thumbnail", "Article cards. Uses the featured image when empty")}
           {imageRole(
@@ -998,28 +1137,46 @@ export function PostEditor({
       )}
 
       {step === 6 && (
+        <SeoSuggestions
+          form={form}
+          slugLocked={Boolean(post?.publishedSlug)}
+          onAccept={(patch) => set(patch)}
+        />
+      )}
+
+      {step === 6 && (
         <div className="ga-card">
           <div className="ga-two">
-            {text("focusKeyword", "Focus keyword", 100)}
-            {text("secondaryKeywords", "Secondary keywords", 300, "Comma separated")}
+            {text("focusKeyword", "Focus keyword", 100, "Exactly one")}
+            {text(
+              "secondaryKeywords",
+              "Secondary keywords",
+              300,
+              `Comma separated · ${keywordList(form.secondaryKeywords).length} entered (${LIMITS.SECONDARY_MIN} to ${LIMITS.SECONDARY_MAX})`,
+            )}
           </div>
           {text(
             "seoTitle",
             "SEO title",
             120,
-            `${(form.seoTitle || form.title).length}/60 · uses the article title when empty`,
+            `${length(form.seoTitle || form.title)}/${LIMITS.SEO_TITLE_MAX} characters (at least ${LIMITS.SEO_TITLE_MIN}) · uses the article title when empty`,
             form.title,
           )}
           <Field
             label="Meta description"
-            hint={`${form.metaDescription.length}/160 · uses the short description when empty`}
+            required
+            hint={`${countWords(description)} words (${LIMITS.META_MIN_WORDS} to ${LIMITS.META_MAX_WORDS}) · ${length(description)} characters · uses the short description when empty`}
+            {...messages("metaDescription")}
           >
             <textarea
               className="ga-input"
               placeholder={form.summary}
               maxLength={320}
               value={form.metaDescription}
-              onChange={(e) => set({ metaDescription: e.target.value })}
+              onChange={(e) => {
+                touch("metaDescription");
+                set({ metaDescription: e.target.value });
+              }}
             />
           </Field>
           {slugField}
@@ -1029,7 +1186,7 @@ export function PostEditor({
             300,
             "Leave empty unless the original lives somewhere else (https://…)",
           )}
-          <label className="ga-check">
+          <label className="ga-check" data-field="noindex">
             <input
               type="checkbox"
               checked={form.noindex}
@@ -1037,6 +1194,11 @@ export function PostEditor({
             />
             Ask search engines not to index this article
           </label>
+          {form.noindex && (
+            <p className="ga-info ga-warn">
+              This article will be hidden from search engines and left out of the sitemap.
+            </p>
+          )}
           <p className="ga-muted">
             Added automatically: article schema, author, publication and updated dates, language,
             and social tags. Social image is chosen in the Media step. Ranking and indexing are
@@ -1047,18 +1209,44 @@ export function PostEditor({
 
       {step === 7 && (
         <>
-          <div className="ga-card">
+          <div className="ga-card ga-problems">
             <h2>Checks</h2>
-            <ul className="ga-list">
-              {checks.map(([label, ok, required]) => (
-                <li key={label}>
-                  <span>{label}</span>
-                  <span className="ga-badge" data-status={ok ? "published" : ""}>
-                    {ok ? "OK" : required ? "Required" : "Warning"}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <p className={errors.length ? "ga-alert" : "ga-info"} role="status">
+              {errors.length
+                ? missing(errors.length, "publishing")
+                : "All required fields are complete."}
+            </p>
+            {STEPS.slice(0, -1).map((label, i) => {
+              const here = issues.filter((x) => x.step === i + 1);
+              if (!here.length) return null;
+              return (
+                <section key={label} aria-label={label}>
+                  <h3>
+                    {i + 1}. {label}
+                  </h3>
+                  <ul className="ga-list">
+                    {here.map((x) => (
+                      <li key={x.text}>
+                        <span>{x.text}</span>
+                        <span className="ga-actions">
+                          <span className="ga-badge">
+                            {x.level === "error" ? "Required" : "Warning"}
+                          </span>
+                          <button
+                            type="button"
+                            className="ga-btn ga-small"
+                            aria-label={`Fix: ${x.text}`}
+                            onClick={() => goTo(x.step, [x.field])}
+                          >
+                            Fix
+                          </button>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
           </div>
           <div className="ga-card">
             <h2>Mobile preview</h2>
@@ -1192,6 +1380,11 @@ export function PostEditor({
         </>
       )}
 
+      {blocking.length > 0 && (
+        <p className="ga-alert" role="alert">
+          {missing(blocking.length, "continuing")}
+        </p>
+      )}
       <div className="ga-actions">
         <button
           type="button"
@@ -1205,7 +1398,7 @@ export function PostEditor({
           type="button"
           className="ga-btn ga-primary"
           disabled={step === STEPS.length}
-          onClick={() => onStep(step + 1)}
+          onClick={next}
         >
           Next
         </button>
@@ -1283,7 +1476,7 @@ type OpenProps = { id: string; step: number; onStep: (s: number) => void };
 
 // Always read afresh: an older cached copy would be saved back over newer text.
 const useDraft = (id: string) =>
-  useAdmin<PostRecord | null>("admin_get_post", { p_id: id }, { gcTime: 0 });
+  useAdmin<PostRecord | null>("admin_get_post", { p_id: id }, { gcTime: 0, staleTime: 0 });
 
 export function EditPost({ id, step, onStep }: OpenProps) {
   const query = useDraft(id);

@@ -21,7 +21,7 @@ export function PageLoader({
     <div className="gb-loader" data-variant={variant} role="status">
       <span className="gb-spin">
         <span className="gb-ring" aria-hidden />
-        <img src="/greybox-logo.png" alt="" width="24" height="24" />
+        <img src="/greybox-logo-192.png" alt="" width="24" height="24" />
       </span>
       <span>{label}</span>
     </div>

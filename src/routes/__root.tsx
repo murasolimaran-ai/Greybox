@@ -74,10 +74,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Greybox — Web Design & Development" },
-      { name: "description", content: "Greybox is an independent web development studio building thoughtful digital experiences for businesses and growing teams." },
+      {
+        name: "description",
+        content:
+          "Greybox is an independent web development studio building thoughtful digital experiences for businesses and growing teams.",
+      },
       { name: "author", content: "Greybox" },
       { property: "og:title", content: "Greybox — Web Design & Development" },
-      { property: "og:description", content: "Thoughtful web design and development for businesses and growing teams." },
+      {
+        property: "og:description",
+        content: "Thoughtful web design and development for businesses and growing teams.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -88,8 +95,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" },
-      { rel: "icon", href: "/greybox-logo.png", type: "image/png" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap",
+      },
+      { rel: "icon", href: "/greybox-logo-192.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,

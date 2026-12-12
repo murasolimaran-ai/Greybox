@@ -17,7 +17,7 @@ function useLang(): Language {
 function Message({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="gb-error">
-      <img src="/greybox-logo.png" alt="GreyBox Blog" width="56" height="56" />
+      <img src="/greybox-logo-192.png" alt="GreyBox Blog" width="56" height="56" />
       <h1>{title}</h1>
       {children}
     </div>

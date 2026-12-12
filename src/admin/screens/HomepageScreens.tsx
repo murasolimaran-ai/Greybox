@@ -471,7 +471,7 @@ function CompanyForm({ initial }: { initial: StoredBrand }) {
         {note}
         <div className="ga-actions" style={{ marginBottom: 14 }}>
           <img
-            src={form["logoPath"] ? mediaUrl(form["logoPath"]) : "/greybox-logo.png"}
+            src={form["logoPath"] ? mediaUrl(form["logoPath"]) : "/greybox-logo-192.png"}
             alt=""
             width="56"
             height="56"

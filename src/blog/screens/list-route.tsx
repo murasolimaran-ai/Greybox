@@ -22,6 +22,7 @@ export const listHead = (lang: Language, search: ListSearch) =>
     noindex: Boolean(search.q || search.page),
     jsonLd: [
       breadcrumbSchema([
+        { name: "Home", path: "/" },
         { name: "Blog", path: "/blog" },
         { name: `${LANGUAGE_NAMES[lang]} articles`, path: `/blog/${lang}` },
       ]),

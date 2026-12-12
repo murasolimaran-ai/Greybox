@@ -142,8 +142,19 @@ html:has(.gb-root) {
 }
 .gb-brand {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   line-height: 1.15;
+}
+.gb-brand img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.gb-brand-text {
+  display: flex;
+  flex-direction: column;
 }
 .gb-brand strong {
   font-size: 1.4rem;

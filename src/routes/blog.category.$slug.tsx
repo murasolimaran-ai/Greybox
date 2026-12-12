@@ -42,6 +42,7 @@ export const Route = createFileRoute("/blog/category/$slug")({
       noindex: lang !== "en" || sort !== "all" || page > 1 || category.count === 0,
       jsonLd: [
         breadcrumbSchema([
+          { name: "Home", path: "/" },
           { name: "Blog", path: "/blog" },
           { name: category.name, path },
         ]),

@@ -164,8 +164,8 @@ const faqs = [
 export const Route = createFileRoute("/")({
   head: () => {
     const head = seoHead({
-      title: "Greybox | Website & Web App Development, Tamil Nadu & Bengaluru",
-      description: "Greybox builds business websites, e-commerce platforms and custom software such as ERP, CRM and POS systems for businesses across Tamil Nadu and Bengaluru.",
+      title: "GreyBox Technologies | Web Development & Software Solutions",
+      description: "GreyBox Technologies builds modern websites, web applications, e-commerce platforms and custom software solutions for businesses. Explore our services, projects and technology expertise.",
       path: "/",
     });
     return {

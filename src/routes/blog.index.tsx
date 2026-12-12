@@ -30,9 +30,9 @@ export const Route = createFileRoute("/blog/")({
   },
   head: ({ loaderData }) => {
     const page = {
-      title: "Web Design & Development Guides | Greybox Blog",
+      title: "GreyBox Blog | AI, Web Development & Technology Tutorials",
       description:
-        "Practical guides from Greybox on website costs, redesigns and landing pages, written for business owners planning a website.",
+        "Explore practical technology tutorials, AI and machine learning guides, web development articles, software engineering insights and real project experiences from GreyBox.",
       path: "/blog",
       jsonLd: [
         breadcrumbSchema([

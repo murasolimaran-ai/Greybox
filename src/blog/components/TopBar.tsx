@@ -39,7 +39,42 @@ function Clockface() {
 }
 
 export const logoSrc = (brand: Brand) =>
-  brand.logoPath ? mediaUrl(brand.logoPath) : "/greybox-logo.png";
+  brand.logoPath ? mediaUrl(brand.logoPath) : "/greybox-logo-192.png";
+
+const FALLBACK_LOGO = "/greybox-logo-192.png";
+
+/** The brand logo. If the saved file is missing or broken, the default logo shows instead. */
+export function BrandLogo({
+  brand,
+  size,
+  decorative = false,
+  lazy = false,
+}: {
+  brand: Brand;
+  size: number;
+  decorative?: boolean;
+  lazy?: boolean;
+}) {
+  const company = brand.companyName || "GreyBox Technologies";
+  return (
+    <img
+      src={logoSrc(brand)}
+      alt={decorative ? "" : `${company} logo`}
+      width={size}
+      height={size}
+      {...(lazy ? { loading: "lazy" as const } : {})}
+      ref={(img) => {
+        if (img && img.complete && img.naturalWidth === 0 && !img.src.endsWith(FALLBACK_LOGO)) {
+          img.src = FALLBACK_LOGO;
+        }
+      }}
+      onError={(e) => {
+        const img = e.currentTarget;
+        if (!img.src.endsWith(FALLBACK_LOGO)) img.src = FALLBACK_LOGO;
+      }}
+    />
+  );
+}
 
 type Item = "profile" | "facebook" | "instagram" | "linkedin" | "x" | "reddit";
 
@@ -60,7 +95,7 @@ export function SocialLinks({ brand, items = TOP }: { brand: Brand; items?: Item
               aria-label={`${company} profile`}
               {...(brand.profile ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             >
-              <img src={logoSrc(brand)} alt="" width="20" height="20" />
+              <BrandLogo brand={brand} size={20} decorative />
             </a>
           );
         }

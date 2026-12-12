@@ -107,9 +107,9 @@ describe("hreflang", () => {
 
   it("links both versions and x-default to English", () => {
     expect(languageAlternates(article).map((l) => [l.hrefLang, l.href])).toEqual([
-      ["en", "https://www.greybox.company/blog/en/hello"],
-      ["ta-Latn", "https://www.greybox.company/blog/tl/vanakkam"],
-      ["x-default", "https://www.greybox.company/blog/en/hello"],
+      ["en", "https://greybox.company/blog/en/hello"],
+      ["ta-Latn", "https://greybox.company/blog/tl/vanakkam"],
+      ["x-default", "https://greybox.company/blog/en/hello"],
     ]);
   });
 

@@ -1,4 +1,4 @@
-export const SITE_URL = "https://www.greybox.company";
+export const SITE_URL = "https://greybox.company";
 
 const AREA_SERVED = [
   { "@type": "AdministrativeArea", name: "Tamil Nadu" },
@@ -14,10 +14,12 @@ export const organizationSchema = {
     {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Greybox",
+      name: "GreyBox Technologies",
+      alternateName: ["GreyBox", "Greybox"],
       url: SITE_URL,
-      logo: `${SITE_URL}/greybox-logo.png`,
-      description: "Greybox is an independent web design and development studio based in Chennai, India, building business websites, e-commerce platforms, web applications and custom software for businesses across Tamil Nadu and Bengaluru.",
+      logo: `${SITE_URL}/greybox-logo-512.png`,
+      description:
+        "Greybox is an independent web design and development studio based in Chennai, India, building business websites, e-commerce platforms, web applications and custom software for businesses across Tamil Nadu and Bengaluru.",
       email: "hello@greybox.company",
       telephone: "+91 99406 94563",
       address: {
@@ -27,11 +29,34 @@ export const organizationSchema = {
         addressCountry: "IN",
       },
       areaServed: AREA_SERVED,
+      founder: [
+        { "@id": `${SITE_URL}/about#murasolimaran` },
+        { "@id": `${SITE_URL}/about#rokith` },
+      ],
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/about#murasolimaran`,
+      name: "Murasolimaran E",
+      alternateName: "Murasoli Maran",
+      jobTitle: "Co-founder, UI/UX and Frontend Developer",
+      url: `${SITE_URL}/about`,
+      worksFor: { "@id": `${SITE_URL}/#organization` },
+      sameAs: ["https://github.com/murasolimaran-e", "https://linkedin.com/in/murasolimaran-e"],
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/about#rokith`,
+      name: "Rokith M",
+      jobTitle: "Co-founder and Web Developer",
+      url: `${SITE_URL}/about`,
+      worksFor: { "@id": `${SITE_URL}/#organization` },
+      sameAs: ["https://github.com/rokith-m", "https://linkedin.com/in/rokith-m"],
     },
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
-      name: "Greybox",
+      name: "GreyBox Technologies",
       url: SITE_URL,
       publisher: { "@id": `${SITE_URL}/#organization` },
     },
@@ -96,11 +121,7 @@ export const breadcrumbSchema = (items: { name: string; path: string }[]): JsonL
   })),
 });
 
-export const serviceSchema = (s: {
-  name: string;
-  description: string;
-  path: string;
-}): JsonLd => ({
+export const serviceSchema = (s: { name: string; description: string; path: string }): JsonLd => ({
   "@context": "https://schema.org",
   "@type": "Service",
   "@id": `${SITE_URL}${s.path}#service`,

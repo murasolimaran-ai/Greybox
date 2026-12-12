@@ -13,7 +13,7 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
       <main className="ga-auth">
         <div className="ga-card">
           <p className="ga-brand" style={{ marginBottom: 18 }}>
-            <img src="/greybox-logo.png" alt="" width="32" height="32" /> GreyBox Admin
+            <img src="/greybox-logo-192.png" alt="" width="32" height="32" /> GreyBox Admin
           </p>
           <h1 style={{ fontSize: "1.35rem", fontWeight: 700, marginBottom: 16 }}>{title}</h1>
           {children}

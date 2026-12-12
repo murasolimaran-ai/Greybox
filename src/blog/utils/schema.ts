@@ -12,6 +12,9 @@ export const blogArticleSchema = (a: Article) => ({
   datePublished: a.publishedAt,
   dateModified: a.updatedAt,
   image: a.ogImage ? mediaUrl(a.ogImage.path) : DEFAULT_OG_IMAGE,
-  author: a.author ? { "@type": "Person", name: a.author } : { "@id": `${SITE_URL}/#organization` },
+  ...(a.category ? { articleSection: a.category.name } : {}),
+  author: a.author
+    ? { "@type": "Person", name: a.author, url: `${SITE_URL}/blog/about` }
+    : { "@id": `${SITE_URL}/#organization` },
   publisher: { "@id": `${SITE_URL}/#organization` },
 });

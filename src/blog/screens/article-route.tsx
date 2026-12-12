@@ -33,6 +33,7 @@ export function articleHead(article: Article) {
     jsonLd: [
       blogArticleSchema(article),
       breadcrumbSchema([
+        { name: "Home", path: "/" },
         { name: "Blog", path: "/blog" },
         ...(article.category
           ? [{ name: article.category.name, path: `/blog/category/${article.category.slug}` }]

@@ -2,14 +2,14 @@ import { FileText } from "lucide-react";
 
 import { useSite } from "@/blog/layouts/BlogLayout";
 import { Avatar } from "./ArticleCard";
-import { logoSrc } from "./TopBar";
+import { BrandLogo } from "./TopBar";
 
 export function AboutCard() {
   const { brand, author, articleCount } = useSite();
   const company = brand.companyName || "GreyBox Technologies";
   return (
     <section className="gb-about gb-section" aria-labelledby="about-greybox">
-      <img src={logoSrc(brand)} alt={`${company} logo`} width="64" height="64" loading="lazy" />
+      <BrandLogo brand={brand} size={64} lazy />
       <div>
         <h2 id="about-greybox">About {company}</h2>
         {brand.companyDescription && <p>{brand.companyDescription}</p>}

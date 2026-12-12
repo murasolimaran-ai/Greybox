@@ -39,6 +39,8 @@ export type AdminState = {
   name: string;
   /** False until likes and views can be recorded. */
   tracking: boolean;
+  /** The check itself failed (network, database). This is not the same as signed out. */
+  unavailable: boolean;
 };
 
 export const getAdminState = createServerFn({ method: "GET" }).handler(
@@ -50,6 +52,7 @@ export const getAdminState = createServerFn({ method: "GET" }).handler(
       needsCode: false,
       name: "",
       tracking: false,
+      unavailable: false,
     };
     if (!isConfigured) {
       return {
@@ -61,14 +64,25 @@ export const getAdminState = createServerFn({ method: "GET" }).handler(
     state.tracking = Boolean(secret && serverEnv("VISITOR_HASH_SALT"));
 
     const session = sessionClient();
-    const { data: claims } = await session.auth.getClaims();
+    const { data: claims, error: claimsError } = await session.auth.getClaims();
+    // A broken connection is not a missing session: do not send the admin to the login page.
+    if (
+      !claims?.claims &&
+      claimsError &&
+      /fetch|network|timeout|5\d\d/i.test(
+        `${claimsError.name} ${claimsError.message} ${claimsError.status ?? ""}`,
+      )
+    ) {
+      return { ...state, unavailable: true };
+    }
     if (claims?.claims) {
-      const { data: me } = await session.rpc("admin_me");
+      const { data: me, error: meError } = await session.rpc("admin_me");
       if (me) {
         state.signedIn = true;
         state.name = (me as { name: string }).name;
         return state;
       }
+      if (meError) return { ...state, unavailable: true };
       const { data: level } = await session.auth.mfa.getAuthenticatorAssuranceLevel();
       state.needsCode = level?.currentLevel === "aal1" && level.nextLevel === "aal2";
     }

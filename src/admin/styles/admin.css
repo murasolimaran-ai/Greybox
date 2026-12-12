@@ -1280,3 +1280,78 @@ textarea.ga-input {
     font-size: 0.9rem;
   }
 }
+
+/* Required fields and their messages */
+.ga-req {
+  color: #c0182b;
+  font-weight: 700;
+}
+
+.ga-required-note {
+  margin-bottom: 12px;
+}
+
+.ga-field small.ga-error {
+  color: #c0182b;
+  font-weight: 600;
+}
+
+.ga-field small.ga-caution {
+  color: #8a5300;
+}
+
+.ga-field [aria-invalid="true"] {
+  border-color: #c0182b;
+}
+
+.ga-steps button[data-missing]::after {
+  content: " •";
+  color: #c0182b;
+  font-weight: 700;
+}
+
+.ga-problems h3 {
+  font-weight: 600;
+  margin: 10px 0 4px;
+}
+
+.ga-list li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Loading blocks and screen-reader-only text */
+.ga-skel {
+  display: grid;
+  gap: 14px;
+}
+
+.ga-skel i {
+  display: block;
+  height: 64px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #eceef6 25%, #f6f7fb 50%, #eceef6 75%);
+  background-size: 200% 100%;
+  animation: ga-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes ga-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-skel i {
+    animation: none;
+  }
+}
+
+.ga-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

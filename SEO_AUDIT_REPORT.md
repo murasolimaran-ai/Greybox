@@ -1,4 +1,4 @@
-# SEO Audit Report — Greybox (www.greybox.company)
+# SEO Audit Report — Greybox (greybox.company)
 
 Stack: TanStack Start + Vite + Nitro + React (SSR), deployed on Vercel. Audit date: 2026-12-10.
 

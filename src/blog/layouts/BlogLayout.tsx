@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { CategoryMenu } from "@/blog/components/CategoryMenu";
 import { HeaderSearch } from "@/blog/components/HeaderSearch";
 import { NavigationLoading } from "@/blog/components/NavigationLoading";
-import { FOOTER, logoSrc, SocialLinks, TopBar } from "@/blog/components/TopBar";
+import { BrandLogo, FOOTER, SocialLinks, TopBar } from "@/blog/components/TopBar";
 import { LANGUAGES, LANGUAGE_NAMES, type Language, type Site } from "@/blog/types";
 
 type Translation = { language: Language; slug: string };
@@ -63,10 +63,13 @@ export function BlogLayout({
       <header className="gb-header">
         <div className="gb-wrap gb-bar">
           <Link to="/blog" search={homeSearch(lang)} className="gb-brand" onClick={close}>
-            <strong>
-              GreyBox <span>Blog</span>
-            </strong>
-            <small>Tech • AI • Development • Insights</small>
+            <BrandLogo brand={site.brand} size={36} decorative />
+            <span className="gb-brand-text">
+              <strong>
+                GreyBox <span>Blog</span>
+              </strong>
+              <small>Tech • AI • Development • Insights</small>
+            </span>
           </Link>
           <button
             type="button"
@@ -146,7 +149,7 @@ export function BlogLayout({
         <div className="gb-wrap gb-foot">
           <div>
             <Link to="/blog" search={homeSearch(lang)} className="gb-foot-brand">
-              <img src={logoSrc(site.brand)} alt="" width="38" height="38" />
+              <BrandLogo brand={site.brand} size={38} decorative />
               <strong>
                 GreyBox <span>Blog</span>
               </strong>
