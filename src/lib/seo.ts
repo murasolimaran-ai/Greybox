@@ -53,6 +53,20 @@ export const organizationSchema = {
       worksFor: { "@id": `${SITE_URL}/#organization` },
       sameAs: ["https://github.com/rokith-m", "https://linkedin.com/in/rokith-m"],
     },
+    ...(
+      [
+        ["Services", "/services"],
+        ["Work", "/work"],
+        ["About", "/about"],
+        ["Blog", "/blog"],
+        ["Contact", "/contact"],
+      ] as const
+    ).map(([name, path]) => ({
+      "@type": "SiteNavigationElement",
+      "@id": `${SITE_URL}${path}#nav`,
+      name,
+      url: `${SITE_URL}${path}`,
+    })),
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,

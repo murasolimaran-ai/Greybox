@@ -18,6 +18,7 @@ const navItems = [
   ["Work", "/work"],
   ["Services", "/services"],
   ["About", "/about"],
+  ["Blog", "/blog"],
   ["Contact", "/contact"],
 ] as const;
 
@@ -195,6 +196,13 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
 
               <MobileNavLink
+                to="/blog"
+                label="Blog"
+                active={pathname.startsWith("/blog")}
+                onClick={closeMenu}
+              />
+
+              <MobileNavLink
                 to="/contact"
                 label="Contact"
                 active={pathname === "/contact"}
@@ -270,6 +278,7 @@ function MobileNavLink({
     | "/work"
     | "/services"
     | "/about"
+    | "/blog"
     | "/contact";
   label: string;
   active: boolean;
