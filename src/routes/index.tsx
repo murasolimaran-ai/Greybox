@@ -7,13 +7,7 @@ import {
   Linkedin,
   Mail,
   MessageCircle,
-  Code2,
-  Database,
-  MoreHorizontal,
   Phone,
-  PenTool,
-  Server,
-  Wrench,
   X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -459,44 +453,6 @@ function Portfolio() {
             View {Math.max(projects.length - visibleProjects.length, 0)} more projects{" "}
             <ArrowUpRight size={15} />
           </Link>
-        </div>
-      </section>
-      <section id="skills" className="scroll-mt-16 border-t border-bone/10">
-        <div className="mx-auto max-w-[1200px] px-4 py-24 sm:px-6 lg:px-8">
-          <SectionHeading eyebrow="STACK" title="A focused product engineering toolkit." />
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              { title: "Frontend", icon: Code2, items: ["React", "TypeScript", "Next.js", "Tailwind"] },
-              {
-                title: "Backend",
-                icon: Server,
-                items: ["Node.js", "Express / Fastify", "REST & GraphQL APIs", "Authentication"],
-              },
-              { title: "Database & Infra", icon: Database, items: ["PostgreSQL", "Supabase", "MongoDB", "Docker"] },
-              { title: "Tools", icon: Wrench, items: ["Vite", "Figma", "Git", "Storybook"] },
-              { title: "Design", icon: PenTool, items: ["Systems", "Typography", "Motion", "Accessibility"] },
-              { title: "Other", icon: MoreHorizontal, items: ["CSS", "Testing", "Code review", "Performance"] },
-            ].map((group) => {
-              const Icon = group.icon;
-
-              return (
-              <article key={group.title} className="group rounded-xl border border-white/10 bg-ink-2 p-6 transition duration-200 hover:-translate-y-0.5 hover:border-cobalt/35 hover:bg-ink-3">
-                <div className="flex items-center gap-3">
-                  <Icon size={23} strokeWidth={1.7} className="text-cobalt transition-colors group-hover:text-cobalt/90" />
-                  <h3 className="text-lg font-semibold text-bone">{group.title}</h3>
-                </div>
-                <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-bone-2">
-                  {group.items.map((item) => (
-                    <li key={item} className="flex items-center gap-3">
-                      <span className="size-1.5 shrink-0 rounded-full bg-cobalt" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-              );
-            })}
-          </div>
         </div>
       </section>
       <section id="process" className="scroll-mt-16 border-t border-bone/10">
