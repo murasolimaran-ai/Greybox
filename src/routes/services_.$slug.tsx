@@ -1,7 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowUpRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { CurveTop } from "@/components/curves";
+import { primaryButton, ProjectCard } from "@/components/site-content";
 import { SiteLayout } from "@/components/site-layout";
 import { getProject } from "@/lib/projects";
 import { breadcrumbSchema, seoHead, serviceSchema } from "@/lib/seo";
@@ -43,8 +45,8 @@ function ServicePage() {
 
   return (
     <SiteLayout>
-      <section className="border-b border-bone/10">
-        <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+      <section className="border-b border-border">
+        <div className="page pb-14 pt-6 sm:pb-16 lg:pb-20">
           <Breadcrumbs
             items={[
               { name: "Home", to: "/" },
@@ -52,33 +54,29 @@ function ServicePage() {
               { name: service.name },
             ]}
           />
-          <h1 className="max-w-4xl text-balance text-4xl font-semibold leading-[1.02] tracking-tight sm:text-5xl">
+          <h1 className="max-w-4xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
             {service.h1}
           </h1>
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-bone-2 sm:text-lg">
+          <p className="mt-6 max-w-3xl text-[17px] leading-relaxed text-bone-2 sm:text-lg">
             {service.intro}
           </p>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-bone-2">
+          <p className="mt-4 max-w-3xl leading-relaxed text-bone-2">
             <span className="font-medium text-bone">Who it is for: </span>
             {service.whoFor}
           </p>
-          <Link
-            to="/contact"
-            className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-cobalt px-5 font-medium text-ink transition hover:bg-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
-          >
+          <Link to="/contact" className={`${primaryButton} mt-8`}>
             Discuss your {service.name.toLowerCase()} project
-            <ArrowUpRight size={16} />
           </Link>
         </div>
       </section>
 
-      <section className="border-b border-bone/10">
-        <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-semibold tracking-tight">Benefits</h2>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+      <section className="border-b border-border">
+        <div className="page py-16 lg:py-20">
+          <h2 className="text-[32px] font-semibold tracking-tight">Benefits</h2>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:gap-6">
             {service.benefits.map(([title, text]) => (
-              <article key={title} className="glass-panel rounded-xl p-6">
-                <h3 className="text-lg font-semibold">{title}</h3>
+              <article key={title} className="glass-panel p-6">
+                <h3 className="text-xl font-semibold leading-snug">{title}</h3>
                 <p className="mt-2 leading-relaxed text-bone-2">{text}</p>
               </article>
             ))}
@@ -86,21 +84,26 @@ function ServicePage() {
         </div>
       </section>
 
-      <section className="border-b border-bone/10">
-        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:px-8">
+      <section className="border-b border-border bg-section">
+        <div className="page grid gap-12 py-16 lg:grid-cols-2 lg:gap-16 lg:py-20">
           <div>
-            <h2 className="text-3xl font-semibold tracking-tight">What is included</h2>
+            <h2 className="text-[32px] font-semibold tracking-tight">What is included</h2>
             <ul className="mt-6 space-y-3">
               {service.features.map((feature) => (
                 <li key={feature} className="flex gap-3 text-bone-2">
-                  <Check size={18} className="mt-0.5 shrink-0 text-cobalt" />
+                  <Check
+                    size={18}
+                    strokeWidth={1.75}
+                    aria-hidden
+                    className="mt-[3px] shrink-0 text-cobalt"
+                  />
                   {feature}
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h2 className="text-3xl font-semibold tracking-tight">How we work</h2>
+            <h2 className="text-[32px] font-semibold tracking-tight">How we work</h2>
             <ol className="mt-6 space-y-5">
               {service.process.map(([title, text], index) => (
                 <li key={title}>
@@ -116,39 +119,30 @@ function ServicePage() {
         </div>
       </section>
 
-      <section className="border-b border-bone/10">
-        <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-semibold tracking-tight">Sample projects</h2>
+      <section>
+        <div className="page pb-20 pt-16 lg:pb-32 lg:pt-20">
+          <h2 className="text-[32px] font-semibold tracking-tight">Sample projects</h2>
           <p className="mt-3 max-w-2xl text-bone-2">
             Examples of related sample builds from our portfolio.
           </p>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-3">
+          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {projects.map((project) => (
-              <li key={project.slug} className="glass-panel rounded-xl p-5">
-                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-cobalt">
-                  {project.category}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-bone-2">{project.description}</p>
-                <Link
-                  to="/projects/$slug"
-                  params={{ slug: project.slug }}
-                  className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium transition hover:text-cobalt"
-                >
-                  View {project.category} sample project <ArrowUpRight size={15} />
-                </Link>
-              </li>
+              <ProjectCard key={project.slug} project={project} />
             ))}
-          </ul>
+          </div>
         </div>
       </section>
 
-      <section className="border-b border-bone/10">
-        <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-semibold tracking-tight">Common questions</h2>
-          <dl className="mt-8 max-w-3xl divide-y divide-bone/10 border-y border-bone/10">
+      <section className="relative border-b border-border bg-section">
+        <CurveTop />
+        <div className="page py-16 lg:py-20">
+          <h2 className="text-[32px] font-semibold tracking-tight">Common questions</h2>
+          <dl
+            className={`mt-8 grid gap-5 lg:gap-6 ${service.faqs.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}
+          >
             {service.faqs.map(([q, a]) => (
-              <div key={q} className="py-5">
-                <dt className="font-medium">{q}</dt>
+              <div key={q} className="glass-panel p-6">
+                <dt className="text-lg font-medium leading-snug">{q}</dt>
                 <dd className="mt-2 leading-relaxed text-bone-2">{a}</dd>
               </div>
             ))}
@@ -156,7 +150,7 @@ function ServicePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8">
+      <section className="page pb-24 pt-16 lg:pb-36">
         <h2 className="text-2xl font-semibold tracking-tight">Related services</h2>
         <ul className="mt-5 flex flex-wrap gap-3">
           {related.map((s) => (
@@ -164,7 +158,7 @@ function ServicePage() {
               <Link
                 to="/services/$slug"
                 params={{ slug: s.slug }}
-                className="inline-flex min-h-11 items-center rounded-xl border border-bone/15 px-4 text-sm transition hover:border-cobalt hover:text-cobalt"
+                className="focus-ring inline-flex min-h-11 items-center rounded-full border border-border-strong px-5 text-[15px] transition-[color,background-color,border-color,box-shadow] duration-200 hover:border-cobalt/60 hover:text-cobalt"
               >
                 {s.name}
               </Link>
@@ -173,7 +167,7 @@ function ServicePage() {
           <li>
             <Link
               to="/blog"
-              className="inline-flex min-h-11 items-center rounded-xl border border-bone/15 px-4 text-sm transition hover:border-cobalt hover:text-cobalt"
+              className="focus-ring inline-flex min-h-11 items-center rounded-full border border-border-strong px-5 text-[15px] transition-[color,background-color,border-color,box-shadow] duration-200 hover:border-cobalt/60 hover:text-cobalt"
             >
               Read our web development guides
             </Link>

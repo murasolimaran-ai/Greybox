@@ -1,31 +1,316 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import type { Project } from "@/lib/projects";
+import {
+  Bike,
+  CalendarCheck,
+  Camera,
+  Car,
+  CarFront,
+  Coffee,
+  Dumbbell,
+  Gem,
+  Github,
+  HardHat,
+  Linkedin,
+  Scissors,
+  Shirt,
+  ShoppingCart,
+  Stethoscope,
+  Trophy,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react";
+import type { ReactNode } from "react";
 
-export const services = [
-  ["01", "Business Websites", "Clear, responsive websites that explain what your business does and make it easy for people to get in touch."],
-  ["02", "Landing Pages", "Focused pages for a service, campaign, launch, or offer, built around one clear next step."],
-  ["03", "Website Redesigns", "A considered rebuild for an existing site that has outgrown its structure, content, or visual clarity."],
-  ["04", "Web Applications", "Useful product interfaces, dashboards, booking flows, and internal tools shaped around real workflows."],
-  ["05", "Custom Development", "A tailored frontend and integration layer when an off-the-shelf setup is not the right fit."],
-] as const;
+import { COVER, type Project } from "@/lib/projects";
+import type { Member } from "@/lib/team";
+import { HeroCurve } from "./curves";
 
-export const faqs = [
-  ["What does Greybox build?", "Greybox designs and develops business websites, landing pages, redesigns, web applications, and custom digital experiences."],
-  ["Do you handle backend work?", "Yes — Greybox can build the full stack: frontend, backend, database design, and deployment, so there is no gap between design and a working product in production."],
-  ["Will the site work on mobile?", "Yes. Responsive behaviour is considered from the start so the website remains usable across phones, tablets, and desktop screens."],
-  ["Do you provide maintenance or AMC support?", "Maintenance scope and ongoing support are discussed per project. Greybox can document the handover and agree a support arrangement where it is needed."],
-  ["How do payments work?", "Payment structure depends on the agreed scope. The project proposal will state the milestones, deliverables, and payment terms before work begins."],
-] as const;
+type Page = "/work" | "/services" | "/about" | "/contact";
 
-export function PageHero({ eyebrow, title, copy, actions }: { eyebrow: string; title: string; copy: string; actions?: React.ReactNode }) { return <section className="border-b border-bone/10"><div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16"><p className="font-mono text-[11px] uppercase tracking-[0.28em] text-cobalt">{eyebrow}</p><h1 className="mt-4 max-w-4xl text-balance text-4xl font-semibold leading-[0.98] tracking-tight sm:text-5xl lg:text-6xl">{title}</h1><p className="mt-5 max-w-2xl text-base leading-relaxed text-bone-2 sm:text-lg">{copy}</p>{actions && <div className="mt-7 flex flex-wrap gap-3">{actions}</div>}</div></section>; }
-export function PrimaryLink({ to, children }: { to: "/work" | "/services" | "/about" | "/contact"; children: React.ReactNode }) { return <Link to={to} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-cobalt px-5 font-medium text-ink transition hover:bg-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone">{children}<ArrowUpRight size={16} /></Link>; }
-export function SecondaryLink({ to, children }: { to: "/work" | "/services" | "/about" | "/contact" ; children: React.ReactNode }) { return <Link to={to} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-bone/15 px-5 transition hover:border-cobalt hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">{children}<ArrowUpRight size={16} /></Link>; }
-export function SectionHeading({ eyebrow, title }: { eyebrow: string; title: ReactNode }) { return <div><p className="font-mono text-[11px] uppercase tracking-[0.28em] text-cobalt">{eyebrow}</p><h2 className="mt-5 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2></div>; }
+/* ---------------------------------------------------------------------- */
+/* Buttons                                                                */
+/* ---------------------------------------------------------------------- */
 
-export function ServiceCard({ service, detailed = false }: { service: readonly [string, string, string]; detailed?: boolean }) { const [number, title, text] = service; return <article className="glass-panel rounded-xl p-6"><span className="font-mono text-xs text-cobalt">{number}</span><h3 className="mt-8 text-xl font-semibold">{title}</h3><p className="mt-3 leading-relaxed text-bone-2">{text}</p>{detailed && <><p className="mt-6 font-mono text-xs text-bone-2">Starting from ₹XX,XXX <span className="text-bone/70">— TODO: replace with your pricing</span></p><ul className="mt-5 space-y-2 text-sm text-bone-2">{["Strategy and structure", "Responsive design and development", "Launch-ready handover"].map((item) => <li key={item} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-cobalt" />{item}</li>)}</ul></>}</article>; }
+const button =
+  "focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-medium transition-[color,background-color,border-color,box-shadow] duration-200";
+export const primaryButton = `${button} bg-cobalt text-ink hover:bg-accent-hover hover:shadow-[0_8px_26px_-8px_rgb(61_139_255/65%)]`;
+export const secondaryButton = `${button} border border-border-strong text-bone hover:border-cobalt/60 hover:text-cobalt`;
 
-export function WorkCard({ project }: { project: Project }) { const image = project.image[0]; return <article className="glass-panel overflow-hidden rounded-xl"><div className="relative aspect-video bg-ink-2">{image ? <img src={image} alt={`${project.name} website interface`} width="1024" height="768" loading="lazy" decoding="async" className="h-full w-full object-contain" /> : null}<span className="absolute left-3 top-3 rounded-md bg-ink/80 px-2 py-1 font-mono text-[10px] text-bone-2">{project.projectStatus}</span></div><div className="p-5"><p className="font-mono text-[11px] uppercase tracking-[0.15em] text-cobalt">{project.category}</p><h2 className="mt-3 text-xl font-semibold">{project.name}</h2><p className="mt-3 leading-relaxed text-bone-2">{project.description}</p><div className="mt-5 flex flex-wrap gap-2">{project.features.map((feature) => <span key={feature} className="rounded-lg border border-bone/10 px-2 py-1 font-mono text-[10px] text-bone-2">{feature}</span>)}</div><details className="mt-6 border-t border-bone/10 pt-4"><summary className="min-h-11 cursor-pointer text-sm font-medium text-bone-2 marker:text-cobalt">Project details</summary><dl className="mt-4 space-y-4 text-sm leading-relaxed"><div><dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-cobalt">Problem</dt><dd className="mt-1 text-bone-2">{project.challenge}</dd></div><div><dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-cobalt">Solution</dt><dd className="mt-1 text-bone-2">{project.solution}</dd></div><div><dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-cobalt">Intended outcome</dt><dd className="mt-1 text-bone-2">{project.result}</dd></div><div><dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-cobalt">Technologies</dt><dd className="mt-2 flex flex-wrap gap-2">{project.tools.map((tool) => <span key={tool} className="rounded-lg border border-bone/10 px-2 py-1 text-bone-2">{tool}</span>)}</dd></div><div><dt className="font-mono text-[10px] uppercase tracking-[0.15em] text-cobalt">Gallery</dt><dd className="mt-2 grid grid-cols-2 gap-2">{project.image.map((imageUrl, index) => <img key={imageUrl} src={imageUrl} alt={`${project.name} screen ${index + 1}`} width="1024" height="768" loading="lazy" decoding="async" className="aspect-video w-full rounded-lg bg-ink-2 object-contain" />)}</dd></div></dl></details><a href={project.href} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium transition hover:text-cobalt">Open project <ArrowUpRight size={17} /></a></div></article>; }
+export const PrimaryLink = ({ to, children }: { to: Page; children: ReactNode }) => (
+  <Link to={to} className={primaryButton}>
+    {children}
+  </Link>
+);
 
-export function FaqList({ limit }: { limit?: number }) { const [open, setOpen] = useState<number | null>(0); return <div className="divide-y divide-bone/10 border-y border-bone/10">{faqs.slice(0, limit).map(([question, answer], index) => <div key={question} className="py-5"><button type="button" aria-expanded={open === index} aria-controls={`faq-answer-${index}`} onClick={() => setOpen(open === index ? null : index)} className="flex min-h-11 w-full items-center justify-between gap-5 text-left text-lg font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"><span>{question}</span><ChevronDown size={18} className={`shrink-0 transition ${open === index ? "rotate-180 text-cobalt" : "text-bone-2"}`} /></button>{open === index && <div id={`faq-answer-${index}`} role="region" className="pt-3"><p className="max-w-3xl leading-relaxed text-bone-2">{answer}</p></div>}</div>)}</div>; }
+export const SecondaryLink = ({ to, children }: { to: Page; children: ReactNode }) => (
+  <Link to={to} className={secondaryButton}>
+    {children}
+  </Link>
+);
+
+/* ---------------------------------------------------------------------- */
+/* Headings and icons                                                     */
+/* ---------------------------------------------------------------------- */
+
+/** The small blue label above a title. */
+export const Eyebrow = ({ children }: { children: ReactNode }) => (
+  <p className="font-mono text-[13px] uppercase leading-5 tracking-[0.18em] text-cobalt">
+    {children}
+  </p>
+);
+
+export function SectionHeading({
+  eyebrow,
+  title,
+  copy,
+  align = "center",
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  copy?: string;
+  align?: "center" | "left";
+}) {
+  return (
+    <div className={align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 className="mt-3 text-balance text-[32px] font-semibold leading-[1.15] tracking-tight sm:text-[40px] lg:text-[44px]">
+        {title}
+      </h2>
+      {copy && (
+        <p
+          className={`mt-5 max-w-2xl text-balance text-[17px] leading-relaxed text-bone-2 ${align === "center" ? "mx-auto" : ""}`}
+        >
+          {copy}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Every icon in a card sits in this box. */
+export const IconBox = ({ icon: Icon }: { icon: LucideIcon }) => (
+  <span
+    aria-hidden
+    className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-cobalt/25 bg-cobalt/10 text-cobalt"
+  >
+    <Icon size={20} strokeWidth={1.75} />
+  </span>
+);
+
+export function PageHero({
+  eyebrow,
+  title,
+  copy,
+  actions,
+}: {
+  eyebrow: string;
+  title: string;
+  copy: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <section className="relative border-b border-border">
+      <HeroCurve />
+      <div className="page relative py-14 sm:py-16 lg:pb-24 lg:pt-20">
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h1 className="mt-4 max-w-4xl text-balance text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
+          {title}
+        </h1>
+        <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-bone-2 sm:text-lg">{copy}</p>
+        {actions && <div className="mt-8 flex flex-wrap gap-3">{actions}</div>}
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* Steps                                                                  */
+/* ---------------------------------------------------------------------- */
+
+export type Step = {
+  number: string;
+  icon: LucideIcon;
+  label?: string | undefined;
+  title: string;
+  text: string;
+};
+
+/** Numbered icons on one line: down the left side on phones, across each row on wide screens. */
+export function StepPath({ steps, columns }: { steps: readonly Step[]; columns: 3 | 4 }) {
+  return (
+    <ol
+      className={`mt-12 grid overflow-x-clip sm:grid-cols-2 sm:gap-x-5 sm:gap-y-10 lg:gap-x-6 ${columns === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}
+    >
+      {steps.map(({ number, icon: Icon, label, title, text }, index) => (
+        <li
+          key={number}
+          className="relative grid grid-cols-[56px_minmax(0,1fr)] gap-x-4 pb-5 last:pb-0 sm:flex sm:flex-col sm:pb-0"
+        >
+          {index < steps.length - 1 && (
+            <span
+              data-step-line
+              aria-hidden
+              className="absolute bottom-0 left-7 top-14 w-px bg-cobalt/45 sm:-right-5 sm:bottom-auto sm:left-14 sm:top-7 sm:h-px sm:w-auto lg:-right-6"
+            />
+          )}
+          <span
+            data-step-dot
+            aria-hidden
+            className="relative grid size-14 place-items-center rounded-full border border-cobalt/45 bg-[#0c1626] text-cobalt"
+          >
+            <Icon size={22} strokeWidth={1.75} />
+            <span className="absolute -right-1.5 -top-1.5 rounded-full bg-cobalt px-1.5 font-mono text-xs font-medium leading-5 text-ink">
+              {number}
+            </span>
+          </span>
+          <div data-card="step" className="glass-panel flex-1 p-6 sm:mt-5">
+            <h3 className="text-xl font-semibold leading-snug">
+              {label && (
+                <span className="mb-1 block font-mono text-[13px] font-normal uppercase leading-5 tracking-[0.14em] text-cobalt">
+                  <span className="sr-only">{number} </span>
+                  {label}
+                </span>
+              )}
+              {title}
+            </h3>
+            <p className="mt-2 leading-relaxed text-bone-2">{text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* Projects                                                               */
+/* ---------------------------------------------------------------------- */
+
+const projectIcons: Record<string, LucideIcon> = {
+  "meridian-roast": Coffee,
+  "kolam-dining-room": Utensils,
+  "prime-detailing": CarFront,
+  "willowfield-cricket-academy": Trophy,
+  "turfline-sports-arena": CalendarCheck,
+  "titan-fitness-gym": Dumbbell,
+  "motocycle-showroom": Bike,
+  "aureon-buildworks": HardHat,
+  "marvel-showroom": Car,
+  "the-cut-groom": Scissors,
+  "suvarna-tailors-boutique": Shirt,
+  "careplus-family-clinic": Stethoscope,
+  "ember-spice-restaurant-ecommerce": ShoppingCart,
+  "lumora-studios": Camera,
+  "namma-grand-mandapam": Gem,
+};
+
+export const projectIcon = (slug: string): LucideIcon => projectIcons[slug] ?? Trophy;
+
+export const Chips = ({ items }: { items: readonly string[] }) => (
+  <ul className="flex flex-wrap gap-2">
+    {items.map((item) => (
+      <li
+        key={item}
+        className="rounded-[8px] border border-border px-2.5 py-1 text-[13px] leading-5 text-bone-2"
+      >
+        {item}
+      </li>
+    ))}
+  </ul>
+);
+
+/** Picture, name, description and features of a project. `children` adds the card's buttons. */
+export function ProjectCard({ project, children }: { project: Project; children?: ReactNode }) {
+  const Icon = projectIcon(project.slug);
+  return (
+    <article
+      data-project-card
+      className="glass-panel glow-card group relative flex h-full flex-col overflow-hidden"
+    >
+      <img
+        src={project.cover}
+        alt={`${project.name} website, first screen`}
+        {...COVER}
+        loading="lazy"
+        decoding="async"
+        className="aspect-video w-full border-b border-border object-cover"
+      />
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-start gap-3">
+          <Icon size={20} strokeWidth={1.75} aria-hidden className="mt-1 shrink-0 text-cobalt" />
+          <h3 className="text-lg font-semibold leading-7">
+            <Link
+              to="/projects/$slug"
+              params={{ slug: project.slug }}
+              className="outline-none transition-colors after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-cobalt group-hover:text-cobalt"
+            >
+              {project.name}
+            </Link>
+          </h3>
+        </div>
+        <p className="mt-2 text-[15px] leading-relaxed text-bone-2">{project.description}</p>
+        <div className="mt-auto pt-5">
+          <Chips items={project.features} />
+        </div>
+        {children && (
+          <div className="relative z-10 mt-5 grid grid-cols-2 gap-3 border-t border-border pt-5">
+            {children}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* Team                                                                   */
+/* ---------------------------------------------------------------------- */
+
+/** Photo, name, role, text and links share the same lines in both cards. */
+export function TeamCard({ member, children }: { member: Member; children?: ReactNode }) {
+  const square =
+    "focus-ring grid size-11 place-items-center rounded-full border border-border-strong text-bone transition-colors hover:border-cobalt/60 hover:text-cobalt";
+  return (
+    <article
+      data-team-card
+      className={`glass-panel grid grid-rows-subgrid gap-0 overflow-hidden ${children ? "row-span-6" : "row-span-5"}`}
+    >
+      <img
+        src={member.photo}
+        alt={`${member.name} — Greybox`}
+        width={720}
+        height={900}
+        loading="lazy"
+        decoding="async"
+        className="aspect-[4/5] w-full border-b border-border object-cover object-top"
+      />
+      <h3 className="px-4 pt-5 text-[15px] font-semibold leading-tight sm:px-6 sm:pt-6 sm:text-xl">
+        {member.name}
+      </h3>
+      <p className="px-4 pt-2 text-[13px] leading-5 text-cobalt sm:px-6 sm:text-sm">
+        {member.role}
+      </p>
+      <p className="px-4 pt-3 text-[15px] leading-relaxed text-bone-2 sm:px-6">{member.bio}</p>
+      {children && <div className="px-4 pt-4 sm:px-6">{children}</div>}
+      <div className="flex flex-wrap gap-3 p-4 sm:p-6 sm:pt-5">
+        <a
+          href={member.linkedin}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${member.name} on LinkedIn`}
+          className={square}
+        >
+          <Linkedin size={18} strokeWidth={1.75} aria-hidden />
+        </a>
+        <a
+          href={member.github}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${member.name} on GitHub`}
+          className={square}
+        >
+          <Github size={18} strokeWidth={1.75} aria-hidden />
+        </a>
+      </div>
+    </article>
+  );
+}

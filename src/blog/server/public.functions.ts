@@ -1,12 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
-
 import { createServerFn } from "@tanstack/react-start";
-import {
-  getCookies,
-  getRequestHeader,
-  getRequestIP,
-  setCookie,
-} from "@tanstack/react-start/server";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { isConfigured } from "@/blog/config/env";
@@ -21,8 +14,8 @@ import type {
   Site,
 } from "@/blog/types";
 import { CONSENT } from "@/blog/config/consent";
-import { serverEnv } from "./env.server";
 import { publicClient, secretClient } from "./supabase.server";
+import { allowed, reader } from "./visitor.server";
 
 const language = z.enum(["en", "tl"]);
 
@@ -148,42 +141,6 @@ export const getArticle = createServerFn({ method: "GET" })
       other: other ? { language: otherLanguage, slug: data.slug } : null,
     };
   });
-
-const sha = (value: string) => createHash("sha256").update(value).digest("hex");
-
-/** Anonymous reader id: a random cookie, stored only as a salted hash. */
-function reader() {
-  const client = secretClient();
-  const salt = serverEnv("VISITOR_HASH_SALT");
-  if (!client || !salt) return null;
-  let id = getCookies()["gb_reader"];
-  if (!id || !/^[0-9a-f-]{36}$/.test(id)) {
-    id = randomUUID();
-    setCookie("gb_reader", id, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env["NODE_ENV"] === "production",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 365,
-    });
-  }
-  const address = getRequestIP({ xForwardedFor: true }) ?? "unknown";
-  return { client, hash: sha(salt + id), ipHash: sha(salt + address).slice(0, 32) };
-}
-
-async function allowed(
-  client: NonNullable<ReturnType<typeof secretClient>>,
-  key: string,
-  max: number,
-  seconds: number,
-) {
-  const { data } = await client.rpc("hit_rate_limit", {
-    p_key: key,
-    p_max: max,
-    p_window_seconds: seconds,
-  });
-  return data === true;
-}
 
 export type LikeState = { count: number; liked: boolean } | null;
 

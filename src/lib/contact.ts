@@ -1,3 +1,9 @@
+const WHATSAPP = "919092733568";
+
+/** Opens a WhatsApp chat with the message already written. */
+export const whatsappLink = (text = "Hello Greybox, I'd like to start a project.") =>
+  `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+
 export const CONTACT = {
   email: "hello@greybox.company",
   rokith: {
@@ -10,6 +16,5 @@ export const CONTACT = {
     displayNumber: "+91 90927 33568",
     phoneNumber: "+919092733568",
   },
-  whatsappUrl: "https://wa.me/919092733568?text=Hello%20Greybox%2C%20I%27d%20like%20to%20start%20a%20project.",
-  
+  whatsappUrl: whatsappLink(),
 } as const;

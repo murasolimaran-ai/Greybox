@@ -17,7 +17,7 @@ const unavailable = (what: string) =>
   new Response(`${what} unavailable`, { status: 503, headers: { "cache-control": "no-store" } });
 
 /** When the portfolio pages last changed. Raise this after editing them. */
-const PORTFOLIO_UPDATED = "2026-12-10";
+const PORTFOLIO_UPDATED = "2026-12-14";
 
 const portfolio = (): Page[] =>
   [

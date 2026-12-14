@@ -42,7 +42,10 @@ export const organizationSchema = {
       jobTitle: "Co-founder, UI/UX and Frontend Developer",
       url: `${SITE_URL}/about`,
       worksFor: { "@id": `${SITE_URL}/#organization` },
-      sameAs: ["https://github.com/murasolimaran-e", "https://linkedin.com/in/murasolimaran-e"],
+      sameAs: [
+        "https://github.com/murasolimaran-ai",
+        "https://www.linkedin.com/in/murasoli-maran/",
+      ],
     },
     {
       "@type": "Person",
@@ -51,7 +54,7 @@ export const organizationSchema = {
       jobTitle: "Co-founder and Web Developer",
       url: `${SITE_URL}/about`,
       worksFor: { "@id": `${SITE_URL}/#organization` },
-      sameAs: ["https://github.com/rokith-m", "https://linkedin.com/in/rokith-m"],
+      sameAs: ["https://github.com/rokith1125-hub", "https://www.linkedin.com/in/rokith-m"],
     },
     ...(
       [

@@ -65,6 +65,8 @@ const FUNCTIONS = [
   "admin_image_settings",
   "admin_save_image_settings",
   "admin_asset_alts",
+  "admin_enquiries",
+  "admin_enquiry_action",
 ] as const;
 
 export type AdminFunction = (typeof FUNCTIONS)[number];

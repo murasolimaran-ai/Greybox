@@ -1,11 +1,64 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, MessageCircle, Phone } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { CONTACT } from "@/lib/contact";
+import { secondaryButton } from "./site-content";
+import { SiteLayout } from "./site-layout";
 
 type LegalSection = { title: string; content: ReactNode };
 
-export function LegalPage({ title, introduction, sections }: { title: string; introduction: string; sections: LegalSection[] }) {
-  return <div className="min-h-screen bg-ink text-bone"><header className="border-b border-bone/10"><nav className="mx-auto flex h-16 max-w-[1200px] items-center px-4 sm:px-6 lg:px-8" aria-label="Legal page navigation"><Link to="/" className="inline-flex items-center gap-2 text-sm text-bone-2 transition hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"><ArrowLeft size={16} /> Back to Home</Link></nav></header><main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24"><p className="font-mono text-[11px] uppercase tracking-[0.28em] text-cobalt">Greybox</p><h1 className="mt-5 text-5xl font-semibold tracking-tight sm:text-6xl">{title}</h1><p className="mt-5 font-mono text-xs uppercase tracking-[0.16em] text-bone-2">Last updated: September 2026</p><p className="mt-10 max-w-2xl text-lg leading-relaxed text-bone-2">{introduction}</p><div className="mt-14 space-y-12">{sections.map((section) => <section key={section.title}><h2 className="text-2xl font-semibold tracking-tight">{section.title}</h2><div className="mt-4 space-y-4 leading-relaxed text-bone-2">{section.content}</div></section>)}</div><section className="mt-14 rounded-xl border border-bone/10 bg-ink-2 p-6"><h2 className="text-xl font-semibold">Contact Greybox</h2><p className="mt-3 text-bone-2">Chennai, India · Working remotely</p><div className="mt-5 flex flex-col gap-3 text-sm sm:flex-row sm:flex-wrap"><a href={`tel:${CONTACT.rokith.phoneNumber}`} className="inline-flex items-center gap-2 transition hover:text-cobalt"><Phone size={16} /> {CONTACT.rokith.displayNumber}</a><a href={CONTACT.whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 transition hover:text-cobalt"><MessageCircle size={16} /> WhatsApp {CONTACT.murasolimaran.displayNumber}</a><a href={`mailto:${CONTACT.email}`} className="inline-flex items-center gap-2 transition hover:text-cobalt"><Mail size={16} /> {CONTACT.email}</a></div></section><Link to="/" className="mt-10 inline-flex h-12 items-center gap-2 rounded-xl border border-bone/15 px-5 transition hover:border-cobalt/60 hover:text-cobalt"><ArrowLeft size={16} /> Back to Home</Link></main></div>;
+export function LegalPage({
+  title,
+  introduction,
+  sections,
+  updated = "September 2026",
+}: {
+  title: string;
+  introduction: string;
+  sections: LegalSection[];
+  updated?: string;
+}) {
+  const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
+  const link =
+    "focus-ring inline-flex min-h-11 items-center gap-3 rounded transition-colors hover:text-cobalt";
+  return (
+    <SiteLayout>
+      <article className="page pb-24 pt-14 sm:pb-32 sm:pt-20">
+        <div className="max-w-3xl">
+          <h1 className="text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
+            {title}
+          </h1>
+          <p className="mt-5 text-muted">Last updated: {updated}</p>
+          <p className="mt-8 text-lg leading-relaxed text-bone-2">{introduction}</p>
+          <div className="mt-12 space-y-10">
+            {sections.map((section) => (
+              <section key={section.title}>
+                <h2 className="text-2xl font-semibold tracking-tight">{section.title}</h2>
+                <div className="mt-3 space-y-4 leading-relaxed text-bone-2">{section.content}</div>
+              </section>
+            ))}
+          </div>
+          <section className="glass-panel mt-14 p-6 sm:p-8">
+            <h2 className="text-xl font-semibold">Contact Greybox</h2>
+            <p className="mt-2 text-bone-2">Chennai, India · Working remotely</p>
+            <div className="mt-4 grid justify-items-start gap-x-8 sm:grid-cols-2">
+              <a href={`tel:${CONTACT.rokith.phoneNumber}`} className={link}>
+                <Phone {...icon} /> {CONTACT.rokith.displayNumber}
+              </a>
+              <a href={CONTACT.whatsappUrl} target="_blank" rel="noreferrer" className={link}>
+                <MessageCircle {...icon} /> WhatsApp {CONTACT.murasolimaran.displayNumber}
+              </a>
+              <a href={`mailto:${CONTACT.email}`} className={link}>
+                <Mail {...icon} /> {CONTACT.email}
+              </a>
+            </div>
+          </section>
+          <Link to="/" className={`${secondaryButton} mt-10`}>
+            Back to Home
+          </Link>
+        </div>
+      </article>
+    </SiteLayout>
+  );
 }

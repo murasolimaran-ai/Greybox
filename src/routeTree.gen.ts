@@ -37,6 +37,7 @@ import { Route as AdminPanelCalendarRouteImport } from './routes/admin._panel.ca
 import { Route as AdminPanelCategoriesRouteImport } from './routes/admin._panel.categories'
 import { Route as AdminPanelCompanyRouteImport } from './routes/admin._panel.company'
 import { Route as AdminPanelDashboardRouteImport } from './routes/admin._panel.dashboard'
+import { Route as AdminPanelEnquiriesRouteImport } from './routes/admin._panel.enquiries'
 import { Route as AdminPanelHomepageRouteImport } from './routes/admin._panel.homepage'
 import { Route as AdminPanelLanguagesRouteImport } from './routes/admin._panel.languages'
 import { Route as AdminPanelMediaRouteImport } from './routes/admin._panel.media'
@@ -203,6 +204,11 @@ const AdminPanelCompanyRoute = AdminPanelCompanyRouteImport.update({
 const AdminPanelDashboardRoute = AdminPanelDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AdminPanelRoute,
+} as any)
+const AdminPanelEnquiriesRoute = AdminPanelEnquiriesRouteImport.update({
+  id: '/enquiries',
+  path: '/enquiries',
   getParentRoute: () => AdminPanelRoute,
 } as any)
 const AdminPanelHomepageRoute = AdminPanelHomepageRouteImport.update({
@@ -373,6 +379,7 @@ export interface FileRoutesByFullPath {
   '/admin/categories': typeof AdminPanelCategoriesRoute
   '/admin/company': typeof AdminPanelCompanyRoute
   '/admin/dashboard': typeof AdminPanelDashboardRoute
+  '/admin/enquiries': typeof AdminPanelEnquiriesRoute
   '/admin/homepage': typeof AdminPanelHomepageRoute
   '/admin/languages': typeof AdminPanelLanguagesRoute
   '/admin/media': typeof AdminPanelMediaRoute
@@ -428,6 +435,7 @@ export interface FileRoutesByTo {
   '/admin/categories': typeof AdminPanelCategoriesRoute
   '/admin/company': typeof AdminPanelCompanyRoute
   '/admin/dashboard': typeof AdminPanelDashboardRoute
+  '/admin/enquiries': typeof AdminPanelEnquiriesRoute
   '/admin/homepage': typeof AdminPanelHomepageRoute
   '/admin/languages': typeof AdminPanelLanguagesRoute
   '/admin/media': typeof AdminPanelMediaRoute
@@ -486,6 +494,7 @@ export interface FileRoutesById {
   '/admin/_panel/categories': typeof AdminPanelCategoriesRoute
   '/admin/_panel/company': typeof AdminPanelCompanyRoute
   '/admin/_panel/dashboard': typeof AdminPanelDashboardRoute
+  '/admin/_panel/enquiries': typeof AdminPanelEnquiriesRoute
   '/admin/_panel/homepage': typeof AdminPanelHomepageRoute
   '/admin/_panel/languages': typeof AdminPanelLanguagesRoute
   '/admin/_panel/media': typeof AdminPanelMediaRoute
@@ -545,6 +554,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/company'
     | '/admin/dashboard'
+    | '/admin/enquiries'
     | '/admin/homepage'
     | '/admin/languages'
     | '/admin/media'
@@ -600,6 +610,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/company'
     | '/admin/dashboard'
+    | '/admin/enquiries'
     | '/admin/homepage'
     | '/admin/languages'
     | '/admin/media'
@@ -657,6 +668,7 @@ export interface FileRouteTypes {
     | '/admin/_panel/categories'
     | '/admin/_panel/company'
     | '/admin/_panel/dashboard'
+    | '/admin/_panel/enquiries'
     | '/admin/_panel/homepage'
     | '/admin/_panel/languages'
     | '/admin/_panel/media'
@@ -907,6 +919,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPanelDashboardRouteImport
       parentRoute: typeof AdminPanelRoute
     }
+    '/admin/_panel/enquiries': {
+      id: '/admin/_panel/enquiries'
+      path: '/enquiries'
+      fullPath: '/admin/enquiries'
+      preLoaderRoute: typeof AdminPanelEnquiriesRouteImport
+      parentRoute: typeof AdminPanelRoute
+    }
     '/admin/_panel/homepage': {
       id: '/admin/_panel/homepage'
       path: '/homepage'
@@ -1138,6 +1157,7 @@ interface AdminPanelRouteChildren {
   AdminPanelCategoriesRoute: typeof AdminPanelCategoriesRoute
   AdminPanelCompanyRoute: typeof AdminPanelCompanyRoute
   AdminPanelDashboardRoute: typeof AdminPanelDashboardRoute
+  AdminPanelEnquiriesRoute: typeof AdminPanelEnquiriesRoute
   AdminPanelHomepageRoute: typeof AdminPanelHomepageRoute
   AdminPanelLanguagesRoute: typeof AdminPanelLanguagesRoute
   AdminPanelMediaRoute: typeof AdminPanelMediaRoute
@@ -1164,6 +1184,7 @@ const AdminPanelRouteChildren: AdminPanelRouteChildren = {
   AdminPanelCategoriesRoute: AdminPanelCategoriesRoute,
   AdminPanelCompanyRoute: AdminPanelCompanyRoute,
   AdminPanelDashboardRoute: AdminPanelDashboardRoute,
+  AdminPanelEnquiriesRoute: AdminPanelEnquiriesRoute,
   AdminPanelHomepageRoute: AdminPanelHomepageRoute,
   AdminPanelLanguagesRoute: AdminPanelLanguagesRoute,
   AdminPanelMediaRoute: AdminPanelMediaRoute,

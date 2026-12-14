@@ -1,21 +1,29 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowUpRight,
+  Blocks,
   Check,
-  Code2,
-  PanelsTopLeft,
+  LayoutDashboard,
   Monitor,
+  PanelsTopLeft,
   PenTool,
+  ReceiptText,
   RefreshCw,
-  Box,
+  ShoppingCart,
 } from "lucide-react";
 
+import {
+  Eyebrow,
+  IconBox,
+  PageHero,
+  primaryButton,
+  PrimaryLink,
+  secondaryButton,
+} from "@/components/site-content";
 import { SiteLayout } from "@/components/site-layout";
-import { seoHead, breadcrumbSchema } from "@/lib/seo";
+import { breadcrumbSchema, seoHead } from "@/lib/seo";
 
 const services = [
   {
-    number: "01",
     slug: "business-website-development",
     title: "Website Design & Development",
     description:
@@ -29,7 +37,6 @@ const services = [
     icon: Monitor,
   },
   {
-    number: "02",
     slug: "landing-page-development",
     title: "Landing Pages",
     description:
@@ -43,7 +50,6 @@ const services = [
     icon: PanelsTopLeft,
   },
   {
-    number: "03",
     slug: "web-application-development",
     title: "Web Applications",
     description:
@@ -54,10 +60,9 @@ const services = [
       "API integration",
       "Scalable architecture",
     ],
-    icon: Box,
+    icon: LayoutDashboard,
   },
   {
-    number: "04",
     slug: "business-website-development",
     title: "UI/UX Design",
     description: "Interfaces that make complex products easier to understand, navigate, and use.",
@@ -70,7 +75,6 @@ const services = [
     icon: PenTool,
   },
   {
-    number: "05",
     slug: "website-redesign",
     title: "Website Redesign",
     description:
@@ -84,16 +88,19 @@ const services = [
     icon: RefreshCw,
   },
   {
-    number: "06",
     slug: "ecommerce-website-development",
     title: "E-Commerce Websites",
     description:
       "Online stores with clear product browsing, simple ordering flows, and fast mobile performance.",
-    features: ["Product catalogue", "Cart & ordering flow", "Payment integrations", "Mobile-first speed"],
-    icon: Box,
+    features: [
+      "Product catalogue",
+      "Cart & ordering flow",
+      "Payment integrations",
+      "Mobile-first speed",
+    ],
+    icon: ShoppingCart,
   },
   {
-    number: "07",
     slug: "custom-software-development",
     title: "Custom Software (ERP, CRM, POS)",
     description:
@@ -104,10 +111,9 @@ const services = [
       "ERP & operations workflows",
       "Any custom solution you need",
     ],
-    icon: Code2,
+    icon: ReceiptText,
   },
   {
-    number: "08",
     slug: "web-application-development",
     title: "Custom Digital Experiences",
     description: "Unique digital experiences built when an off-the-shelf solution isn't enough.",
@@ -117,7 +123,7 @@ const services = [
       "Third-party integrations",
       "Tailored development",
     ],
-    icon: Code2,
+    icon: Blocks,
   },
 ] as const;
 
@@ -125,9 +131,15 @@ export const Route = createFileRoute("/services")({
   head: () =>
     seoHead({
       title: "Web Design & Development Services in Chennai | Greybox",
-      description: "Greybox offers business website development, e-commerce, custom software (ERP, CRM, POS), web applications, website redesign and landing page development for businesses in Chennai and beyond.",
+      description:
+        "Greybox offers business website development, e-commerce, custom software (ERP, CRM, POS), web applications, website redesign and landing page development for businesses in Chennai and beyond.",
       path: "/services",
-    jsonLd: [breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }])],
+      jsonLd: [
+        breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Services", path: "/services" },
+        ]),
+      ],
     }),
   component: ServicesPage,
 });
@@ -135,134 +147,80 @@ export const Route = createFileRoute("/services")({
 function ServicesPage() {
   return (
     <SiteLayout>
-      {/* HERO */}
-      <section className="border-b border-bone/10">
-        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.2fr_0.8fr]">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-cobalt">
-                Services
-              </p>
+      <PageHero
+        eyebrow="Services"
+        title="Digital work built around your business."
+        copy="We design and build focused digital experiences, from concept to launch."
+      />
 
-              <h1 className="mt-5 max-w-3xl text-balance text-4xl font-semibold leading-[0.98] tracking-tight sm:text-5xl lg:text-6xl">
-                Digital work built around your business.
-              </h1>
-
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-bone-2 sm:text-lg">
-                We design and build focused digital experiences, from concept to launch.
-              </p>
+      <section className="page grid gap-5 py-16 sm:py-20 md:grid-cols-2 lg:gap-6 lg:py-24">
+        {services.map((service) => (
+          <article
+            key={service.title}
+            data-card="service"
+            className="glass-panel flex flex-col p-6 sm:p-8"
+          >
+            <IconBox icon={service.icon} />
+            <h2 className="mt-5 text-2xl font-semibold leading-snug tracking-tight">
+              <Link
+                to="/services/$slug"
+                params={{ slug: service.slug }}
+                className="focus-ring rounded transition-colors hover:text-cobalt"
+              >
+                {service.title}
+              </Link>
+            </h2>
+            <p className="mt-2 leading-relaxed text-bone-2">{service.description}</p>
+            <ul className="mb-7 mt-5 grid gap-x-6 gap-y-3 xl:grid-cols-2">
+              {service.features.map((feature) => (
+                <li key={feature} className="flex items-start gap-3 text-[15px] leading-6">
+                  <Check
+                    size={18}
+                    strokeWidth={1.75}
+                    aria-hidden
+                    className="mt-[3px] shrink-0 text-cobalt"
+                  />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-auto flex flex-wrap gap-3 border-t border-border pt-6">
+              <Link to="/contact" className={primaryButton}>
+                Build your project
+              </Link>
+              <Link
+                to="/services/$slug"
+                params={{ slug: service.slug }}
+                aria-label={`Learn more about ${service.title}`}
+                className={secondaryButton}
+              >
+                Learn more
+              </Link>
             </div>
-          </div>
-        </div>
+          </article>
+        ))}
       </section>
 
-      {/* SERVICES */}
-      <section>
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          {services.map((service) => (
-            <ServiceRow key={service.number} service={service} />
-          ))}
-        </div>
-      </section>
-
-      {/* BOTTOM CTA */}
-      <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-6 sm:pb-20 lg:px-8">
-        <div className="relative overflow-hidden rounded-xl border border-border-strong bg-ink-2/70 px-6 py-10 sm:px-8 lg:px-9 lg:py-12">
-          {/* Glow */}
-          <div className="pointer-events-none absolute -bottom-32 left-1/2 size-72 -translate-x-1/2 rounded-full bg-cobalt/20 blur-[100px]" />
-
-          <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-cobalt">
-                Let's build together
-              </p>
-
-              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <section className="border-t border-border bg-section">
+        <div className="page py-16 sm:py-20 lg:py-24">
+          <div className="glass-panel flex flex-wrap items-center justify-between gap-x-12 gap-y-8 p-6 sm:p-10">
+            <div className="max-w-xl">
+              <Eyebrow>Let's build together</Eyebrow>
+              <h2 className="mt-3 text-[32px] font-semibold leading-[1.15] tracking-tight sm:text-[40px]">
                 Have a project in mind?
               </h2>
-
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-bone-2 sm:text-base">
+              <p className="mt-4 text-[17px] leading-relaxed text-bone-2">
                 Tell us about your idea and we'll help you turn it into a focused, high-quality
                 digital experience.
               </p>
             </div>
-
             <div>
-              <Link
-                to="/contact"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cobalt px-6 text-sm font-medium text-ink transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-              >
-                Start a project
-                <ArrowUpRight size={17} />
-              </Link>
-
-              <p className="mt-3 text-center text-xs text-bone-2">
-                No pressure. Just a conversation.
-              </p>
+              <PrimaryLink to="/contact">Start a project</PrimaryLink>
+              <p className="mt-3 text-sm text-bone-2">No pressure. Just a conversation.</p>
             </div>
           </div>
         </div>
       </section>
     </SiteLayout>
-  );
-}
-
-function ServiceRow({ service }: { service: (typeof services)[number] }) {
-  const Icon = service.icon;
-
-  return (
-    <article className="group border-b border-bone/10 py-9 sm:py-10 lg:py-10">
-      <div className="grid gap-7 lg:grid-cols-[150px_1.15fr_1fr_230px] lg:items-center lg:gap-8">
-        {/* ICON + NUMBER */}
-        <div className="flex items-center gap-5 lg:block">
-          <div className="grid size-16 shrink-0 place-items-center rounded-xl border border-bone/10 bg-ink-2 text-cobalt transition duration-200 group-hover:border-cobalt/40 group-hover:bg-cobalt/5">
-            <Icon size={28} strokeWidth={1.6} />
-          </div>
-
-          <div className="flex items-center gap-4 lg:mt-5">
-            <span className="font-mono text-sm text-bone-2">{service.number}</span>
-
-            <span className="hidden h-px w-7 bg-bone/20 lg:block" />
-          </div>
-        </div>
-
-        {/* TITLE + DESCRIPTION */}
-        <div>
-          <h2 className="max-w-md text-2xl font-semibold tracking-tight sm:text-3xl">
-            <Link to="/services/$slug" params={{ slug: service.slug }} className="transition hover:text-cobalt">
-              {service.title}
-            </Link>
-          </h2>
-
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-bone-2 sm:text-base">
-            {service.description}
-          </p>
-        </div>
-
-        {/* FEATURES */}
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-          {service.features.map((feature) => (
-            <li key={feature} className="flex items-center gap-3 text-sm text-bone-2">
-              <span className="grid size-4 shrink-0 place-items-center rounded-full border border-cobalt text-cobalt">
-                <Check size={10} strokeWidth={2.5} />
-              </span>
-
-              <span>{feature}</span>
-            </li>
-          ))}
-        </ul>
-
-        {/* CTA */}
-        <div className="lg:justify-self-end">
-          <Link
-            to="/contact"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border-accent bg-cobalt px-5 text-sm font-medium text-ink transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt lg:w-auto"
-          >
-            Build your project
-            <ArrowUpRight size={16} />
-          </Link>
-        </div>
-      </div>
-    </article>
   );
 }

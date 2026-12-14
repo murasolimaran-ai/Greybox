@@ -18,12 +18,15 @@ import {
   UserRound,
   Building2,
   House,
+  Inbox,
   Pin,
   Trophy,
 } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
+import { useAdmin } from "@/admin/components/api";
 import { logoutAdmin } from "@/admin/server/auth.functions";
+import { FIRST_VIEW } from "@/admin/enquiries";
 import { forgetAdmin } from "@/admin/session";
 
 const NAV = [
@@ -34,6 +37,7 @@ const NAV = [
       ["Analytics", "/admin/analytics", BarChart3],
     ],
   ],
+  ["Portfolio", [["Enquiries", "/admin/enquiries", Inbox]]],
   [
     "Content",
     [
@@ -99,6 +103,9 @@ export function AdminLayout({ name, children }: { name: string; children: ReactN
   const router = useRouter();
   const menuButton = useRef<HTMLButtonElement>(null);
   const nav = useRef<HTMLElement>(null);
+  // Same query as the Enquiries page's first view, so opening it needs no second request.
+  const enquiries = useAdmin<{ newCount: number }>("admin_enquiries", { p: FIRST_VIEW });
+  const waiting = enquiries.data?.newCount ?? 0;
 
   // While the drawer is open: focus is inside it, Escape closes it, and a wider window ends it.
   useEffect(() => {
@@ -195,6 +202,11 @@ export function AdminLayout({ name, children }: { name: string; children: ReactN
                   onClick={() => setOpen(false)}
                 >
                   <Icon size={17} aria-hidden /> {label}
+                  {to === "/admin/enquiries" && waiting > 0 && (
+                    <span className="ga-badge ga-new" aria-label={`${waiting} new`}>
+                      {waiting}
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>

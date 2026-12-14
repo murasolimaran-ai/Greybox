@@ -1,17 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import {
-  ArrowUpRight,
-  Github,
-  Linkedin,
-  Mail,
-  Menu,
-  MessageCircle,
-  Phone,
-  X,
-} from "lucide-react";
+import { ArrowRight, ArrowUp, Mail, Menu, MessageCircle, Phone, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { rememberPage } from "@/enquiry/source";
 import { CONTACT } from "@/lib/contact";
+import { CurveTop, FooterShapes } from "./curves";
 
 const navItems = [
   ["Home", "/"],
@@ -22,519 +15,382 @@ const navItems = [
   ["Contact", "/contact"],
 ] as const;
 
+const isCurrent = (pathname: string, to: string) =>
+  to === "/"
+    ? pathname === "/"
+    : pathname.startsWith(to) || (to === "/work" && pathname.startsWith("/projects"));
+
+const icon = { size: 18, strokeWidth: 1.75, "aria-hidden": true, className: "shrink-0" } as const;
+
 export function SiteLayout({ children }: { children: ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
 
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
-  });
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  const closeMenu = () => {
-    setMenuOpen(false);
-  };
+  useEffect(() => rememberPage(pathname), [pathname]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-ink text-bone selection:bg-cobalt/30">
+    <div className="min-h-screen overflow-x-clip bg-ink text-bone selection:bg-cobalt/30">
+      <a
+        href="#main"
+        className="absolute left-4 top-2 z-[60] -translate-y-20 rounded-full bg-cobalt px-4 py-3 font-medium text-ink focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+      <Header pathname={pathname} />
+      <main id="main">{children}</main>
+      <Footer />
+      <FloatingButtons key={pathname} />
+    </div>
+  );
+}
 
-      {/* ================================================================ */}
-      {/* HEADER / NAVIGATION                                             */}
-      {/* ================================================================ */}
+/* ====================================================================== */
+/* HEADER                                                                 */
+/* ====================================================================== */
 
-      <header>
+function Header({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", escape);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 rounded-b-2xl border-b border-border bg-ink/85 backdrop-blur-xl">
         <nav
-          className="sticky top-0 z-40 rounded-b-[25px] border-b border-bone/10 bg-ink/80 backdrop-blur-xl"
+          className="page flex h-18 items-center justify-between gap-4"
           aria-label="Main navigation"
         >
-          <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-8">
-
-            {/* LOGO */}
-            <Link
-              to="/"
-              className="flex items-center gap-4 text-xl font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-              onClick={closeMenu}
-              aria-label="Greybox home"
-            >
-              <img
-                src="/greybox-logo-192.png"
-                alt="Greybox logo"
-                width="40"
-                height="40"
-                className="size-9 rounded-xl"
-              />
-
-              <span>
-                Greybox<span className="text-cobalt">.</span>
-              </span>
-            </Link>
-
-            {/* DESKTOP NAV */}
-            <div className="hidden items-center gap-8 text-sm text-bone-2 lg:flex">
-              {navItems.map(([label, to]) => (
-                <Link
-                  key={to}
-                  to={to}
-                  className={`transition hover:text-bone ${
-                    pathname === to ? "text-cobalt" : ""
-                  }`}
-                >
-                  {label}
-                </Link>
-              ))}
-
-              {pathname === "/" && (
-                <a href="#faq" className="transition hover:text-bone">
-                  FAQ
-                </a>
-              )}
-            </div>
-
-            {/* DESKTOP CTA + MOBILE MENU */}
-            <div className="flex items-center gap-3">
-              <Link
-                to="/contact"
-                className="hidden h-12 items-center gap-2 rounded-xl border border-bone/15 px-5 text-sm transition hover:border-cobalt/50 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt lg:inline-flex"
-              >
-                Start a project
-                <ArrowUpRight size={16} />
-              </Link>
-
-              <button
-                type="button"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((open) => !open)}
-                className="grid size-11 place-items-center rounded-xl border border-bone/15 transition hover:border-cobalt/50 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt lg:hidden"
-              >
-                {menuOpen ? (
-                  <X size={18} />
-                ) : (
-                  <Menu size={18} />
-                )}
-              </button>
-            </div>
-          </div>
-        </nav>
-
-        {/* ============================================================ */}
-        {/* MOBILE MENU                                                   */}
-        {/* ============================================================ */}
-
-        <div
-          className={`fixed inset-0 z-50 transition ${
-            menuOpen
-              ? "pointer-events-auto visible"
-              : "pointer-events-none invisible"
-          }`}
-          aria-hidden={!menuOpen}
-        >
-          {/* BACKDROP */}
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={closeMenu}
-            className="absolute inset-0 bg-ink/70 backdrop-blur-sm"
-          />
-
-          {/* DRAWER */}
-          <aside
-            className={`absolute right-0 top-0 flex h-full w-[min(88vw,420px)] flex-col border-l border-bone/10 bg-ink px-7 py-6 transition-transform duration-300 ${
-              menuOpen
-                ? "translate-x-0"
-                : "translate-x-full"
-            }`}
+          <Link
+            to="/"
+            className="focus-ring flex min-h-11 items-center gap-3 rounded-lg text-xl font-semibold tracking-tight"
+            aria-label="Greybox home"
           >
-            {/* DRAWER HEADER */}
-            <div className="flex items-center justify-between border-b border-bone/10 pb-6">
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-bone-2">
-                Navigation
-              </span>
+            <img
+              src="/greybox-logo-192.png"
+              alt="Greybox logo"
+              width="40"
+              height="40"
+              className="size-9 rounded-lg"
+            />
+            <span>
+              Greybox<span className="text-cobalt">.</span>
+            </span>
+          </Link>
 
-              <button
-                type="button"
-                aria-label="Close navigation"
-                onClick={closeMenu}
-                className="grid size-11 place-items-center rounded-xl border border-bone/15 transition hover:border-cobalt/50 hover:text-cobalt"
+          <div className="hidden items-center gap-1 lg:flex">
+            {navItems.map(([label, to]) => (
+              <Link
+                key={to}
+                to={to}
+                aria-current={isCurrent(pathname, to) ? "page" : undefined}
+                className="focus-ring relative inline-flex h-11 items-center rounded-lg px-3.5 text-[15px] text-bone-2 transition-colors hover:text-bone aria-[current=page]:font-medium aria-[current=page]:text-bone aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3.5 aria-[current=page]:after:bottom-1 aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-cobalt"
               >
-                <X size={18} />
-              </button>
-            </div>
+                {label}
+              </Link>
+            ))}
+            {pathname === "/" && (
+              <a
+                href="#faq"
+                className="focus-ring inline-flex h-11 items-center rounded-lg px-3.5 text-[15px] text-bone-2 transition-colors hover:text-bone"
+              >
+                FAQ
+              </a>
+            )}
+          </div>
 
-            {/* MOBILE LINKS */}
-            <div className="flex flex-1 flex-col justify-center gap-5">
-
-              <MobileNavLink
-                to="/"
-                label="Home"
-                active={pathname === "/"}
-                onClick={closeMenu}
-              />
-
-              <MobileNavLink
-                to="/work"
-                label="Work"
-                active={pathname === "/work"}
-                onClick={closeMenu}
-              />
-
-              <MobileNavLink
-                to="/services"
-                label="Services"
-                active={pathname === "/services"}
-                onClick={closeMenu}
-              />
-
-              <MobileNavLink
-                to="/about"
-                label="About"
-                active={pathname === "/about"}
-                onClick={closeMenu}
-              />
-
-
-              <MobileNavLink
-                to="/blog"
-                label="Blog"
-                active={pathname.startsWith("/blog")}
-                onClick={closeMenu}
-              />
-
-              <MobileNavLink
-                to="/contact"
-                label="Contact"
-                active={pathname === "/contact"}
-                onClick={closeMenu}
-              />
-
-              {pathname === "/" && (
-                <a
-                  href="#faq"
-                  onClick={closeMenu}
-                  className="text-3xl font-semibold tracking-tight transition hover:text-cobalt"
-                >
-                  FAQ
-                </a>
-              )}
-            </div>
-
-            {/* MOBILE CTA */}
+          <div className="flex items-center gap-3">
             <Link
               to="/contact"
-              onClick={closeMenu}
-            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-cobalt font-medium text-ink transition hover:bg-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+              className="focus-ring inline-flex h-11 items-center whitespace-nowrap rounded-full border border-border-strong px-4 text-[15px] font-medium transition-[color,background-color,border-color,box-shadow] duration-200 hover:border-cobalt/60 hover:text-cobalt sm:px-5"
             >
               Start a project
-              <ArrowUpRight size={16} />
             </Link>
-          </aside>
-        </div>
+            <button
+              type="button"
+              aria-label="Open menu"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen(true)}
+              className="focus-ring grid size-11 place-items-center rounded-full border border-border-strong transition-colors hover:border-cobalt/60 hover:text-cobalt lg:hidden"
+            >
+              <Menu size={20} strokeWidth={1.75} aria-hidden />
+            </button>
+          </div>
+        </nav>
       </header>
 
-      {/* ================================================================ */}
-      {/* PAGE CONTENT                                                     */}
-      {/* ================================================================ */}
+      {/* MOBILE MENU */}
+      <div
+        id="mobile-menu"
+        inert={!open}
+        className={`fixed inset-0 z-50 transition-[opacity,visibility] duration-200 lg:hidden ${open ? "visible opacity-100" : "invisible opacity-0"}`}
+      >
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Close menu"
+          onClick={close}
+          className="absolute inset-0 bg-ink/70 backdrop-blur-sm"
+        />
+        <aside className="absolute right-0 top-0 flex h-full w-[min(88vw,400px)] flex-col overflow-y-auto border-l border-border bg-section px-6 pb-6">
+          <div className="flex h-18 shrink-0 items-center justify-between border-b border-border">
+            <span className="text-sm text-bone-2">Navigation</span>
+            <button
+              type="button"
+              aria-label="Close navigation"
+              onClick={close}
+              className="focus-ring grid size-11 place-items-center rounded-full border border-border-strong transition-colors hover:border-cobalt/60 hover:text-cobalt"
+            >
+              <X size={20} strokeWidth={1.75} aria-hidden />
+            </button>
+          </div>
 
-      <main>{children}</main>
+          <div className="flex-1 divide-y divide-border py-2">
+            {navItems.map(([label, to]) => (
+              <Link
+                key={to}
+                to={to}
+                onClick={close}
+                aria-current={isCurrent(pathname, to) ? "page" : undefined}
+                className="focus-ring flex min-h-14 items-center text-xl font-medium transition-colors hover:text-cobalt aria-[current=page]:text-cobalt"
+              >
+                {label}
+              </Link>
+            ))}
+            {pathname === "/" && (
+              <a
+                href="#faq"
+                onClick={close}
+                className="focus-ring flex min-h-14 items-center text-xl font-medium transition-colors hover:text-cobalt"
+              >
+                FAQ
+              </a>
+            )}
+          </div>
 
-      {/* ================================================================ */}
-      {/* COMMON FOOTER                                                    */}
-      {/* ================================================================ */}
+          <Link
+            to="/contact"
+            onClick={close}
+            className="focus-ring mt-4 flex h-12 shrink-0 items-center justify-center rounded-full bg-cobalt font-medium text-ink transition-[color,background-color,border-color,box-shadow] duration-200 hover:bg-accent-hover"
+          >
+            Start a project
+          </Link>
+        </aside>
+      </div>
+    </>
+  );
+}
 
-      <Footer />
+/* ====================================================================== */
+/* FLOATING BUTTONS                                                       */
+/* ====================================================================== */
 
-      {/* ================================================================ */}
-      {/* FLOATING WHATSAPP                                                */}
-      {/* ================================================================ */}
+/** They step aside while the enquiry form is on screen: on a phone they would cover its fields. */
+function FloatingButtons() {
+  const [formInView, setFormInView] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > window.innerHeight);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
+
+  useEffect(() => {
+    const form = document.getElementById("enquiry");
+    if (!form) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setFormInView(entry?.isIntersecting ?? false),
+    );
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      className={`fixed bottom-5 right-4 z-30 grid gap-3 sm:right-5 ${formInView ? "invisible" : ""}`}
+    >
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label="Go to top"
+        className={`focus-ring grid size-12 place-items-center rounded-full border border-border-strong bg-ink-2 text-bone transition-colors hover:border-cobalt hover:text-cobalt ${scrolled && !formInView ? "" : "invisible"}`}
+      >
+        <ArrowUp size={20} strokeWidth={1.75} aria-hidden />
+      </button>
       <a
         href={CONTACT.whatsappUrl}
         target="_blank"
         rel="noreferrer"
         aria-label="Start a project with Greybox on WhatsApp"
-        className="fixed bottom-5 right-5 z-30 grid size-12 place-items-center rounded-full bg-cobalt text-ink shadow-lg shadow-cobalt/20 transition hover:-translate-y-1 hover:bg-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bone"
+        className="focus-ring grid size-12 place-items-center rounded-full bg-cobalt text-ink transition-colors hover:bg-accent-hover"
       >
-        <MessageCircle size={20} />
+        <MessageCircle size={22} strokeWidth={1.75} aria-hidden />
       </a>
-      <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Go to top" className="fixed bottom-20 right-5 z-30 grid size-11 place-items-center rounded-full border border-bone/15 bg-ink text-bone shadow-lg transition hover:border-cobalt hover:text-cobalt"><ArrowUpRight size={18} className="-rotate-45" /></button>
     </div>
   );
 }
 
 /* ====================================================================== */
-/* MOBILE NAV LINK                                                        */
+/* FOOTER                                                                 */
 /* ====================================================================== */
 
-function MobileNavLink({
-  to,
-  label,
-  active,
-  onClick,
-}: {
-  to:
-    | "/"
-    | "/work"
-    | "/services"
-    | "/about"
-    | "/blog"
-    | "/contact";
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <Link
-      to={to}
-      onClick={onClick}
-      className={`text-3xl font-semibold tracking-tight transition hover:text-cobalt ${
-        active ? "text-cobalt" : "text-bone"
-      }`}
-    >
-      {label}
-    </Link>
-  );
-}
+const footerLink =
+  "focus-ring flex min-h-11 items-center gap-3 rounded text-[15px] leading-snug text-bone-2 transition-colors hover:text-cobalt lg:min-h-10";
 
-/* ====================================================================== */
-/* FOOTER COLUMN */
-/* ====================================================================== */
+const footerServices: readonly (readonly [string, string])[] = [
+  ["Business Website Development", "/services/business-website-development"],
+  ["E-Commerce Website Development", "/services/ecommerce-website-development"],
+  ["Custom Software (ERP, CRM, POS)", "/services/custom-software-development"],
+  ["Web Application Development", "/services/web-application-development"],
+  ["Website Redesign", "/services/website-redesign"],
+  ["Landing Page Development", "/services/landing-page-development"],
+];
 
-function FooterColumn({
-  title,
-  links,
-}: {
-  title: string;
-  links: readonly [string, string][];
-}) {
+const quickLinks = [
+  ["Home", "/"],
+  ["Work", "/work"],
+  ["Services", "/services"],
+  ["Blog", "/blog"],
+  ["About", "/about"],
+  ["Start a project", "/contact"],
+] as const;
+
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      {/* COLUMN HEADING */}
-      <div className="flex min-h-5 items-center gap-2">
-        <span aria-hidden="true" className="h-4 w-0.5 shrink-0 rounded-full bg-cobalt" />
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-bone">{title}</span>
-      </div>
-
-      {/* LINKS */}
-      <nav className="mt-4 space-y-0.5" aria-label={`${title} links`}>
-        {links.map(([label, href]) => (
-          <Link
-            key={`${label}-${href}`}
-            to={href}
-            className="flex min-h-10 items-center text-sm leading-relaxed text-bone-2 transition-colors duration-200 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <h2 className="text-base font-semibold text-bone">{title}</h2>
+      <div className="mt-3">{children}</div>
     </div>
   );
 }
-
-/* ====================================================================== */
-/* FOOTER */
-/* ====================================================================== */
 
 function Footer() {
   return (
-    <footer className="overflow-hidden border-t border-bone/10 bg-black">
-      {/* MAIN FOOTER */}
-      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-5 gap-y-10 px-4 py-12 sm:gap-x-8 sm:px-6 sm:py-14 md:grid-cols-4 md:gap-y-12 lg:grid-cols-6 lg:px-8">
+    <footer className="relative bg-[#05080e]">
+      <CurveTop variant={1} fill="#05080e" />
+      <FooterShapes />
+      <div className="page relative grid gap-x-8 gap-y-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1.35fr_0.8fr_1.1fr] lg:gap-x-10 lg:py-20">
         {/* BRAND */}
-        <div className="col-span-2 min-w-0 md:col-span-4 lg:col-span-2">
+        <div className="min-w-0">
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center text-xl font-semibold text-bone transition-colors duration-200 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+            aria-label="Greybox home"
+            className="focus-ring inline-flex min-h-11 items-center gap-3 rounded-lg text-xl font-semibold tracking-tight"
           >
-            Greybox<span className="text-cobalt">.</span>
+            <img
+              src="/greybox-logo-192.png"
+              alt=""
+              width="40"
+              height="40"
+              loading="lazy"
+              className="size-9 rounded-lg"
+            />
+            <span>
+              Greybox<span className="text-cobalt">.</span>
+            </span>
           </Link>
-
-          {/* DESCRIPTION */}
-          <p className="mt-3 max-w-sm text-base leading-relaxed text-bone-2">
+          <p className="mt-4 max-w-sm leading-relaxed text-bone-2">
             Web design and development for businesses that want to move forward.
           </p>
-
-          {/* LOCATION */}
-          <p className="mt-5 text-sm text-bone-2">
-            Chennai, India · Working remotely
-          </p>
-
-          {/* CTA */}
+          <p className="mt-3 text-[15px] text-muted">Chennai, India · Working remotely</p>
           <Link
             to="/contact"
-            className="group glass-panel mt-7 flex min-h-28 w-full items-center justify-between gap-4 rounded-xl p-5 transition-colors duration-200 hover:border-cobalt/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:min-h-30 sm:p-6"
+            className="focus-ring glass-panel glow-card mt-6 flex max-w-sm items-center justify-between gap-4 p-5"
           >
             <span className="min-w-0">
-              <span className="block text-base font-medium text-bone">
+              <span className="block font-medium text-bone">
                 Let&apos;s build your next project
               </span>
-              <span className="mt-2 block max-w-sm text-sm leading-relaxed text-bone-2">
+              <span className="mt-1 block text-sm leading-relaxed text-bone-2">
                 Turn your ideas into a modern digital experience.
               </span>
             </span>
-
-            <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-bone/10 text-bone-2 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:border-cobalt/40 group-hover:text-cobalt">
-              <ArrowUpRight size={19} />
-            </span>
+            <ArrowRight size={20} strokeWidth={1.75} aria-hidden className="shrink-0 text-cobalt" />
           </Link>
         </div>
 
-        {/* SERVICES */}
-        <div className="col-span-1 min-w-0 md:col-span-2 lg:col-span-1">
-          <FooterColumn
-            title="Services"
-            links={[
-              ["Business Website Development", "/services/business-website-development"],
-              ["E-Commerce Website Development", "/services/ecommerce-website-development"],
-              ["Custom Software (ERP, CRM, POS)", "/services/custom-software-development"],
-              ["Web Application Development", "/services/web-application-development"],
-              ["Website Redesign", "/services/website-redesign"],
-              ["Landing Page Development", "/services/landing-page-development"],
-            ]}
-          />
-        </div>
+        <FooterColumn title="Services">
+          <nav aria-label="Services links">
+            {footerServices.map(([label, to]) => (
+              <Link key={to} to={to} className={footerLink}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </FooterColumn>
 
-        {/* QUICK LINKS */}
-        <div className="col-span-1 min-w-0 md:col-span-2 lg:col-span-1">
-          <FooterColumn
-            title="Quick Links"
-            links={[
-              ["Home", "/"],
-              ["Work", "/work"],
-              ["Services", "/services"],
-              ["Blog", "/blog"],
-              ["About", "/about"],
-              ["Start a project", "/contact"],
-            ]}
-          />
-        </div>
+        <FooterColumn title="Quick Links">
+          <nav aria-label="Quick links">
+            {quickLinks.map(([label, to]) => (
+              <Link key={to} to={to} className={footerLink}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </FooterColumn>
 
-        {/* CONTACT */}
-        <div className="col-span-1 min-w-0 md:col-span-2 lg:col-span-1">
-          <div className="flex min-h-5 items-center gap-2">
-            <span aria-hidden="true" className="h-4 w-0.5 shrink-0 rounded-full bg-cobalt" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-bone">
-              Contact
-            </span>
-          </div>
-
-          <div className="mt-4 space-y-0.5 text-sm text-bone-2">
-            {/* PHONE */}
+        <FooterColumn title="Contact">
+          {[CONTACT.rokith, CONTACT.murasolimaran].map((person) => (
             <a
-              href={`tel:${CONTACT.rokith.phoneNumber}`}
-              className="flex min-h-10 min-w-0 items-center gap-2 transition-colors duration-200 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+              key={person.phoneNumber}
+              href={`tel:${person.phoneNumber}`}
+              aria-label={`Call ${person.name}, ${person.displayNumber}`}
+              className={`${footerLink} tabular-nums`}
             >
-              <Phone size={16} className="shrink-0" />
-              <span>Call us</span>
+              <Phone {...icon} /> {person.displayNumber}
             </a>
-
-            {/* WHATSAPP */}
-            <a
-              href={CONTACT.whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex min-h-10 min-w-0 items-center gap-2 transition-colors duration-200 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-            >
-              <MessageCircle size={16} className="shrink-0" />
-              <span>Chat on WhatsApp</span>
-            </a>
-
-            {/* EMAIL */}
-            <a
-              href={`mailto:${CONTACT.email}`}
-              className="flex min-h-10 min-w-0 items-center gap-2 transition-colors duration-200 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-            >
-              <Mail size={16} className="shrink-0" />
-              <span>Email us</span>
-            </a>
-          </div>
-        </div>
-
-        {/* FOLLOW */}
-        <div className="col-span-1 min-w-0 md:col-span-2 lg:col-span-1">
-          <div className="flex min-h-5 items-center gap-2">
-            <span aria-hidden="true" className="h-4 w-0.5 shrink-0 rounded-full bg-cobalt" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-bone">
-              Follow
-            </span>
-          </div>
-
-          {/* SOCIAL ICONS */}
-          <div className="mt-4 flex flex-wrap gap-3">
-            <SocialIcon
-              href="https://github.com"
-              label="GitHub"
-              icon={<Github size={16} />}
-            />
-            <SocialIcon
-              href="https://linkedin.com"
-              label="LinkedIn"
-              icon={<Linkedin size={16} />}
-            />
-          </div>
-        </div>
+          ))}
+          <a href={CONTACT.whatsappUrl} target="_blank" rel="noreferrer" className={footerLink}>
+            <MessageCircle {...icon} /> Chat on WhatsApp
+          </a>
+          <a href={`mailto:${CONTACT.email}`} className={footerLink}>
+            <Mail {...icon} /> {CONTACT.email}
+          </a>
+        </FooterColumn>
       </div>
 
       {/* BOTTOM BAR */}
-      <div className="border-t border-bone/10">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-3 px-4 py-6 text-center font-mono text-xs leading-relaxed text-bone-2 sm:px-6 md:grid-cols-3 md:items-center md:text-left lg:px-8">
-          {/* COPYRIGHT */}
-          <span className="min-w-0">
-            © 2026 Greybox. All rights reserved.
-          </span>
-
-          {/* LEGAL LINKS */}
-          <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 md:justify-center">
+      <div className="relative border-t border-border">
+        <div className="page flex flex-col gap-x-8 gap-y-2 py-5 text-sm text-muted md:flex-row md:items-center md:justify-between max-[1340px]:pr-20">
+          <p>© 2026 Greybox. All rights reserved.</p>
+          <div className="flex flex-wrap gap-x-6">
             <Link
               to="/privacy-policy"
-              className="inline-flex min-h-10 items-center transition-colors duration-200 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+              className="focus-ring inline-flex min-h-11 items-center rounded transition-colors hover:text-cobalt"
             >
               Privacy Policy
             </Link>
             <Link
               to="/terms-and-conditions"
-              className="inline-flex min-h-10 items-center transition-colors duration-200 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+              className="focus-ring inline-flex min-h-11 items-center rounded transition-colors hover:text-cobalt"
             >
               Terms and Conditions
             </Link>
           </div>
-
-          {/* DESIGNED BY */}
-          <span className="text-center md:text-right">
+          <p>
             Designed by{" "}
             <span className="text-bone">
               Greybox<span className="text-cobalt">.</span>
             </span>
-          </span>
+          </p>
         </div>
       </div>
     </footer>
-  );
-}
-
-/* ====================================================================== */
-/* SOCIAL ICON */
-/* ====================================================================== */
-
-function SocialIcon({
-  href,
-  label,
-  icon,
-}: {
-  href: string;
-  label: string;
-  icon: ReactNode;
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={label}
-      className="grid size-11 shrink-0 place-items-center rounded-lg border border-bone/10 text-bone-2 transition-all duration-200 hover:border-cobalt/50 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-    >
-      {icon}
-    </a>
   );
 }
